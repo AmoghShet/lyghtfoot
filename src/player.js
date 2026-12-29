@@ -1,7 +1,6 @@
 import { TUNING as T } from './tuning.js';
 import { PlayerController } from './movement.js';
 
-const SENSITIVITY = 0.0022;
 const PITCH_LIMIT = 1.5;
 const BASE_FOV = 78;
 const SPEED_FOV = 14;       // extra degrees at FOV_FULL_SPEED
@@ -27,37 +26,11 @@ const smooth = (t) => t * t * (3 - 2 * t);
 // Input and camera around a PlayerController. Physics runs at a fixed tick; the camera
 // is drawn between the last two ticks so motion stays smooth at any frame rate.
 export class Player {
-  constructor(camera, dom, world, spawn) {
+  constructor(camera, world, spawn) {
     this.camera = camera;
     this.spawn = spawn;
     this.body = new PlayerController(world, spawn);
-    this.keys = new Set();
-    this.pad = { forward: 0, strafe: 0, crouch: false }; // written by on-screen controls
-    this.jumpPressed = false;
     this.respawn();
-
-    addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-      if (e.repeat) return;
-      this.keys.add(e.code);
-      if (e.code === 'Space') this.pressJump();
-      if (e.code === 'KeyR') this.respawn();
-    });
-    addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => this.keys.clear());
-    document.addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === dom) this.look(e.movementX * SENSITIVITY, e.movementY * SENSITIVITY);
-    });
-  }
-
-  // Turns the view right by `dx` radians and down by `dy`.
-  look(dx, dy) {
-    this.yaw -= dx;
-    this.pitch = clamp(this.pitch - dy, -PITCH_LIMIT, PITCH_LIMIT);
-  }
-
-  pressJump() {
-    this.jumpPressed = true;
   }
 
   respawn() {
@@ -89,24 +62,20 @@ export class Player {
     return this.body.state;
   }
 
-  update(dt) {
-    const k = this.keys;
-    const input = {
-      forward: clamp((k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0) + this.pad.forward, -1, 1),
-      strafe: clamp((k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0) + this.pad.strafe, -1, 1),
-      crouchHeld: k.has('ShiftLeft') || k.has('ShiftRight') || k.has('KeyC') || this.pad.crouch,
-      jumpPressed: false,
-      yaw: this.yaw,
-    };
+  // `intent` is what the player asked for this frame, from whichever device is in use.
+  update(dt, intent) {
+    if (intent.restart) this.respawn();
+    this.yaw -= intent.lookX;
+    this.pitch = clamp(this.pitch - intent.lookY, -PITCH_LIMIT, PITCH_LIMIT);
+    const input = { forward: intent.forward, strafe: intent.strafe, crouchHeld: intent.crouchHeld, jumpPressed: intent.jump, yaw: this.yaw };
 
     this.accumulator = Math.min(this.accumulator + dt, 0.1);
     while (this.accumulator >= T.tick) {
       this.prevX = this.body.px;
       this.prevY = this.body.py;
       this.prevZ = this.body.pz;
-      input.jumpPressed = this.jumpPressed;
-      this.jumpPressed = false;
       this.body.step(T.tick, input);
+      input.jumpPressed = false;
       this.accumulator -= T.tick;
     }
     const a = this.accumulator / T.tick;

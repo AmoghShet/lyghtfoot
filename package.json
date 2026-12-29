@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/movement.test.js && node test/level.test.js"
+    "test": "node test/movement.test.js && node test/level.test.js && node test/input.test.js"
   }
 }

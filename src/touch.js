@@ -2,12 +2,12 @@ const STICK_TRAVEL = 56;   // px of thumb travel for full deflection
 const STICK_DEAD = 0.18;
 const LOOK_RATE = 0.0052;  // radians per px dragged
 
-// On-screen controls for phones and tablets. Left side of the screen is a movement stick
-// that appears wherever the thumb lands; the right side is drag-to-look; buttons sit under
-// the right thumb. Each finger is tracked by its own pointer, so they all work at once.
+// On-screen controls for phones and tablets, shown only while touch is the device in use.
+// The left side of the screen is a movement stick that appears wherever the thumb lands;
+// the right side is drag-to-look; buttons sit under the right thumb. Each finger is
+// tracked by its own pointer, so they all work at once.
 export class TouchControls {
-  constructor(root, player, sword) {
-    root.hidden = false;
+  constructor(root, input) {
     const stickZone = root.querySelector('.stick-zone');
     const ring = root.querySelector('.ring');
     const knob = root.querySelector('.knob');
@@ -23,14 +23,14 @@ export class TouchControls {
         dy /= l;
       }
       knob.style.transform = `translate(${dx * STICK_TRAVEL}px, ${dy * STICK_TRAVEL}px)`;
-      player.pad.forward = l > STICK_DEAD ? -dy : 0;
-      player.pad.strafe = l > STICK_DEAD ? dx : 0;
+      input.touch.forward = l > STICK_DEAD ? -dy : 0;
+      input.touch.strafe = l > STICK_DEAD ? dx : 0;
     };
     const release = (e) => {
       if (e.pointerId !== stickId) return;
       stickId = null;
       ring.hidden = true;
-      player.pad.forward = player.pad.strafe = 0;
+      input.touch.forward = input.touch.strafe = 0;
     };
     stickZone.addEventListener('pointerdown', (e) => {
       if (stickId !== null) return;
@@ -47,42 +47,48 @@ export class TouchControls {
     stickZone.addEventListener('pointerup', release);
     stickZone.addEventListener('pointercancel', release);
 
-    let lookId = null, lastX = 0, lastY = 0;
-    lookZone.addEventListener('pointerdown', (e) => {
-      if (lookId !== null) return;
-      lookId = e.pointerId;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      lookZone.setPointerCapture(e.pointerId);
-    });
-    lookZone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== lookId) return;
-      player.look((e.clientX - lastX) * LOOK_RATE, (e.clientY - lastY) * LOOK_RATE);
-      lastX = e.clientX;
-      lastY = e.clientY;
-    });
-    const endLook = (e) => {
-      if (e.pointerId === lookId) lookId = null;
+    // Dragging turns the view. The buttons are look surfaces too, so the thumb that has
+    // just pressed Jump can keep steering without lifting.
+    const dragToLook = (el) => {
+      let id = null, lastX = 0, lastY = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if (id !== null) return;
+        id = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== id) return;
+        input.look((e.clientX - lastX) * LOOK_RATE, (e.clientY - lastY) * LOOK_RATE);
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      const end = (e) => {
+        if (e.pointerId === id) id = null;
+      };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
     };
-    lookZone.addEventListener('pointerup', endLook);
-    lookZone.addEventListener('pointercancel', endLook);
 
     const button = (name) => {
       const el = root.querySelector(`[data-act="${name}"]`);
       if (!el) throw new Error(`Touch button "${name}" is missing from the page`);
       return el;
     };
-    button('jump').addEventListener('pointerdown', () => player.pressJump());
-    button('swing').addEventListener('pointerdown', () => sword.swing());
-    button('restart').addEventListener('pointerdown', () => player.respawn());
+    const jump = button('jump'), slide = button('slide'), swing = button('swing');
+    for (const el of [lookZone, jump, slide, swing]) dragToLook(el);
 
-    const slide = button('slide');
-    slide.addEventListener('pointerdown', (e) => {
-      slide.setPointerCapture(e.pointerId);
-      player.pad.crouch = true;
+    jump.addEventListener('pointerdown', () => input.press('jump'));
+    swing.addEventListener('pointerdown', () => input.press('swing'));
+    button('restart').addEventListener('pointerdown', () => input.press('restart'));
+    button('menu').addEventListener('pointerdown', () => input.press('pause'));
+
+    slide.addEventListener('pointerdown', () => {
+      input.touch.crouch = true;
     });
     const stand = () => {
-      player.pad.crouch = false;
+      input.touch.crouch = false;
     };
     slide.addEventListener('pointerup', stand);
     slide.addEventListener('pointercancel', stand);

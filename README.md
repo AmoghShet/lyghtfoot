@@ -14,10 +14,11 @@ The game picks up whatever you are using and shows the matching prompts.
 |---|---|---|---|
 | Move | W A S D | left thumb, left half of the screen | left stick |
 | Look | mouse | drag on the right half | right stick |
-| Jump | Space | Jump button | see the in-game menu |
-| Slide | Shift while running | hold Slide | see the in-game menu |
-| Sword | click | Sword button | see the in-game menu |
-| Restart | R | Restart button | see the in-game menu |
+| Jump | Space | Jump button | left bumper, or bottom face button |
+| Slide | Shift while running | hold Slide | left trigger held, or right face button |
+| Sword | click | Sword button | right trigger, or left face button |
+| Restart | R | Restart button | View / Create / Minus |
+| Pause | Esc | Menu button | Menu / Options / Plus |
 
 Wall moves:
 

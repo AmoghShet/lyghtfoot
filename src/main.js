@@ -12,12 +12,14 @@ import { buildStreet } from './street.js';
 import { Player } from './player.js';
 import { Sword } from './sword.js';
 import { TouchControls } from './touch.js';
+import { Input } from './input.js';
+import { applyPrompts } from './prompts.js';
 
 const EMISSIVE = new Set(['glassRed', 'rose', 'furnace', 'lampGlass']);
 
 const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
-const hint = document.getElementById('hint');
+const enterLine = document.querySelector('#gate .enter');
 const speedReadout = document.getElementById('speed');
 const retro = new RetroRenderer(canvas);
 const textures = createTextures();
@@ -57,8 +59,10 @@ for (const halo of street.halos) {
 }
 scene.add(createMotes());
 
-const player = new Player(camera, canvas, new CollisionWorld(street.brushes), street.spawn);
-const sword = new Sword(textures, canvas);
+const input = new Input(canvas);
+const player = new Player(camera, new CollisionWorld(street.brushes), street.spawn);
+const sword = new Sword(textures);
+new TouchControls(document.getElementById('touch'), input);
 
 function resize() {
   retro.resize(innerWidth, innerHeight);
@@ -69,25 +73,43 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-// A phone or tablet plays with on-screen controls; anything with a mouse captures the
-// pointer so that moving it turns the view.
-const onTouch = matchMedia('(pointer: coarse)').matches
-  || (navigator.maxTouchPoints > 0 && /Mobi|Android/i.test(navigator.userAgent));
-document.body.classList.toggle('touch', onTouch);
-if (onTouch) {
-  new TouchControls(document.getElementById('touch'), player, sword);
-  gate.addEventListener('click', () => gate.classList.add('hidden'));
-} else {
-  const lockRefused = () => {
-    hint.textContent = 'Blocked';
-    hint.nextElementSibling.textContent = 'the browser refused to capture the mouse here; open this address in a normal browser window';
-  };
-  document.addEventListener('pointerlockerror', lockRefused);
-  gate.addEventListener('click', () => Promise.resolve(canvas.requestPointerLock()).catch(lockRefused));
-  document.addEventListener('pointerlockchange', () => {
-    gate.classList.toggle('hidden', document.pointerLockElement === canvas);
-  });
+// The start screen doubles as the pause screen. While it is up the player does not move.
+let paused = true;
+function pause() {
+  paused = true;
+  gate.classList.remove('hidden');
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
 }
+function resume() {
+  paused = false;
+  gate.classList.add('hidden');
+}
+
+// Everything on screen that names a control follows the device in use.
+function showDevice(device, family) {
+  document.body.dataset.device = device;
+  applyPrompts(document, device, family);
+}
+input.onDeviceChange((device, family) => {
+  showDevice(device, family);
+  // A mouse cannot look around until the page has captured its pointer.
+  if (device === 'keys' && document.pointerLockElement !== canvas) pause();
+});
+showDevice(input.device, input.family);
+player.update(0, input.frame(0)); // place the camera behind the start screen
+
+const lockRefused = () => {
+  enterLine.textContent = 'The browser refused to capture the mouse here. Open this address in a normal browser window.';
+};
+gate.addEventListener('click', () => {
+  if (input.device === 'keys') Promise.resolve(canvas.requestPointerLock()).catch(lockRefused);
+  else resume();
+});
+document.addEventListener('pointerlockerror', lockRefused);
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement === canvas) resume();
+  else if (input.device === 'keys') pause();
+});
 
 let last = performance.now();
 let readoutAge = 0;
@@ -95,7 +117,15 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   atmosphere.uTime.value += dt;
-  player.update(dt);
+  const intent = input.frame(dt);
+  if (paused) {
+    if (input.device === 'pad' && (intent.jump || intent.pause)) resume();
+  } else if (intent.pause) {
+    pause();
+  } else {
+    player.update(dt, intent);
+    if (intent.swing) sword.swing();
+  }
   blendAtmosphere(street.zoneAt(player.x, player.y, player.z), dt);
   sword.update(dt, player);
   readoutAge += dt;
@@ -108,4 +138,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.game = { player, body: player.body, sword, camera, atmosphere, retro, TUNING };
+window.game = { player, body: player.body, sword, input, camera, atmosphere, retro, TUNING };

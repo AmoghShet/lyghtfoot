@@ -32,7 +32,7 @@ function buildSword(b) {
 }
 
 export class Sword {
-  constructor(textures, dom) {
+  constructor(textures) {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 10);
     this.time = 0;
@@ -74,9 +74,6 @@ export class Sword {
     this.trail.visible = false;
     this.scene.add(this.trail);
 
-    dom.addEventListener('mousedown', (e) => {
-      if (e.button === 0 && document.pointerLockElement === dom) this.swing();
-    });
   }
 
   swing() {
