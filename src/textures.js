@@ -219,6 +219,28 @@ function crate() {
   return c;
 }
 
+// A plank door with iron straps and a ring, for doors that can be broken down.
+function doorLeaf() {
+  const rng = mulberry32(4471);
+  const [c, g] = canvas(32, 48);
+  for (let i = 0; i < 4; i++) block(g, i * 8, -1, 8, 50, 1, WOOD.map((v) => v * (0.72 + rng() * 0.2)), 900 + i);
+  g.fillStyle = rgb(INK);
+  g.fillRect(0, 0, 1, 48);
+  g.fillRect(31, 0, 1, 48);
+  for (const y of [7, 36]) {
+    g.fillStyle = rgb(TIMBER, 1.5);
+    g.fillRect(0, y, 32, 4);
+    g.fillStyle = rgb(INK);
+    g.fillRect(0, y + 4, 32, 1);
+    g.fillStyle = rgb(STONE_DARK);
+    for (let x = 3; x < 32; x += 8) g.fillRect(x, y + 1, 2, 2);
+  }
+  g.strokeStyle = rgb(STONE_DARK);
+  g.lineWidth = 1;
+  g.strokeRect(24.5, 22.5, 4, 5);
+  return c;
+}
+
 function roof(rng) {
   const [c, g] = canvas(32, 32);
   g.fillStyle = rgb(SLATE);
@@ -698,7 +720,7 @@ export function createTextures() {
     gothicWindow: gothicWindow(rng), gothicDoor: gothicDoor(rng), niche: niche(rng),
     gateArch: gateArch(rng), glassRed: glassRed(rng), rose: rose(rng), furnace: furnace(rng),
     lampGlass: lampGlass(), banner: banner(), wheel: wheel(), debris: debris(rng),
-    crate: crate(), halo: halo(), blade: blade(rng),
+    crate: crate(), halo: halo(), blade: blade(rng), doorLeaf: doorLeaf(),
   };
   const out = {};
   for (const [name, source] of Object.entries(tiled)) out[name] = toTexture(source, true);

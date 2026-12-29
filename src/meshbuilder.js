@@ -14,14 +14,15 @@ export class MeshBuilder {
   group(key) {
     let g = this.groups.get(key);
     if (!g) {
-      g = { pos: [], uv: [], tint: [], idx: [] };
+      g = { pos: [], uv: [], tint: [], lamps: [], idx: [] };
       this.groups.set(key, g);
     }
     return g;
   }
 
-  // Convex polygon as a fan; verts and uvs are parallel arrays.
-  poly(key, verts, uvs, tint = 1) {
+  // Convex polygon as a fan; verts and uvs are parallel arrays. `lamps`, for world
+  // surfaces only, is the list of lamp numbers that light this polygon (see level.js).
+  poly(key, verts, uvs, tint = 1, lamps) {
     const g = this.group(key);
     const base = g.pos.length / 3;
     const t = rgbOf(tint);
@@ -29,6 +30,7 @@ export class MeshBuilder {
       g.pos.push(...verts[i]);
       g.uv.push(...uvs[i]);
       g.tint.push(...t);
+      if (lamps) g.lamps.push(...lamps);
     }
     for (let i = 1; i < verts.length - 1; i++) g.idx.push(base, base + i, base + i + 1);
   }

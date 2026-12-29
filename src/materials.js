@@ -1,29 +1,37 @@
 import * as THREE from 'three';
 import { atmosphere, SKY_GRADIENT_GLSL, NOISE_GLSL } from './atmosphere.js';
+import { LAMP_BANDS } from './lamps.js';
 
-export const MAX_LAMPS = 16;
-
-const lampUniforms = {
-  uLampPos: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector4(0, -1000, 0, 1)) },
-  uLampCol: { value: Array.from({ length: MAX_LAMPS }, () => new THREE.Vector3()) },
-};
+// Every lamp in the level, one texel column each: row 0 is position and radius, row 1 is
+// colour. Surfaces carry the numbers of the lamps that reach them.
+const uLamps = { value: null };
 
 export function setLamps(lamps) {
-  if (lamps.length > MAX_LAMPS) throw new Error(`${lamps.length} lamps exceeds MAX_LAMPS (${MAX_LAMPS})`);
+  const width = Math.max(1, lamps.length);
+  const data = new Float32Array(width * 2 * 4);
   lamps.forEach((l, i) => {
-    lampUniforms.uLampPos.value[i].set(l.x, l.y, l.z, l.radius);
-    lampUniforms.uLampCol.value[i].set(...l.color);
+    data.set([l.x, l.y, l.z, l.radius], i * 4);
+    data.set([...l.color, 0], (width + i) * 4);
   });
+  const texture = new THREE.DataTexture(data, width, 2, THREE.RGBAFormat, THREE.FloatType);
+  texture.needsUpdate = true;
+  uLamps.value = texture;
 }
 
 const WORLD_VERT = /* glsl */ `
 attribute vec3 tint;
+attribute vec4 lampA;
+attribute vec4 lampB;
 varying vec2 vUv;
 varying vec3 vTint;
 varying vec3 vWorld;
+flat varying vec4 vLampA;
+flat varying vec4 vLampB;
 void main() {
   vUv = uv;
   vTint = tint;
+  vLampA = lampA;
+  vLampB = lampB;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
@@ -32,16 +40,25 @@ void main() {
 
 const WORLD_FRAG = /* glsl */ `
 uniform sampler2D map;
-uniform vec4 uLampPos[MAX_LAMPS];
-uniform vec3 uLampCol[MAX_LAMPS];
+uniform highp sampler2D uLamps;
 uniform float uFogDensity;
 uniform float uAmbient;
 uniform float uEmissive;
 varying vec2 vUv;
 varying vec3 vTint;
 varying vec3 vWorld;
+flat varying vec4 vLampA;
+flat varying vec4 vLampB;
 ${SKY_GRADIENT_GLSL}
 ${NOISE_GLSL}
+vec3 lampLight(float slot) {
+  if (slot < -0.5) return vec3(0.0);
+  int i = int(slot + 0.5);
+  vec4 lamp = texelFetch(uLamps, ivec2(i, 0), 0);
+  float a = clamp(1.0 - distance(lamp.xyz, vWorld) / lamp.w, 0.0, 1.0);
+  a = floor(a * a * LAMP_BANDS + 0.5) / LAMP_BANDS;
+  return texelFetch(uLamps, ivec2(i, 1), 0).rgb * a;
+}
 void main() {
   vec4 tex = texture2D(map, vUv);
   if (tex.a < 0.5) discard;
@@ -52,11 +69,7 @@ void main() {
     float wash = vnoise(wp * 0.11) * 0.7 + vnoise(wp * 0.45) * 0.3;
     wash = floor(wash * 5.0) / 4.0;
     vec3 light = vec3(uAmbient * mix(0.62, 1.06, clamp(wash, 0.0, 1.0)));
-    for (int i = 0; i < MAX_LAMPS; i++) {
-      float a = clamp(1.0 - distance(uLampPos[i].xyz, vWorld) / uLampPos[i].w, 0.0, 1.0);
-      a = floor(a * a * 5.0 + 0.5) / 5.0;
-      light += uLampCol[i] * a;
-    }
+    for (int k = 0; k < 4; k++) light += lampLight(vLampA[k]) + lampLight(vLampB[k]);
     col *= light;
   }
 
@@ -71,14 +84,14 @@ void main() {
 
 export function createWorldMaterial(map, emissive) {
   return new THREE.ShaderMaterial({
-    defines: { MAX_LAMPS },
+    defines: { LAMP_BANDS: LAMP_BANDS.toFixed(1) },
     uniforms: {
       map: { value: map },
       uEmissive: { value: emissive ? 1 : 0 },
       uFogTint: atmosphere.uFogTint,
       uFogDensity: atmosphere.uFogDensity,
       uAmbient: atmosphere.uAmbient,
-      ...lampUniforms,
+      uLamps,
     },
     vertexShader: WORLD_VERT,
     fragmentShader: WORLD_FRAG,

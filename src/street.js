@@ -94,7 +94,7 @@ function gothicBlock(L, side, k0, k1, height, { doors = [], glass = [], alley } 
     });
     if (glass.includes(k)) {
       const xg = X - side * 0.05, zc = z0 + BAY / 2;
-      L.mesh.quad('glassRed', [xg, 9.2, zc + 0.7], [xg, 9.2, zc - 0.7], [xg, 12, zc - 0.7], [xg, 12, zc + 0.7]);
+      L.quad('glassRed', [xg, 9.2, zc + 0.7], [xg, 9.2, zc - 0.7], [xg, 12, zc - 0.7], [xg, 12, zc + 0.7]);
     }
   }
   L.box([x0, LEDGE_Y, zEnd], [x1, height, zTop], { ...ASHLAR, faces: { top: SLATE, bottom: null, ...alleyFace } });
@@ -108,22 +108,26 @@ function gothicBlock(L, side, k0, k1, height, { doors = [], glass = [], alley } 
 export function buildStreet() {
   const L = new LevelBuilder();
   const rng = mulberry32(11);
-  const lamps = [], halos = [];
+  const lamps = L.lamps, halos = L.halos;
 
   const lampPost = (x, z) => {
-    L.box([x - 0.16, 0, z - 0.16], [x + 0.16, 0.35, z + 0.16], IRONWORK);
-    L.box([x - 0.06, 0.35, z - 0.06], [x + 0.06, 3.3, z + 0.06], IRONWORK);
+    L.fitting(() => {
+      L.box([x - 0.16, 0, z - 0.16], [x + 0.16, 0.35, z + 0.16], IRONWORK);
+      L.box([x - 0.06, 0.35, z - 0.06], [x + 0.06, 3.3, z + 0.06], IRONWORK);
+      L.box([x - 0.17, 3.3, z - 0.17], [x + 0.17, 3.85, z + 0.17], { tex: 'lampGlass', fit: true });
+      L.pyramid([x, z], 0.25, 3.85, 0.3, IRONWORK);
+    });
     L.trimBox([x - 0.3, 3.02, z - 0.03], [x + 0.3, 3.08, z + 0.03], IRONWORK);
-    L.box([x - 0.17, 3.3, z - 0.17], [x + 0.17, 3.85, z + 0.17], { tex: 'lampGlass', fit: true });
-    L.pyramid([x, z], 0.25, 3.85, 0.3, IRONWORK);
     lamps.push({ x, y: 3.6, z, radius: 10, color: LAMP_LIGHT });
     halos.push({ x, y: 3.58, z, size: 2.6, color: LAMP_HALO });
   };
 
   const brazier = (x, z) => {
-    L.box([x - 0.22, 0, z - 0.22], [x + 0.22, 0.12, z + 0.22], IRONWORK);
-    L.box([x - 0.05, 0.12, z - 0.05], [x + 0.05, 1.05, z + 0.05], IRONWORK);
-    L.box([x - 0.32, 1.05, z - 0.32], [x + 0.32, 1.22, z + 0.32], IRONWORK);
+    L.fitting(() => {
+      L.box([x - 0.22, 0, z - 0.22], [x + 0.22, 0.12, z + 0.22], IRONWORK);
+      L.box([x - 0.05, 0.12, z - 0.05], [x + 0.05, 1.05, z + 0.05], IRONWORK);
+      L.box([x - 0.32, 1.05, z - 0.32], [x + 0.32, 1.22, z + 0.32], IRONWORK);
+    });
     lamps.push({ x, y: 1.6, z, radius: 7, color: FLAME_LIGHT });
     halos.push({ x, y: 1.42, z, size: 1.1, color: [1.0, 0.95, 0.75] });
   };
@@ -156,12 +160,12 @@ export function buildStreet() {
     const [x0, x1] = span(X, X - side * 1.65);
     L.box([x0, y, z - 0.07], [x1, y + 0.14, z + 0.07], IRONWORK);
     const xa = X - side * 0.4, xb = X - side * 1.5;
-    L.mesh.quad('banner', [xa, y - 3.3, z], [xb, y - 3.3, z], [xb, y, z], [xa, y, z]);
+    L.quad('banner', [xa, y - 3.3, z], [xb, y - 3.3, z], [xb, y, z], [xa, y, z]);
   };
 
   const wallBanner = (x, z, top, width) => {
     const h = width * 3;
-    L.mesh.quad('banner', [x - width / 2, top - h, z], [x + width / 2, top - h, z], [x + width / 2, top, z], [x - width / 2, top, z]);
+    L.quad('banner', [x - width / 2, top - h, z], [x + width / 2, top - h, z], [x + width / 2, top, z], [x - width / 2, top, z]);
   };
 
   // Ground
@@ -170,7 +174,7 @@ export function buildStreet() {
   L.box([-PLAZA_X, -1, CATHEDRAL_Z], [PLAZA_X, 0, 4], { tex: 'slab', tile: 3, show: ['top'] });
   L.box([PLAZA_X, -1, -28], [ALLEY_END, 0, -24], { tex: 'basket', tile: 2, show: ['top'] });
   for (const [x, z, s] of [[-1.5, 20, 4], [2, 12, 3], [-5, -6, 5], [5.5, -15, 4], [-4, -30, 5], [3, -42, 4], [12, -26, 3]]) {
-    L.mesh.quad('debris', [x - s / 2, 0.02, z + s / 2], [x + s / 2, 0.02, z + s / 2], [x + s / 2, 0.02, z - s / 2], [x - s / 2, 0.02, z - s / 2]);
+    L.quad('debris', [x - s / 2, 0.02, z + s / 2], [x + s / 2, 0.02, z + s / 2], [x + s / 2, 0.02, z - s / 2], [x - s / 2, 0.02, z - s / 2]);
   }
 
   // Timber street
@@ -183,7 +187,7 @@ export function buildStreet() {
   L.box([-BLOCK_BACK, 0, 8], [-HOUSE_BACK, 26, 34], BACKDROP);
   L.box([HOUSE_BACK, 0, 8], [BLOCK_BACK, 26, 34], BACKDROP);
   L.box([-HOUSE_BACK, 0, 30], [HOUSE_BACK, 26, 34], { ...ASHLAR, tint: 0.78 });
-  L.mesh.quad('gothicDoor', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
+  L.quad('gothicDoor', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
   // Lean-to sheds: one storey up, with a crate on top as the step to the roof edge.
   L.box([-STREET_X, 0, 14.2], [-2.3, FLOOR_H, 16.6], PLANK);
   L.box([-3.03, FLOOR_H, 14.4], [-2.33, FLOOR_H + 0.7, 15.1], { tex: 'crate', fit: true });
@@ -205,8 +209,8 @@ export function buildStreet() {
       L.box([bx0, y, 4], [bx1, 7, 8], null);
     }
   }
-  L.mesh.quad('gateArch', [-2, 0, 8.02], [2, 0, 8.02], [2, 7, 8.02], [-2, 7, 8.02]);
-  L.mesh.quad('gateArch', [2, 0, 3.98], [-2, 0, 3.98], [-2, 7, 3.98], [2, 7, 3.98]);
+  L.quad('gateArch', [-2, 0, 8.02], [2, 0, 8.02], [2, 7, 8.02], [-2, 7, 8.02]);
+  L.quad('gateArch', [2, 0, 3.98], [-2, 0, 3.98], [-2, 7, 3.98], [2, 7, 3.98]);
   for (let x = -6; x <= 6; x += 2) L.box([x - 0.5, GATE_TOP, 4], [x + 0.5, GATE_TOP + 0.8, 4.5], ASHLAR);
   for (let x = -3; x <= 3; x += 2) L.box([x - 0.5, GATE_TOP, 7.5], [x + 0.5, GATE_TOP + 0.8, 8], ASHLAR);
   wallBanner(-2.75, 8.05, 7.4, 0.9);
@@ -275,9 +279,9 @@ export function buildStreet() {
     for (const sx of [-1, 1]) {
       L.trim(planesOf([sx * 0.4 - 0.03, 0.75, 1.6], [sx * 0.4 + 0.03, 0.81, 3.3]), paint(BLACK));
       const xw = sx * 0.77;
-      L.mesh.quad('flat', at(xw, 1.35, -0.7), at(xw, 1.35, 0.3), at(xw, 1.95, 0.3), at(xw, 1.95, -0.7), undefined, [0.3, 0.32, 0.27]);
+      L.quad('flat', at(xw, 1.35, -0.7), at(xw, 1.35, 0.3), at(xw, 1.95, 0.3), at(xw, 1.95, -0.7), undefined, [0.3, 0.32, 0.27]);
       for (const [lz, r] of [[-0.75, 0.62], [0.95, 0.48]]) {
-        L.mesh.quad('wheel', at(sx * 0.87, 0, lz - r), at(sx * 0.87, 0, lz + r), at(sx * 0.87, 2 * r, lz + r), at(sx * 0.87, 2 * r, lz - r));
+        L.quad('wheel', at(sx * 0.87, 0, lz - r), at(sx * 0.87, 0, lz + r), at(sx * 0.87, 2 * r, lz + r), at(sx * 0.87, 2 * r, lz - r));
       }
     }
   }
@@ -288,7 +292,7 @@ export function buildStreet() {
   L.box([ALLEY_END, 0, -32], [ALLEY_END + 4, 30, -20], BRICK);
   L.box([12, 4.6, -28], [14.4, 7.4, -24], BRICK);
   for (const [x, z] of [[10.5, -24.05], [17.5, -24.05], [15, -27.95], [20, -27.95]]) {
-    L.mesh.quad('furnace', [x - 0.7, 1.1, z], [x + 0.7, 1.1, z], [x + 0.7, 2.5, z], [x - 0.7, 2.5, z]);
+    L.quad('furnace', [x - 0.7, 1.1, z], [x + 0.7, 1.1, z], [x + 0.7, 2.5, z], [x - 0.7, 2.5, z]);
   }
   lamps.push(
     { x: 10.5, y: 1.8, z: -25, radius: 4.5, color: EMBER_LIGHT },
@@ -311,26 +315,23 @@ export function buildStreet() {
   L.box([-BLOCK_BACK, 0, cz - 4], [-11.5, 26, cz], BACKDROP);
   L.box([11.5, 0, cz - 4], [BLOCK_BACK, 26, cz], BACKDROP);
   const zg = cz + 0.04;
-  L.mesh.quad('gothicDoor', [-3, 0, zg], [3, 0, zg], [3, 12, zg], [-3, 12, zg]);
+  L.quad('gothicDoor', [-3, 0, zg], [3, 0, zg], [3, 12, zg], [-3, 12, zg]);
   for (const x of [-5, 5]) {
-    L.mesh.quad('gothicWindow', [x - 2, 0, zg], [x + 2, 0, zg], [x + 2, 8, zg], [x - 2, 8, zg]);
-    L.mesh.quad('glassRed', [x - 0.75, 9.5, zg], [x + 0.75, 9.5, zg], [x + 0.75, 12.5, zg], [x - 0.75, 12.5, zg]);
+    L.quad('gothicWindow', [x - 2, 0, zg], [x + 2, 0, zg], [x + 2, 8, zg], [x - 2, 8, zg]);
+    L.quad('glassRed', [x - 0.75, 9.5, zg], [x + 0.75, 9.5, zg], [x + 0.75, 12.5, zg], [x - 0.75, 12.5, zg]);
   }
-  L.mesh.quad('rose', [-2.3, 12.3, zg + 0.02], [2.3, 12.3, zg + 0.02], [2.3, 16.9, zg + 0.02], [-2.3, 16.9, zg + 0.02]);
+  L.quad('rose', [-2.3, 12.3, zg + 0.02], [2.3, 12.3, zg + 0.02], [2.3, 16.9, zg + 0.02], [-2.3, 16.9, zg + 0.02]);
   for (const x0 of [-11.5, 7]) {
     const x1 = x0 + 4.5, xc = x0 + 2.25, zf = cz + 1;
     L.box([x0, 0, cz - 4], [x1, 34, zf], ASHLAR);
     L.pyramid([xc, cz - 1.5], 2.25, 34, 11, SLATE);
-    L.mesh.quad('glassRed', [xc - 0.6, 17.5, zf + 0.04], [xc + 0.6, 17.5, zf + 0.04], [xc + 0.6, 20.3, zf + 0.04], [xc - 0.6, 20.3, zf + 0.04]);
+    L.quad('glassRed', [xc - 0.6, 17.5, zf + 0.04], [xc + 0.6, 17.5, zf + 0.04], [xc + 0.6, 20.3, zf + 0.04], [xc - 0.6, 20.3, zf + 0.04]);
   }
   brazier(-4.2, cz + 1.7);
   brazier(4.2, cz + 1.7);
 
   return {
-    mesh: L.mesh,
-    brushes: L.brushes,
-    lamps,
-    halos,
+    ...L.build(),
     spawn: { x: 0, y: 0, z: 26, yaw: 0 },
     zoneAt: (x, y, z) => (z > 6 ? 'timber' : x > PLAZA_X + 0.4 && y < 11 && z < -23.5 && z > -28.5 ? 'alley' : 'plaza'),
   };

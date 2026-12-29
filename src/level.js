@@ -1,5 +1,11 @@
 import { MeshBuilder } from './meshbuilder.js';
+import { CollisionWorld, newTrace } from './collision.js';
+import { LAMP_REACH, LAMP_SLOTS } from './lamps.js';
 import { createBrush, boxPlanes, turnedBoxPlanes, gablePlanes, pyramidPlanes, faceAxes, dot } from './brush.js';
+
+const CHUNK = 32;          // metres; surfaces are grouped by ground cell so far ones can be skipped
+const SAMPLE_LIFT = 0.02;  // light is tested this far off a surface, clear of the surface itself
+const FINEST = 1.6;        // a surface no longer than this is not split further along a shadow's edge
 
 const rgbOf = (t) => (typeof t === 'number' ? [t, t, t] : t);
 
@@ -22,6 +28,78 @@ function shadeOf(n) {
   return n[1] >= 0 ? wall + (1 - wall) * n[1] : wall + (0.5 - wall) * -n[1];
 }
 
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function centreOf(verts) {
+  const c = [0, 0, 0];
+  for (const v of verts) for (let i = 0; i < 3; i++) c[i] += v[i] / verts.length;
+  return c;
+}
+
+// The point of a convex polygon nearest to `p`.
+function nearestOn(verts, n, p) {
+  const flat = along(p, sub(p, n), dot(sub(p, verts[0]), n));
+  let side = 0, inside = true, best = null, bestD = Infinity;
+  for (let i = 0; i < verts.length; i++) {
+    const a = verts[i], b = verts[(i + 1) % verts.length];
+    const turn = Math.sign(dot(cross(sub(b, a), sub(flat, a)), n));
+    if (turn !== 0 && side !== 0 && turn !== side) inside = false;
+    if (turn !== 0) side = turn;
+    const ab = sub(b, a);
+    const q = along(a, b, Math.min(1, Math.max(0, dot(sub(flat, a), ab) / dot(ab, ab))));
+    const d = dot(sub(flat, q), sub(flat, q));
+    if (d < bestD) {
+      bestD = d;
+      best = q;
+    }
+  }
+  return inside ? flat : best;
+}
+
+// Cuts a surface in two across the middle of its longer side.
+function halve(surface) {
+  const { verts, uvs, n } = surface;
+  const { u, v } = faceAxes(n);
+  const span = (axis) => {
+    const along = verts.map((p) => dot(p, axis));
+    return [Math.min(...along), Math.max(...along)];
+  };
+  const [u0, u1] = span(u), [v0, v1] = span(v);
+  const axis = u1 - u0 >= v1 - v0 ? u : v;
+  const at = axis === u ? (u0 + u1) / 2 : (v0 + v1) / 2;
+  const sides = [{ ...surface, verts: [], uvs: [] }, { ...surface, verts: [], uvs: [] }];
+  for (let i = 0; i < verts.length; i++) {
+    const j = (i + 1) % verts.length;
+    const a = dot(verts[i], axis) - at, b = dot(verts[j], axis) - at;
+    if (a <= 0) {
+      sides[0].verts.push(verts[i]);
+      sides[0].uvs.push(uvs[i]);
+    }
+    if (a >= 0) {
+      sides[1].verts.push(verts[i]);
+      sides[1].uvs.push(uvs[i]);
+    }
+    if ((a < 0 && b > 0) || (a > 0 && b < 0)) {
+      const t = a / (a - b);
+      const cut = along(verts[i], verts[j], t);
+      const cutUv = [uvs[i][0] + (uvs[j][0] - uvs[i][0]) * t, uvs[i][1] + (uvs[j][1] - uvs[i][1]) * t];
+      for (const side of sides) {
+        side.verts.push(cut);
+        side.uvs.push(cutUv);
+      }
+    }
+  }
+  return sides;
+}
+
+function longest(surface) {
+  let best = 0;
+  for (const a of surface.verts) for (const b of surface.verts) best = Math.max(best, Math.hypot(...sub(a, b)));
+  return best;
+}
+
 // Every solid added here is both drawn and collided with, from the same planes.
 // A style is { tex, tile | fit, tint, show, hide, faces }:
 //   tile  repeat the texture every `tile` metres, anchored to the world
@@ -31,24 +109,142 @@ function shadeOf(n) {
 // A null style makes a solid that is collided with but never drawn.
 export class LevelBuilder {
   constructor() {
-    this.mesh = new MeshBuilder();
     this.brushes = [];
+    this.surfaces = [];
+    this.lamps = [];
+    this.halos = [];
+    this.doors = [];
+    this.ray = newTrace();
   }
 
   solid(planes, style) {
     const brush = createBrush(planes);
     this.brushes.push(brush);
-    if (style) for (const face of brush.faces) this.drawFace(face, style);
+    if (style) for (const face of brush.faces) this.drawFace(face, style, this.surfaces);
     return brush;
   }
 
   // Drawn but never collided with. Only for trim too fine to stand on or grab, which
   // would otherwise snag a player moving past it.
   trim(planes, style) {
-    for (const face of createBrush(planes).faces) this.drawFace(face, style);
+    for (const face of createBrush(planes).faces) this.drawFace(face, style, this.surfaces);
   }
 
-  drawFace(face, style) {
+  // A solid that can be taken out of the world while the game runs. It is drawn on its
+  // own so it can be hidden, and it never blocks lamp light: light shows around a door.
+  door(min, max, style) {
+    const door = { brush: createBrush(boxPlanes(min, max)), surfaces: [], tex: style.tex };
+    for (const face of door.brush.faces) this.drawFace(face, style, door.surfaces);
+    this.doors.push(door);
+    return door;
+  }
+
+  // Solids added inside `fn` make up a light fitting: drawn and collided with as usual,
+  // but they do not block lamp light, so a lamp can sit inside its own lantern.
+  fitting(fn) {
+    const first = this.brushes.length;
+    fn();
+    for (let i = first; i < this.brushes.length; i++) this.brushes[i].fitting = true;
+  }
+
+  // A flat picture standing clear of any solid: glass, banners, marks on the ground.
+  // p0..p3 run bottom-left, bottom-right, top-right, top-left as seen from its lit side.
+  quad(tex, p0, p1, p2, p3, [u0, v0, u1, v1] = [0, 0, 1, 1], tint = 1) {
+    const n = cross(sub(p1, p0), sub(p3, p0));
+    const l = Math.hypot(...n);
+    this.surfaces.push({ tex, verts: [p0, p1, p2, p3], uvs: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], tint: rgbOf(tint), n: n.map((c) => c / l) });
+  }
+
+  lamp(x, y, z, radius, color) {
+    this.lamps.push({ x, y, z, radius, color });
+  }
+
+  halo(x, y, z, size, color) {
+    this.halos.push({ x, y, z, size, color });
+  }
+
+  // Everything added so far, ready to draw and collide with.
+  build() {
+    const light = new CollisionWorld(this.brushes.filter((b) => !b.fitting));
+    const chunks = new Map();
+    for (const surface of this.surfaces) {
+      const c = centreOf(surface.verts);
+      const key = `${Math.floor(c[0] / CHUNK)},${Math.floor(c[2] / CHUNK)}`;
+      if (!chunks.has(key)) chunks.set(key, new MeshBuilder());
+      this.emit(chunks.get(key), surface, light);
+    }
+    const doors = this.doors.map((door) => {
+      const mesh = new MeshBuilder();
+      for (const surface of door.surfaces) this.emit(mesh, surface, light);
+      return { brush: door.brush, mesh, tex: door.tex };
+    });
+    return {
+      chunks: [...chunks.values()],
+      doors,
+      brushes: [...this.brushes, ...doors.map((d) => d.brush)],
+      lamps: this.lamps,
+      halos: this.halos,
+    };
+  }
+
+  // Adds a surface to a mesh along with the lamps that light it. Walls and floors stop
+  // lamp light, which is what keeps a lit room from glowing through to the street. Where
+  // a lamp can see only part of a surface, the surface is cut up so that the lit part and
+  // the shadowed part become separate pieces.
+  emit(mesh, surface, world, lamps = this.lamps.map((lamp, index) => ({ lamp, index }))) {
+    const lit = [];
+    let partly = false;
+    for (const entry of lamps) {
+      const seen = this.sight(surface, entry.lamp, world);
+      if (seen === 0) continue;
+      lit.push({ ...entry, strength: seen.strength });
+      if (seen.share < 1) partly = true;
+    }
+    if ((partly || lit.length > LAMP_SLOTS) && longest(surface) > FINEST) {
+      for (const half of halve(surface)) this.emit(mesh, half, world, lit);
+      return;
+    }
+    if (lit.length > LAMP_SLOTS) {
+      throw new Error(`A "${surface.tex}" surface around ${centreOf(surface.verts).map((v) => v.toFixed(1))} is lit by ${lit.length} lamps; the limit is ${LAMP_SLOTS}`);
+    }
+    const slots = new Array(LAMP_SLOTS).fill(-1);
+    lit.sort((p, q) => q.strength - p.strength).forEach((entry, i) => {
+      slots[i] = entry.index;
+    });
+    mesh.poly(surface.tex, surface.verts, surface.uvs, surface.tint, slots);
+  }
+
+  // How much of a surface a lamp lights: 0 if it is behind it, out of reach or hidden;
+  // otherwise the share of test points it has a clear line to, and how strong it is there.
+  sight(surface, lamp, world) {
+    const { verts, n } = surface;
+    const at = [lamp.x, lamp.y, lamp.z];
+    const height = dot(sub(at, verts[0]), n);
+    const reach = lamp.radius * LAMP_REACH;
+    if (height <= SAMPLE_LIFT || height >= reach) return 0;
+    const nearest = nearestOn(verts, n, at);
+    const distance = Math.hypot(...sub(at, nearest));
+    if (distance >= reach) return 0;
+
+    // The nearest point, and points part-way from it to each corner and the middle, none
+    // further from the lamp's foot than the lamp can light.
+    const spread = Math.sqrt(reach * reach - height * height);
+    const targets = [nearest];
+    for (const v of [...verts, centreOf(verts)]) {
+      const gap = Math.hypot(...sub(v, nearest));
+      if (gap > 0.05) targets.push(along(nearest, v, Math.min(0.95, (0.9 * spread) / gap)));
+    }
+    let clear = 0;
+    for (const t of targets) {
+      world.trace(lamp.x, lamp.y, lamp.z, t[0] + n[0] * SAMPLE_LIFT, t[1] + n[1] * SAMPLE_LIFT, t[2] + n[2] * SAMPLE_LIFT, 0, 0, 0, this.ray);
+      if (this.ray.startSolid) throw new Error(`The lamp at ${at} is inside a solid`);
+      if (this.ray.fraction === 1) clear++;
+    }
+    if (clear === 0) return 0;
+    return { share: clear / targets.length, strength: (1 - distance / lamp.radius) * Math.max(...lamp.color) };
+  }
+
+  drawFace(face, style, into) {
     const name = faceName(face.n);
     if (style.show && !style.show.includes(name)) return;
     if (style.hide && style.hide.includes(name)) return;
@@ -72,7 +268,7 @@ export class LevelBuilder {
       throw new Error(`Style for face "${name}" needs tile or fit`);
     }
     const shade = shadeOf(face.n);
-    this.mesh.poly(s.tex, face.verts, uvs, rgbOf(s.tint ?? 1).map((c) => c * shade));
+    into.push({ tex: s.tex, verts: face.verts, uvs, tint: rgbOf(s.tint ?? 1).map((c) => c * shade), n: face.n });
   }
 
   box(min, max, style) {

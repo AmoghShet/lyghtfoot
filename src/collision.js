@@ -5,11 +5,45 @@ export function newTrace() {
   return { fraction: 1, nx: 0, ny: 0, nz: 0, startSolid: false };
 }
 
-// Sweeps an axis-aligned box against every brush, Quake 3 style: each plane is pushed out
-// by the box's extent along its normal, which turns the sweep into a segment-vs-planes clip.
+const CELL = 8;          // metres; solids are filed under every ground cell they overlap
+const SPAN = 4096;       // cells per axis that the key can tell apart
+const cellOf = (v) => Math.floor(v / CELL);
+const keyOf = (ix, iz) => (ix + SPAN / 2) * SPAN + iz + SPAN / 2;
+
+// Sweeps an axis-aligned box against the solids near its path, Quake 3 style: each plane
+// is pushed out by the box's extent along its normal, which turns the sweep into a
+// segment-vs-planes clip.
 export class CollisionWorld {
   constructor(brushes) {
-    this.brushes = brushes;
+    this.cells = new Map();
+    this.sweep = 0;
+    this.found = [];
+    for (const brush of brushes) this.add(brush);
+  }
+
+  add(brush) {
+    brush.swept = 0;
+    this.eachCell(brush, (key) => {
+      const list = this.cells.get(key);
+      if (list) list.push(brush);
+      else this.cells.set(key, [brush]);
+    });
+  }
+
+  remove(brush) {
+    this.eachCell(brush, (key) => {
+      const list = this.cells.get(key);
+      const i = list ? list.indexOf(brush) : -1;
+      if (i < 0) throw new Error('That solid is not in the collision world');
+      list.splice(i, 1);
+    });
+  }
+
+  eachCell(brush, fn) {
+    const x0 = cellOf(brush.min[0]), x1 = cellOf(brush.max[0]);
+    const z0 = cellOf(brush.min[2]), z1 = cellOf(brush.max[2]);
+    if (x0 < -SPAN / 2 || x1 >= SPAN / 2 || z0 < -SPAN / 2 || z1 >= SPAN / 2) throw new Error('Solid lies outside the collision grid');
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) fn(keyOf(ix, iz));
   }
 
   // (sx,sy,sz) -> (ex,ey,ez) are box centres; (hx,hy,hz) its half extents. Writes into `out`.
@@ -22,7 +56,7 @@ export class CollisionWorld {
     const minY = Math.min(sy, ey) - hy - SKIN, maxY = Math.max(sy, ey) + hy + SKIN;
     const minZ = Math.min(sz, ez) - hz - SKIN, maxZ = Math.max(sz, ez) + hz + SKIN;
 
-    for (const brush of this.brushes) {
+    for (const brush of this.near(minX, maxX, minZ, maxZ)) {
       const lo = brush.min, hi = brush.max;
       if (lo[0] > maxX || hi[0] < minX || lo[1] > maxY || hi[1] < minY || lo[2] > maxZ || hi[2] < minZ) continue;
 
@@ -62,5 +96,26 @@ export class CollisionWorld {
       }
     }
     return out;
+  }
+
+  // Every solid filed under the cells this span touches, each once.
+  near(minX, maxX, minZ, maxZ) {
+    const found = this.found;
+    found.length = 0;
+    const sweep = ++this.sweep;
+    const x0 = cellOf(minX), x1 = cellOf(maxX), z0 = cellOf(minZ), z1 = cellOf(maxZ);
+    for (let ix = x0; ix <= x1; ix++) {
+      for (let iz = z0; iz <= z1; iz++) {
+        const list = this.cells.get(keyOf(ix, iz));
+        if (!list) continue;
+        for (let i = 0; i < list.length; i++) {
+          const brush = list[i];
+          if (brush.swept === sweep) continue;
+          brush.swept = sweep;
+          found.push(brush);
+        }
+      }
+    }
+    return found;
   }
 }

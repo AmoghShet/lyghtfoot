@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RetroRenderer } from './renderer.js';
 import { createTextures } from './textures.js';
-import { createWorldMaterial, setLamps } from './materials.js';
+import { createWorldMaterial, createHeldMaterial, setLamps } from './materials.js';
 import { buildMeshes } from './meshes.js';
 import { CollisionWorld } from './collision.js';
 import { TUNING } from './tuning.js';
@@ -14,6 +14,10 @@ import { Sword } from './sword.js';
 import { TouchControls } from './touch.js';
 import { Input } from './input.js';
 import { applyPrompts } from './prompts.js';
+import { Doors } from './doors.js';
+import { Debris } from './debris.js';
+
+const SWORD_REACH = 2.6;   // metres from the eye that a stroke carries
 
 const EMISSIVE = new Set(['glassRed', 'rose', 'furnace', 'lampGlass']);
 
@@ -41,7 +45,7 @@ camera.rotation.order = 'YXZ';
 
 const street = buildStreet();
 scene.add(createSky(textures));
-scene.add(buildMeshes(street.mesh, materialFor));
+for (const chunk of street.chunks) scene.add(buildMeshes(chunk, materialFor));
 setLamps(street.lamps);
 for (const halo of street.halos) {
   const sprite = new THREE.Sprite(
@@ -60,8 +64,31 @@ for (const halo of street.halos) {
 scene.add(createMotes());
 
 const input = new Input(canvas);
-const player = new Player(camera, new CollisionWorld(street.brushes), street.spawn);
+const world = new CollisionWorld(street.brushes);
+const player = new Player(camera, world, street.spawn);
 const sword = new Sword(textures);
+const doors = new Doors(world, street.doors);
+const debris = new Debris(scene, createHeldMaterial(textures.plank));
+for (const door of street.doors) {
+  door.view = buildMeshes(door.mesh, materialFor);
+  scene.add(door.view);
+}
+
+const aim = new THREE.Vector3();
+function strike() {
+  camera.getWorldDirection(aim);
+  const dir = [aim.x, aim.y, aim.z];
+  const door = doors.strike([camera.position.x, camera.position.y, camera.position.z], dir, SWORD_REACH);
+  if (!door) return;
+  door.view.visible = false;
+  debris.burst(door.brush.min, door.brush.max, dir, player.speed);
+}
+
+function restart() {
+  doors.restore();
+  for (const door of street.doors) door.view.visible = true;
+  debris.clear();
+}
 new TouchControls(document.getElementById('touch'), input);
 
 function resize() {
@@ -123,11 +150,13 @@ function frame(now) {
   } else if (intent.pause) {
     pause();
   } else {
+    if (intent.restart) restart();
     player.update(dt, intent);
     if (intent.swing) sword.swing();
   }
   blendAtmosphere(street.zoneAt(player.x, player.y, player.z), dt);
-  sword.update(dt, player);
+  if (sword.update(dt, player)) strike();
+  debris.update(dt);
   readoutAge += dt;
   if (readoutAge > 0.1) {
     readoutAge = 0;
@@ -138,4 +167,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.game = { player, body: player.body, sword, input, camera, atmosphere, retro, TUNING };
+window.game = { player, body: player.body, sword, input, doors, world, resume, camera, atmosphere, retro, TUNING };
