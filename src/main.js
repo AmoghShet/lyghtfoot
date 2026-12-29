@@ -19,7 +19,7 @@ import { Debris } from './debris.js';
 
 const SWORD_REACH = 2.6;   // metres from the eye that a stroke carries
 
-const EMISSIVE = new Set(['glassRed', 'rose', 'furnace', 'lampGlass']);
+const EMISSIVE = new Set(['glassRed', 'rose', 'furnace', 'lampGlass', 'windowLit']);
 
 const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');

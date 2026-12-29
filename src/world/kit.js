@@ -224,3 +224,64 @@ export function candles(L, x, z, y = 0, radius = 6) {
 export function crate(L, x, z, size, yaw, y = 0) {
   L.turnedBox([x, z], [size / 2, size / 2], y, y + size, yaw, { tex: 'crate', fit: true });
 }
+
+// Windows painted onto a wall face: a grid of bays and storeys, some lit from inside.
+// `axis` and `at` place the face as for wall(); `out` is +1 or -1, the side it faces.
+export function windows(L, rng, { axis, at, from, to, y0, y1, out, lit = 0.12, fill = 0.7 }) {
+  const bays = Math.max(1, Math.round((to - from) / 3)), storeys = Math.max(1, Math.round((y1 - y0) / 3));
+  const bayW = (to - from) / bays, storeyH = (y1 - y0) / storeys;
+  const b = at + out * 0.03;
+  for (let s = 0; s < storeys; s++) {
+    for (let i = 0; i < bays; i++) {
+      if (rng() > fill) continue;
+      const c = from + (i + 0.5) * bayW, sill = y0 + s * storeyH + 1;
+      // Corners run bottom-left to top-left as seen from outside.
+      const turn = axis === 'x' ? 1 : -1;
+      const l = c - out * 0.55 * turn, r = c + out * 0.55 * turn;
+      const p = (a, y) => (axis === 'x' ? [a, y, b] : [b, y, a]);
+      L.quad(rng() < lit ? 'windowLit' : 'windowDark', p(l, sill), p(r, sill), p(r, sill + 1.6), p(l, sill + 1.6));
+    }
+  }
+}
+
+const WALLS = {
+  stone: ASHLAR,
+  dark: { ...ASHLAR, tint: 0.82 },
+  brick: BRICK,
+  plaster: { tex: 'timberPlain', tile: 3 },
+};
+
+// A building that is not entered: one mass, a roof, and painted windows. Its walls are
+// flush from street to roof edge, so any of them can be climbed where the height allows.
+//   roof  'flat', or 'x' / 'z' for a ridge running along that axis at a 33 degree pitch
+//   bare  faces left without windows (those against a neighbour)
+export function house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind = 'stone', roof = 'flat', bare = [], lit }) {
+  const style = WALLS[kind];
+  if (!style) throw new Error(`No building kind "${kind}"`);
+  L.box([x0, 0, z0], [x1, eave, z1], { ...style, faces: { top: roof === 'flat' ? SLATE : null, bottom: null } });
+  if (roof !== 'flat') {
+    const half = (roof === 'x' ? z1 - z0 : x1 - x0) / 2;
+    L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + half * 0.65, axis: roof },
+      { ...SLATE, faces: { bottom: null, east: style, west: style, north: style, south: style } });
+  }
+  const sides = {
+    north: { axis: 'x', at: z0, from: x0, to: x1, out: -1 },
+    south: { axis: 'x', at: z1, from: x0, to: x1, out: 1 },
+    west: { axis: 'z', at: x0, from: z0, to: z1, out: -1 },
+    east: { axis: 'z', at: x1, from: z0, to: z1, out: 1 },
+  };
+  for (const [name, side] of Object.entries(sides)) {
+    if (!bare.includes(name)) windows(L, rng, { ...side, y0: 0, y1: eave, lit });
+  }
+}
+
+// A flat picture laid on the ground: paving, grass. Not collided with; the ground under
+// it is. The texture repeats every `tile` metres.
+export function paving(L, tex, [x0, z0], [x1, z1], tile, tint = 1, y = 0.02) {
+  L.quad(tex, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0 / tile, -z1 / tile, x1 / tile, -z0 / tile], tint);
+}
+
+// A lean-to shed against a wall: the first step up from the street.
+export function shed(L, [x0, z0], [x1, z1], height = 3) {
+  L.box([x0, 0, z0], [x1, height, z1], { ...PLANK, tint: 0.8 });
+}

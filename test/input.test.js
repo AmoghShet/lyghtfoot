@@ -30,7 +30,10 @@ function pad({ axes = [0, 0, 0, 0], down = [] } = {}) {
   const push = readPad(pad({ axes: [0, -1, 0, 0] }), null);
   check('left stick up is forward', Math.abs(push.forward - 1) < 1e-9 && push.deliberate);
   const look = readPad(pad({ axes: [0, 0, 0.5, 0] }), null);
-  const half = (0.5 - PAD.lookDead) / (1 - PAD.lookDead);
+  const half = (0.5 - PAD.lookDead) / (1 - PAD.outerDead - PAD.lookDead);
+  const diagonal = readPad(pad({ axes: [0, 0, 0.6, 0.6] }), null);
+  check('a diagonal look push turns along the diagonal', Math.abs(diagonal.lookX - diagonal.lookY) < 1e-9 && diagonal.lookX > 0);
+  check('a stick held at its rim is noticed', readPad(pad({ axes: [0, 0, 1, 0] }), null).atRim && !look.atRim);
   check('look is finer near the centre of the stick', look.lookX > 0 && look.lookX < half, `${f(look.lookX)} at half travel`);
 }
 
@@ -51,6 +54,10 @@ function pad({ axes = [0, 0, 0, 0], down = [] } = {}) {
     ['DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', 'playstation'],
     ['Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)', 'nintendo'],
     ['Some Unknown Pad (Vendor: 1234 Product: 5678)', 'generic'],
+    ['54c-ce6-Wireless Controller', 'playstation'],
+    ['45e-b13-Controller', 'xbox'],
+    ['57e-2009-Pro Controller', 'nintendo'],
+    ['Wireless Controller Extended Gamepad', 'generic'],
   ];
   const wrong = cases.filter(([id, want]) => padFamily(id) !== want);
   check('controller families are told apart by what the browser reports', wrong.length === 0, wrong.map(([id]) => id).join('; '));

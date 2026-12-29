@@ -5,6 +5,7 @@ export const ZONES = {
   plaza: { tint: [1.0, 0.98, 0.9], density: 0.026, ambient: 0.95 },
   alley: { tint: [0.6, 0.6, 0.56], density: 0.034, ambient: 0.55 },
   nave: { tint: [0.74, 0.66, 0.56], density: 0.012, ambient: 0.42 },
+  hall: { tint: [0.78, 0.7, 0.58], density: 0.016, ambient: 0.45 },
 };
 
 export const atmosphere = {

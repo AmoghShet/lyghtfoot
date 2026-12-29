@@ -3,6 +3,7 @@ import { mulberry32 } from '../rng.js';
 import { buildCore, PLAZA_X } from './core.js';
 import { buildCathedral, CATHEDRAL_ZONES } from './cathedral.js';
 import { buildPerimeter, CITY } from './perimeter.js';
+import { buildWest, WEST_ZONES } from './west.js';
 import { COBBLE } from './kit.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
@@ -13,6 +14,7 @@ export function buildWorld() {
   buildCore(L, rng);
   buildCathedral(L);
   buildPerimeter(L);
+  buildWest(L, rng);
 
   const ground = { ...COBBLE, show: ['top'] };
   L.box([CITY.west, -1, CITY.north], [-14, 0, CITY.south], ground);
@@ -23,6 +25,7 @@ export function buildWorld() {
 
   const zones = [
     ...CATHEDRAL_ZONES,
+    ...WEST_ZONES,
     { min: [PLAZA_X + 0.4, -2, -28.5], max: [22, 11, -23.5], name: 'alley' },
     { min: [-14, -2, 6], max: [14, 60, 40], name: 'timber' },
   ];

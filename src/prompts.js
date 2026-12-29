@@ -9,7 +9,7 @@ const KEYS = {
   sword: 'click',
   restart: 'R',
   pause: 'Esc (also frees the mouse pointer)',
-  enter: 'Click to enter',
+  enter: 'Click to enter, or press a button on a controller',
 };
 
 const TOUCH = {
@@ -20,7 +20,7 @@ const TOUCH = {
   sword: 'Sword button',
   restart: 'Restart button',
   pause: 'Menu button',
-  enter: 'Tap to enter',
+  enter: 'Tap to enter, or press a button on a controller',
 };
 
 // Names as printed on each family of controller, for the buttons in gamepad.js.

@@ -1,6 +1,8 @@
 import { PAD, readPad, padFamily } from './gamepad.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
+const MOUSE_WAKE_PX = 8;     // captured mouse travel, within MOUSE_WAKE_MS, that counts as using the mouse
+const MOUSE_WAKE_MS = 100;
 const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyR']);
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -21,6 +23,9 @@ export class Input {
     this.lookY = 0;
     this.pressed = new Set();
     this.padDown = null;
+    this.rimTime = 0;
+    this.mouseTravel = 0;
+    this.mouseSince = 0;
 
     addEventListener('keydown', (e) => {
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
@@ -34,8 +39,14 @@ export class Input {
     addEventListener('blur', () => this.keys.clear());
     document.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== canvas) return;
-      this.use('keys');
       this.look(e.movementX * MOUSE_SENSITIVITY, e.movementY * MOUSE_SENSITIVITY);
+      // A nudged mouse should not take over from a controller; a real movement should.
+      if (e.timeStamp - this.mouseSince > MOUSE_WAKE_MS) {
+        this.mouseSince = e.timeStamp;
+        this.mouseTravel = 0;
+      }
+      this.mouseTravel += Math.hypot(e.movementX, e.movementY);
+      if (this.mouseTravel >= MOUSE_WAKE_PX) this.use('keys');
     });
     canvas.addEventListener('mousedown', (e) => {
       if (e.button !== 0 || document.pointerLockElement !== canvas) return;
@@ -81,13 +92,13 @@ export class Input {
       const state = readPad(pad, this.padDown);
       this.padDown = state.isDown;
       if (state.deliberate) this.use('pad', padFamily(pad.id));
-      if (this.device === 'pad') {
-        forward += state.forward;
-        strafe += state.strafe;
-        crouchHeld ||= state.isDown.slide;
-        this.look(state.lookX * PAD.yawRate * dt, state.lookY * PAD.pitchRate * dt);
-        for (const action of state.pressed) this.press(action);
-      }
+      forward += state.forward;
+      strafe += state.strafe;
+      crouchHeld ||= state.isDown.slide;
+      this.rimTime = state.atRim ? this.rimTime + dt : 0;
+      const boost = PAD.boostRate * clamp((this.rimTime - PAD.boostDelay) / PAD.boostRamp, 0, 1);
+      this.look(state.lookX * (PAD.yawRate + boost) * dt, state.lookY * PAD.pitchRate * dt);
+      for (const action of state.pressed) this.press(action);
     } else {
       this.padDown = null;
     }

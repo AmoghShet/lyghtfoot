@@ -241,6 +241,28 @@ function doorLeaf() {
   return c;
 }
 
+// A small mullioned window in a stone surround; `lit` gives it lamplight behind the glass.
+function smallWindow(lit) {
+  const rng = mulberry32(lit ? 5527 : 5531);
+  const [c, g] = canvas(16, 24);
+  g.fillStyle = rgb(STONE_DARK);
+  g.fillRect(0, 0, 16, 24);
+  g.fillStyle = rgb(INK);
+  g.fillRect(1, 1, 14, 22);
+  const warm = [[236, 190, 108], [214, 160, 84], [250, 214, 140], [190, 132, 66]];
+  for (let y = 2; y < 22; y += 5) {
+    for (let x = 2; x < 14; x += 4) {
+      g.fillStyle = lit ? rgb(pick(rng, warm)) : rgb(GLASS, 0.8 + rng() * 0.5);
+      g.fillRect(x, y, 3, 4);
+    }
+  }
+  g.fillStyle = rgb(INK);
+  g.fillRect(7, 1, 2, 22);
+  g.fillStyle = rgb(STONE, 1.05);
+  g.fillRect(0, 22, 16, 2);
+  return c;
+}
+
 function roof(rng) {
   const [c, g] = canvas(32, 32);
   g.fillStyle = rgb(SLATE);
@@ -721,6 +743,7 @@ export function createTextures() {
     gateArch: gateArch(rng), glassRed: glassRed(rng), rose: rose(rng), furnace: furnace(rng),
     lampGlass: lampGlass(), banner: banner(), wheel: wheel(), debris: debris(rng),
     crate: crate(), halo: halo(), blade: blade(rng), doorLeaf: doorLeaf(),
+    windowDark: smallWindow(false), windowLit: smallWindow(true),
   };
   const out = {};
   for (const [name, source] of Object.entries(tiled)) out[name] = toTexture(source, true);
