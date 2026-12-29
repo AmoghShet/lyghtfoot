@@ -1,8 +1,8 @@
-// Headless level test: `node test/level.test.js`. Random play on the real slice.
+// Headless level test: `node test/level.test.js`. Routes and random play on the real city.
 import { CollisionWorld } from '../src/collision.js';
 import { PlayerController } from '../src/movement.js';
 import { TUNING as T } from '../src/tuning.js';
-import { buildStreet } from '../src/street.js';
+import { buildWorld } from '../src/world/index.js';
 import { mulberry32 } from '../src/rng.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
@@ -13,7 +13,7 @@ function check(name, ok, detail) {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const level = buildStreet();
+const level = buildWorld();
 const world = new CollisionWorld(level.brushes);
 const LEFT = Math.PI / 2, RIGHT = -Math.PI / 2, BACK = Math.PI; // yaw facing -X, +X, +Z
 
@@ -127,7 +127,8 @@ function reach(player, seconds, script, height) {
       states.add(p.state);
       maxSpeed = Math.max(maxSpeed, p.speed);
       maxY = Math.max(maxY, p.py);
-      if (p.py < -0.5 || p.px < -23 || p.px > 46 || p.pz > 40 || p.pz < -105) {
+      const { min, max } = level.bounds;
+      if (p.py < -0.5 || p.px < min[0] || p.px > max[0] || p.pz < min[2] || p.pz > max[2]) {
         throw new Error(`left the level at ${f(p.px)}, ${f(p.py)}, ${f(p.pz)}`);
       }
     }

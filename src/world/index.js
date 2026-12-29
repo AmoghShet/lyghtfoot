@@ -1,0 +1,37 @@
+import { LevelBuilder } from '../level.js';
+import { mulberry32 } from '../rng.js';
+import { buildCore, PLAZA_X } from './core.js';
+import { buildCathedral, CATHEDRAL_ZONES } from './cathedral.js';
+import { buildPerimeter, CITY } from './perimeter.js';
+import { COBBLE } from './kit.js';
+
+// The whole city: the first slice in the middle, the cathedral north of the plaza, and
+// quarters either side, all inside the city wall.
+export function buildWorld() {
+  const L = new LevelBuilder();
+  const rng = mulberry32(11);
+  buildCore(L, rng);
+  buildCathedral(L);
+  buildPerimeter(L);
+
+  const ground = { ...COBBLE, show: ['top'] };
+  L.box([CITY.west, -1, CITY.north], [-14, 0, CITY.south], ground);
+  L.box([14, -1, CITY.north], [CITY.east, 0, -32], ground);
+  L.box([22, -1, -32], [CITY.east, 0, -20], ground);
+  L.box([14, -1, -20], [CITY.east, 0, CITY.south], ground);
+  L.box([-14, -1, CITY.north], [14, 0, -97], ground);
+
+  const zones = [
+    ...CATHEDRAL_ZONES,
+    { min: [PLAZA_X + 0.4, -2, -28.5], max: [22, 11, -23.5], name: 'alley' },
+    { min: [-14, -2, 6], max: [14, 60, 40], name: 'timber' },
+  ];
+  const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];
+
+  return {
+    ...L.build(),
+    spawn: { x: 0, y: 0, z: 26, yaw: 0 },
+    bounds: { min: [CITY.west - 9, -30, CITY.north - 9], max: [CITY.east + 9, 80, 40] },
+    zoneAt: (x, y, z) => (zones.find((zone) => inside(zone, x, y, z)) ?? { name: 'plaza' }).name,
+  };
+}

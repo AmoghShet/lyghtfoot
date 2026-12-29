@@ -8,7 +8,7 @@ import { TUNING } from './tuning.js';
 import { atmosphere, blendAtmosphere } from './atmosphere.js';
 import { createSky } from './sky.js';
 import { createMotes } from './motes.js';
-import { buildStreet } from './street.js';
+import { buildWorld } from './world/index.js';
 import { Player } from './player.js';
 import { Sword } from './sword.js';
 import { TouchControls } from './touch.js';
@@ -43,7 +43,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(78, 1, 0.1, 400);
 camera.rotation.order = 'YXZ';
 
-const street = buildStreet();
+const street = buildWorld();
 scene.add(createSky(textures));
 for (const chunk of street.chunks) scene.add(buildMeshes(chunk, materialFor));
 setLamps(street.lamps);
