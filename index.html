@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Lyghtfoot</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d09; overflow: hidden; }
+  body {
+    font: 12px/1.9 ui-monospace, Menlo, monospace; color: #d8d8bf;
+    touch-action: none; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; image-rendering: pixelated; }
+
+  #speed { position: fixed; left: 14px; bottom: 12px; pointer-events: none; letter-spacing: .12em; opacity: .55; }
+  #speed::after { content: ' m/s'; opacity: .6; }
+  body.touch #speed { top: calc(10px + env(safe-area-inset-top)); bottom: auto; left: calc(14px + env(safe-area-inset-left)); }
+
+  #gate { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; cursor: pointer; background: rgba(11, 13, 9, .62); }
+  #gate.hidden { display: none; }
+  #gate .name { font-size: 22px; letter-spacing: .5em; text-transform: uppercase; text-align: center; margin: 0 0 6px .5em; }
+  #gate .enter { font-size: 14px; letter-spacing: .32em; text-transform: uppercase; text-align: center; margin-bottom: 14px; }
+  #gate dl { display: grid; grid-template-columns: max-content auto; column-gap: 22px; margin: 0 16px; max-width: 560px; }
+  #gate dt { letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+  #gate dd { margin: 0; }
+  #gate .rule { grid-column: 1 / -1; height: 1px; margin: 8px 0; background: #d8d8bf; opacity: .18; }
+  body.touch .keys-only, body:not(.touch) .touch-only { display: none; }
+  body.touch #gate { line-height: 1.55; }
+
+  /* On-screen controls: a stick zone on the left, drag-to-look on the right, buttons under the right thumb. */
+  #touch { position: fixed; inset: 0; z-index: 2; }
+  #touch .stick-zone { position: absolute; left: 0; top: 0; bottom: 0; width: 45%; }
+  #touch .look-zone { position: absolute; right: 0; top: 0; bottom: 0; width: 55%; }
+  #touch .ring {
+    position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%;
+    border: 2px solid rgba(216, 216, 191, .35); pointer-events: none;
+  }
+  #touch .knob {
+    position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    border-radius: 50%; background: rgba(216, 216, 191, .4);
+  }
+  #touch button {
+    position: absolute; border-radius: 50%; border: 2px solid rgba(216, 216, 191, .4);
+    background: rgba(11, 13, 9, .35); color: #d8d8bf; font: inherit; font-size: 10px;
+    letter-spacing: .12em; text-transform: uppercase; padding: 0; touch-action: none;
+  }
+  #touch button:active { background: rgba(216, 216, 191, .3); }
+  #touch [data-act="jump"] { width: 88px; height: 88px; right: calc(22px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); }
+  #touch [data-act="slide"] { width: 66px; height: 66px; right: calc(122px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #touch [data-act="swing"] { width: 58px; height: 58px; right: calc(30px + env(safe-area-inset-right)); bottom: calc(126px + env(safe-area-inset-bottom)); }
+  #touch [data-act="restart"] { width: 46px; height: 46px; font-size: 8px; right: calc(12px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
+
+  #rotate { display: none; position: fixed; inset: 0; z-index: 4; place-items: center; background: #0b0d09; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
+  @media (orientation: portrait) { body.touch #rotate { display: grid; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="speed">0.0</div>
+
+<div id="touch" hidden>
+  <div class="stick-zone"><div class="ring" hidden><div class="knob"></div></div></div>
+  <div class="look-zone"></div>
+  <button data-act="jump">Jump</button>
+  <button data-act="slide">Slide</button>
+  <button data-act="swing">Sword</button>
+  <button data-act="restart">Restart</button>
+</div>
+
+<div id="gate"><div>
+  <div class="name">Lyghtfoot</div>
+  <div class="enter"><span class="keys-only">Click to enter</span><span class="touch-only">Tap to enter</span></div>
+  <dl>
+    <dt class="keys-only">Move</dt><dd class="keys-only">W A S D</dd>
+    <dt class="keys-only">Look</dt><dd class="keys-only">mouse</dd>
+    <dt class="keys-only">Jump</dt><dd class="keys-only">Space</dd>
+    <dt class="keys-only">Slide</dt><dd class="keys-only">Shift while running</dd>
+    <dt class="keys-only">Sword</dt><dd class="keys-only">click</dd>
+    <dt class="keys-only">Restart</dt><dd class="keys-only">R</dd>
+    <dt class="touch-only">Move</dt><dd class="touch-only">left thumb, anywhere on the left half</dd>
+    <dt class="touch-only">Look</dt><dd class="touch-only">drag anywhere on the right half</dd>
+    <dt class="touch-only">Slide</dt><dd class="touch-only">hold the Slide button while running</dd>
+    <div class="rule"></div>
+    <dt>Wall run</dt><dd>run beside a wall and jump</dd>
+    <dt>Run up</dt><dd>look at a wall, hold forward, jump</dd>
+    <dt>Wall kick</dt><dd>jump again in the air next to a wall</dd>
+    <dt>Climb a gap</dt><dd>between two walls, keep tapping jump</dd>
+    <dt>Pull up</dt><dd>hold forward at an edge within reach</dd>
+    <div class="rule keys-only"></div>
+    <dt class="keys-only" id="hint">Esc</dt><dd class="keys-only">pause and get your mouse pointer back</dd>
+  </dl>
+</div></div>
+
+<div id="rotate">Turn your phone sideways</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

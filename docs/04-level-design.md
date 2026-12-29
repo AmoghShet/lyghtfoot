@@ -1,0 +1,46 @@
+# Level design
+
+Levels are written in code as solid shapes. Each shape is both drawn and collided with, from one definition, so what looks solid is solid.
+
+## Rules every level follows
+
+These came out of testing routes with scripted players and from playtests.
+
+1. **Every climb is a flush wall.** A top is pulled up onto by running into the wall beneath it. Thin overhanging lips cannot be grabbed reliably: the player slides underneath before their head rises. Nothing on a route asks for that.
+2. **Heights respect reach.** 4 m is reachable with a jump and a pull-up; about 6.7 m is the most a run-up adds. See [03-movement.md](03-movement.md).
+3. **Wall-run surfaces are flat.** A wall broken up by buttresses reads as not runnable and is not.
+4. **Trim does not collide.** Anything thinner than a step, or overhanging the surface below by a few centimetres, is drawn but not solid, so it cannot snag a moving player.
+5. **Boundaries are built, not ruled.** The edge of a level is taller geometry out of reach, never a mechanic switched off.
+6. **No guidance.** No colour, marker or light is placed to tell the player where to go.
+7. **Districts differ underfoot.** Floor material changes between areas so the player can tell where they are in fog.
+
+## The first slice
+
+A small test level, about 30 m by 90 m:
+
+- **Timber street.** Half-timbered houses with overhanging upper floors, hex cobbles, lean-to sheds as the first step up.
+- **Gatehouse.** A pointed arch through to the plaza, with a walkable top at 11 m.
+- **Plaza.** Gothic facades with buttresses below an 8 m ledge and flat walls above, scaffold towers, a pillar monument, a carriage, shrines.
+- **Alley.** Brick walls 4 m apart with furnace-lit windows and a bridge across near the mouth: the place for kicking between walls.
+- **Cathedral.** Two towers and a steep nave roof. Nothing leads up to the roof; reaching it takes a jump round a tower from the plaza roofs.
+
+Routes confirmed by test:
+
+- street → shed roof → crate → timber roofs
+- crate stack → scaffold → plaza ledge → gatehouse top → plaza roofs
+- carriage roof → the other scaffold
+- alley floor → roof, by wall kicks
+- a wall run across the face of the gatehouse, ledge to ledge
+
+## The sandbox
+
+The slice was a proof of concept. The next level is a larger sandbox meant to stress-test movement:
+
+- **Larger.** Enough ground to hold speed for more than a few seconds and to chain moves.
+- **Interiors.** Buildings you can go into, mostly the larger ones, with doors the sword breaks open.
+- **Dense.** Many routes through the same space at different heights, linked to one another.
+- **For every skill level.** A newcomer can get around; a skilled player can do things a newcomer cannot.
+- **Same atmosphere.** The fog, palette and districts of the slice carry over.
+- **No objective.** It tests movement and level-design ideas, nothing else.
+
+Its design is recorded in [10-sandbox.md](10-sandbox.md) once the research it rests on is in.

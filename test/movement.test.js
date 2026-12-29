@@ -1,0 +1,322 @@
+// Headless movement tests: `node test/movement.test.js`. Each case builds a tiny world,
+// drives the controller with scripted input at the real tick rate and checks the outcome.
+import { createBrush, boxPlanes, gablePlanes } from '../src/brush.js';
+import { CollisionWorld, newTrace } from '../src/collision.js';
+import { PlayerController } from '../src/movement.js';
+import { TUNING as T } from '../src/tuning.js';
+
+const box = (min, max) => createBrush(boxPlanes(min, max));
+const FLOOR = box([-200, -1, -200], [200, 0, 200]);
+const world = (...brushes) => new CollisionWorld([FLOOR, ...brushes]);
+const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
+
+// Runs for `seconds`; `script(t, player)` returns the input for that tick.
+function run(player, seconds, script, each) {
+  const ticks = Math.round(seconds / T.tick);
+  for (let i = 0; i < ticks; i++) {
+    player.step(T.tick, { ...IDLE, ...script(i * T.tick, player) });
+    if (each) each(player, i * T.tick);
+  }
+}
+
+function spawn(w, x = 0, y = 0, z = 0) {
+  const player = new PlayerController(w, { x, y, z });
+  run(player, 0.2, () => ({}));
+  return player;
+}
+
+let failed = 0;
+function check(name, ok, detail) {
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`);
+}
+const f = (n) => n.toFixed(2);
+
+// yaw 0 faces -Z, so "forward" runs toward -Z.
+
+{
+  const tr = newTrace();
+  const w = world(box([2, 0, -1], [3, 2, 1]));
+  w.trace(0, 5, 0, 0, 0, 0, 0.3, 0.9, 0.3, tr);
+  check('trace stops on the floor', Math.abs(5 - 5 * tr.fraction - 0.9) < 0.01 && tr.ny === 1, `rest ${f(5 - 5 * tr.fraction)}`);
+  w.trace(0, 1, 0, 5, 1, 0, 0.3, 0.9, 0.3, tr);
+  check('trace stops at a wall', Math.abs(5 * tr.fraction - 1.7) < 0.01 && tr.nx === -1, `x ${f(5 * tr.fraction)}`);
+  w.trace(2.5, 1, 0, 2.5, 1, 0, 0.3, 0.9, 0.3, tr);
+  check('trace reports starting inside a solid', tr.startSolid);
+}
+
+{
+  const p = spawn(world());
+  run(p, 1, () => ({ forward: 1 }));
+  check('run speed settles at groundSpeed', Math.abs(p.speed - T.groundSpeed) < 0.05, `${f(p.speed)} m/s`);
+  let stopTime = null;
+  run(p, 1, () => ({}), (pl, t) => { if (stopTime === null && pl.speed < 0.05) stopTime = t; });
+  check('stops quickly with no input', stopTime !== null && stopTime < 0.5, `${f(stopTime ?? 9)} s`);
+}
+
+{
+  const p = spawn(world());
+  let apex = 0;
+  run(p, 1, (t) => ({ jumpPressed: t === 0 }), (pl) => { apex = Math.max(apex, pl.py); });
+  check('jump height', Math.abs(apex - (T.jumpSpeed ** 2) / (2 * T.gravity)) < 0.05, `${f(apex)} m`);
+}
+
+// Hopping is a timing skill: a slide takes you above run speed, and each landing either
+// keeps it (jump pressed just before touching down) or bleeds it (jump pressed late).
+function hop(lateBy) {
+  const p = spawn(world());
+  run(p, 1, () => ({ forward: 1 }));
+  run(p, 0.25, () => ({ forward: 1, crouchHeld: true }));
+  let landedAt = null, hops = 0, start = 0;
+  run(p, 3, (t, pl) => {
+    if (pl.state !== 'air') landedAt ??= t; else landedAt = null;
+    const early = pl.state === 'air' && pl.vy < 0 && pl.py < 0.35;
+    const late = landedAt !== null && Math.abs(t - landedAt - lateBy) < 1e-6;
+    return { forward: 1, jumpPressed: hops === 0 && pl.state === 'slide' ? true : lateBy === 0 ? early : late };
+  }, (pl) => {
+    for (const e of pl.events) if (e.type === 'jump' && hops++ === 0) start = pl.speed;
+    pl.events.length = 0;
+  });
+  return { start, speed: p.speed, hops };
+}
+{
+  const timed = hop(0), late = hop(0.25);
+  check('well-timed hops keep the speed a slide gave you', timed.hops > 3 && timed.start > T.groundSpeed + 1.5 && timed.speed > timed.start - 0.2, `${f(timed.start)} -> ${f(timed.speed)} m/s over ${timed.hops} hops`);
+  check('late hops lose it', late.speed < T.groundSpeed + 0.5, `${f(late.start)} -> ${f(late.speed)} m/s over ${late.hops} hops`);
+}
+
+{
+  // Holding the jump key does nothing by itself: one press, one jump.
+  const p = spawn(world());
+  let jumps = 0;
+  run(p, 3, (t) => ({ forward: 1, jumpPressed: t === 0 }), (pl) => { for (const e of pl.events) if (e.type === 'jump') jumps++; pl.events.length = 0; });
+  check('one press gives one jump', jumps === 1, `${jumps} jumps in 3 s`);
+}
+
+{
+  const p = spawn(world());
+  run(p, 1, () => ({ forward: 1 }));
+  let peak = 0;
+  run(p, 0.3, () => ({ forward: 1, crouchHeld: true }), (pl) => { peak = Math.max(peak, pl.speed); });
+  check('slide boosts on entry', p.state === 'slide' && peak > T.groundSpeed + 3, `peak ${f(peak)} m/s`);
+  const z0 = p.pz;
+  run(p, 4, () => ({ crouchHeld: true }));
+  check('slide decays into a crouch', p.state === 'ground' && p.crouched && p.speed < T.slideMinSpeed, `slid ${f(z0 - p.pz)} m`);
+  run(p, 0.2, () => ({}));
+  check('stands up after a slide', !p.crouched);
+}
+
+{
+  const roof = createBrush(gablePlanes({ x0: -10, x1: 10, z0: -40, z1: 0, y0: 0, ridge: 14, axis: 'x' }));
+  const p = spawn(world(roof), 0, 14.2, -20.5);
+  const along = (pl) => Math.hypot(pl.vx, pl.vy, pl.vz);
+  run(p, 0.8, () => ({ forward: 1 }));
+  check('running downhill holds run speed along the slope', Math.abs(along(p) - T.groundSpeed) < 0.1 && p.state === 'ground', `${f(along(p))} m/s along, ${f(p.speed)} across the ground`);
+  let peak = 0;
+  run(p, 1, () => ({ crouchHeld: true }), (pl) => { peak = Math.max(peak, along(pl)); });
+  check('sliding downhill gains speed', peak > T.slideBoostCap + 2, `9.00 -> peak ${f(peak)} m/s`);
+}
+
+{
+  const p = spawn(world(box([-5, 0, -10.1], [5, 3, -10])));
+  p.vz = -80;
+  p.state = 'air';
+  p.py = 1;
+  run(p, 0.5, () => ({}));
+  check('no tunnelling through a thin wall at 80 m/s', p.pz > -10, `z ${f(p.pz)}`);
+}
+
+{
+  const p = spawn(world(box([-5, 0, -20], [5, 0.3, -5])));
+  run(p, 1.5, () => ({ forward: 1 }));
+  check('steps up a 0.3 m kerb without jumping', Math.abs(p.py - 0.3) < 0.02 && p.pz < -8, `y ${f(p.py)}`);
+}
+
+{
+  const p = spawn(world(box([-5, 0, -20], [5, 1, -5])));
+  run(p, 1.5, () => ({ forward: 1 }));
+  check('vaults a 1 m block by running into it', Math.abs(p.py - 1) < 0.02 && p.pz < -6, `y ${f(p.py)} z ${f(p.pz)}`);
+}
+
+const jumpHeight = (T.jumpSpeed ** 2) / (2 * T.gravity);
+const runUp = (speed) => Math.min(T.climbGainMax, T.climbGain + T.climbGainPerSpeed * speed);
+
+{
+  // Pressed against a wall, no run-up: jump with forward held still runs up it.
+  const p = spawn(world(box([-5, 0, -20], [5, 30, -1.5])), 0, 0, -1.19);
+  let peak = 0, climbed = false;
+  run(p, 1.5, (t) => ({ forward: 1, jumpPressed: t === 0 }), (pl) => { peak = Math.max(peak, pl.py); climbed ||= pl.state === 'climb'; });
+  check('run-up works from a standstill against the wall', climbed && Math.abs(peak - (jumpHeight + runUp(0))) < 0.15, `peak ${f(peak)} m`);
+}
+
+for (const [speed, start] of [[0, -1.19], [T.groundSpeed, 12.5]]) {
+  const reach = jumpHeight + runUp(speed) + T.mantleReach;
+  for (const [height, expected] of [[reach - 0.4, true], [reach + 0.4, false]]) {
+    const p = spawn(world(box([-5, 0, -40], [5, height, -1.5])), 0, 0, start);
+    const jumpAt = speed ? 1.25 : 0;
+    run(p, 4, (t) => ({ forward: 1, jumpPressed: Math.abs(t - jumpAt) < 1e-6 }));
+    const on = Math.abs(p.py - height) < 0.02;
+    check(`${speed ? 'running' : 'standing'} jump ${expected ? 'reaches' : 'cannot reach'} a ${f(height)} m ledge`, on === expected, `y ${f(p.py)}`);
+  }
+}
+
+{
+  // Long wall on the +X side. Run along it, jump, drift in.
+  const p = spawn(world(box([1, 0, -80], [2, 12, 20])), 0.3, 0, 0);
+  run(p, 1, () => ({ forward: 1 }));
+  let time = 0, startZ = null, startY = 0, endZ = 0, endY = 0, entered = false;
+  run(p, 3, (t) => ({ forward: 1, strafe: 1, jumpPressed: t === 0 }), (pl) => {
+    if (pl.state !== 'wallrun') return;
+    if (!entered) {
+      entered = true;
+      startZ = pl.pz;
+      startY = pl.py;
+    }
+    time += T.tick;
+    endZ = pl.pz;
+    endY = pl.py;
+  });
+  check('wall run engages', entered);
+  check('wall run lasts wallRunTime', Math.abs(time - T.wallRunTime) < 0.05, `${f(time)} s`);
+  check('wall run covers ground', startZ - endZ > 15, `${f(startZ - endZ)} m, height change ${f(endY - startY)} m`);
+}
+
+{
+  const p = spawn(world(box([1, 0, -80], [2, 12, 20])), 0.3, 0, 0);
+  run(p, 1, () => ({ forward: 1 }));
+  let jumped = false, before = 0, away = 0, after = 0;
+  run(p, 1.2, (t, pl) => {
+    const press = t === 0 || (!jumped && pl.state === 'wallrun' && pl.wallTime > 0.6);
+    if (press && t > 0) {
+      jumped = true;
+      before = pl.wallSpeed;
+    }
+    return { forward: 1, strafe: jumped ? 0 : 1, jumpPressed: press };
+  }, (pl) => {
+    if (pl.events.some((e) => e.type === 'walljump')) {
+      away = -pl.vx;
+      after = pl.speed;
+    }
+    pl.events.length = 0;
+  });
+  check('jumping off a wall run pushes away and adds speed', away > 5 && after > before, `${f(before)} -> ${f(after)} m/s, ${f(away)} m/s off the wall`);
+}
+
+{
+  // Looking down a 4 m corridor with forward held: wall run, jump across, wall run, jump...
+  const p = spawn(world(box([-4, 0, -400], [-2, 60, 40]), box([2, 0, -400], [4, 60, 40])), -1.4, 0, 0);
+  run(p, 1, () => ({ forward: 1 }));
+  let changes = 0, side = 0, since = 0, landed = false, startY = null;
+  run(p, 6, (t, pl) => {
+    since = pl.state === 'wallrun' ? since + T.tick : 0;
+    return { forward: 1, jumpPressed: t === 0 || Math.abs(since - 0.3) < 1e-6 };
+  }, (pl) => {
+    if (pl.state === 'wallrun' && Math.sign(pl.px) !== side) {
+      if (side !== 0) changes++;
+      side = Math.sign(pl.px);
+      startY ??= pl.py;
+    }
+    if (side !== 0 && pl.state === 'ground') landed = true;
+    pl.events.length = 0;
+  });
+  check('wall run chains side to side down a corridor', changes >= 8 && !landed && p.py > startY + 3, `${changes} wall changes, rose ${f(p.py - startY)} m`);
+}
+
+{
+  // About 54 degrees: steep, but ground. Legs alone hold only a crawl up it; speed carried
+  // in takes you part of the way before gravity has worn it down.
+  const roof = createBrush(gablePlanes({ x0: -10, x1: 10, z0: -20, z1: 0, y0: 0, ridge: 14, axis: 'x' }));
+  const sine = 14 / Math.hypot(14, 10);
+  const hold = T.groundSpeed * (1 - Math.pow(sine / Math.sqrt(1 - T.walkableY ** 2), T.slopeFalloff));
+  const along = (pl) => Math.hypot(pl.vx, pl.vy, pl.vz);
+
+  const walker = spawn(world(roof), 0, 0, 0.35);
+  const states = new Set();
+  run(walker, 3, () => ({ forward: 1 }), (pl) => states.add(pl.state));
+  check('a steep roof is ground, held at a crawl by legs alone', states.size === 1 && Math.abs(along(walker) - hold) < 0.1, `${f(along(walker))} m/s along it (flat: ${f(T.groundSpeed)}), states ${[...states].join('/')}`);
+
+  const runner = spawn(world(roof), 0, 0, 8);
+  run(runner, 0.9, () => ({ forward: 1 }));
+  const entry = along(runner);
+  let carried = 0;
+  run(runner, 1.2, () => ({ forward: 1 }), (pl) => { if (along(pl) > hold + 0.5) carried = pl.py; });
+  check('speed carried onto a steep roof is worn down by gravity, not lost at once', entry > 8.5 && carried > 1.5, `arrived at ${f(entry)} m/s, still above a crawl ${f(carried)} m up`);
+}
+
+{
+  // About 70 degrees: a wall that leans back. On foot you stop at it; jump at it and you run up it.
+  const lean = createBrush(gablePlanes({ x0: -10, x1: 10, z0: -20, z1: 0, y0: 0, ridge: 28, axis: 'x' }));
+  const p = spawn(world(lean), 0, 0, 1.5);
+  const states = new Set();
+  let lift = 0;
+  run(p, 1.5, () => ({ forward: 1 }), (pl) => { states.add(pl.state); lift = Math.max(lift, pl.py); });
+  check('pushing into the foot of a leaning wall does not hop or jitter', states.size === 1 && states.has('ground') && lift < 0.01, `states ${[...states].join('/')}, max lift ${lift.toFixed(3)} m`);
+  let peak = 0, climbed = false;
+  run(p, 1.5, (t) => ({ forward: 1, jumpPressed: t === 0 }), (pl) => { peak = Math.max(peak, pl.py); climbed ||= pl.state === 'climb'; });
+  check('a leaning wall can be run up like an upright one', climbed && peak > jumpHeight + T.climbGain - 0.2, `peak ${f(peak)} m`);
+}
+
+// Two facing walls 4 m apart, like the alley.
+const shaft = () => world(box([-4, 0, -40], [-2, 80, 40]), box([2, 0, -40], [4, 80, 40]));
+const againstLeft = -2 + T.hullHalf + 0.01;
+
+{
+  // Looking down the gap with no movement keys: jump beside one wall, then tap jump at
+  // each wall in turn. Every kick leaves the wall it touches, whatever the view.
+  const p = spawn(shaft(), againstLeft, 0, 0);
+  let kicks = 0, landedAgain = false, last = 0;
+  run(p, 8, (t, pl) => {
+    const side = pl.px < -2 + T.hullHalf + 0.3 ? -1 : pl.px > 2 - T.hullHalf - 0.3 ? 1 : 0;
+    const tap = t === 0 || (pl.state === 'air' && side !== 0 && side !== last);
+    if (tap && t > 0) last = side;
+    return { jumpPressed: tap };
+  }, (pl) => {
+    for (const e of pl.events) if (e.type === 'walljump') kicks++;
+    if (kicks > 0 && pl.state === 'ground') landedAgain = true;
+    pl.events.length = 0;
+  });
+  check('wall kicks climb between facing walls without touching the view', p.py > 15 && !landedAgain, `${f(p.py)} m after ${kicks} kicks`);
+}
+
+{
+  // Facing one wall the whole time with forward held: jump at it, then keep tapping jump.
+  // Each tap waits for the next wall, in front or behind, and kicks off it.
+  const p = spawn(shaft(), 0, 0, 0);
+  const yawRight = -Math.PI / 2;
+  let firstAway = null, kicks = 0, landedAgain = false, sinceKick = 99, wasOnWall = false;
+  run(p, 8, (t, pl) => {
+    sinceKick += T.tick;
+    const start = kicks === 0 && pl.state === 'ground' && pl.px > 0.9;
+    const offRunUp = pl.state === 'climb' && pl.climbTime > 0.15;
+    const midFlight = kicks > 0 && Math.abs(sinceKick - 0.15) < 1e-6;
+    return { yaw: yawRight, forward: 1, jumpPressed: start || offRunUp || midFlight };
+  }, (pl) => {
+    if (pl.events.some((e) => e.type === 'walljump')) {
+      if (kicks === 0) firstAway = -pl.vx;
+      kicks++;
+      sinceKick = 0;
+    }
+    if (kicks > 0 && pl.state === 'ground') landedAgain = true;
+    pl.events.length = 0;
+  });
+  check('jumping off a wall you face kicks you away from it, forward held or not', firstAway > 6, `${f(firstAway ?? 0)} m/s away`);
+  check('tapping jump climbs between facing walls without turning round', p.py > 15 && !landedAgain, `${f(p.py)} m after ${kicks} kicks`);
+}
+
+{
+  // One wall only: it cannot be jumped from twice without touching the ground between.
+  const p = spawn(world(box([2, 0, -10], [3, 60, 10])), 1.6, 0, 0);
+  let streak = 0, worst = 0, peak = 0;
+  run(p, 6, (t) => ({ yaw: -Math.PI / 2, forward: 1, jumpPressed: Math.round(t / T.tick) % 6 === 0 }), (pl) => {
+    for (const e of pl.events) {
+      if (e.type === 'walljump') worst = Math.max(worst, ++streak);
+      if (e.type === 'land') streak = 0;
+    }
+    pl.events.length = 0;
+    peak = Math.max(peak, pl.py);
+  });
+  check('one wall cannot be jumped from twice without landing', worst === 1 && peak < 7, `longest streak ${worst}, peak ${f(peak)} m`);
+}
+
+console.log(failed ? `\n${failed} FAILED` : '\nall passed');
+process.exit(failed ? 1 : 0);

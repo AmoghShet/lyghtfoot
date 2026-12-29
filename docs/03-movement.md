@@ -1,0 +1,109 @@
+# Movement
+
+Movement is physics-driven: the player is a box with a position and a velocity, advanced 120 times a second, with no body animation driving it. Every number below lives in `src/tuning.js` and is a starting value that has been tuned by play.
+
+## Surfaces
+
+Every surface is one of two things.
+
+- **Ground:** anything tilted up to 60° from flat. You stand and run on it.
+- **Wall:** anything steeper. You run along it, run up it and kick off it.
+
+There is no third kind of surface. An earlier build had a "too steep to stand on" class in between, used to keep the player off a roof; it was removed because it broke the game's own logic.
+
+## On the ground
+
+| | Value |
+|---|---|
+| Run speed on the flat | 9 m/s |
+| Time to full speed | about 0.1 s |
+| Stop from full speed | about 0.4 s |
+| Step-up without jumping | 0.35 m |
+
+Speed is measured along the ground. Uphill, legs hold less of it the steeper the incline, falling to nothing at 60°, where ground becomes wall:
+
+| Incline | Speed held |
+|---|---|
+| Flat | 9.0 m/s |
+| 35° (timber roofs) | 6.4 m/s |
+| 47° (cathedral roof) | 3.6 m/s |
+| 60° | 0 |
+
+Downhill and across a slope you keep full speed. Speed carried onto a slope above what legs can hold is not removed at once: gravity along the slope wears it down. Running onto a ramp keeps your speed; running into a wall loses it.
+
+## Jump
+
+- Height 1.7 m, hang time about 0.8 s.
+- Upward speed from running up a slope adds to the jump.
+- A jump pressed up to 0.15 s before landing still counts. Landing a jump inside that window keeps all your speed; pressing late costs what friction took meanwhile.
+- A jump is allowed for 0.1 s after running off an edge.
+- One press, one jump. Holding the button does nothing.
+
+## Slide
+
+Hold slide while moving at 6 m/s or more.
+
+- Adds 3.5 m/s on entry, up to 13 m/s, at most once every 1.5 s.
+- Very little friction, and real gravity along the slope: downhill slides speed up, uphill slides die.
+- Ends when you let go or drop below 3.5 m/s.
+
+## In the air
+
+- You can only add speed in the direction you push up to 2 m/s, so pushing forward in a jump adds nothing, strafing while turning gains speed, and pushing back brakes hard.
+- Velocity also turns toward the direction you push without changing its size.
+
+## Wall run
+
+Jump while running beside a wall within about 0.6 m, at 4 m/s or more. It starts with only forward held.
+
+- Lasts 1.75 s and pulls you to 10.5 m/s along the wall.
+- A gentle arc that ends about level with where it began.
+- Needs wall from shin to head to start, and only underfoot to continue.
+- Jumping off sends you away from the wall and up.
+- The same wall cannot be run on again until you touch the ground or another wall.
+
+## Run up a wall
+
+Look at a wall (within about 40° of square), hold forward and jump. It works from a standstill.
+
+- Carries you above where the jump alone would have peaked: 0.9 m, plus more for the speed you brought, up to 2.7 m.
+- Climbs at 6.5 m/s.
+- A wall that leans back lets the same effort go a little further.
+- Once per time off the ground, unless you kick off another wall in between.
+
+## Wall kick
+
+Jump in the air next to any wall.
+
+- Always pushes you away from the wall (6.5 m/s) and up (7.5 m/s), keeping any speed along the wall, wherever you are looking.
+- A jump pressed in the air waits up to half a second for the next wall and fires when you reach it. Between two facing walls, tapping jump is enough to climb.
+- For 0.45 s after a kick, pushing back toward that wall is ignored, so holding forward cannot cancel it.
+- The same wall cannot be kicked twice in a row.
+
+## Pull up and vault
+
+Hold forward at a wall whose top is within 2.3 m above your feet.
+
+- Fast: about a quarter of a second for a full-height pull-up.
+- Hands back the best speed you held since you were last on the ground.
+- Obstacles between 0.45 m and 1.4 m are vaulted from a run.
+
+## Reach
+
+How high the player can get from a standing surface, which every level has to respect:
+
+| Method | Reach above the feet |
+|---|---|
+| Jump and pull up, no run-up | about 4.0 m |
+| Jump, run up the wall, pull up | 4.9 m standing, up to 6.7 m at speed |
+
+## Where speed comes from
+
+Hopping does not add speed; well-timed hops only keep it. Speed is added by the slide boost, sliding downhill, a wall run and the jump off it, wall kicks, and strafing in the air. There is no top speed, and moves do not yet stack toward one. See [09-open-questions.md](09-open-questions.md).
+
+## Camera feedback
+
+- Footfalls: 2.5 a second at a full run, each dropping the view quickly and letting it rise slowly.
+- Lean of 15° away from a wall being run on, with a slightly wider view.
+- A dip on landing, scaled to the fall.
+- The view widens with speed above run speed.

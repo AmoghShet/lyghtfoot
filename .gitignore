@@ -1,0 +1,6 @@
+# Third-party reference footage and private working notes stay local.
+reference/
+NOTES.md
+.claude/
+.DS_Store
+node_modules/
