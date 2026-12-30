@@ -83,8 +83,15 @@ How it is built: `src/input.js` gathers all three devices into one answer per fr
 
 Add `?stats` to the address to show frames per second, frame time and the number of draw calls in the corner.
 
+## Settings
+
+Two, in the pause menu, saved between visits (`src/settings.js`):
+
+- **Look speed**, from 0.3 to 3 times, applied to mouse, stick and touch drag alike. Click or tap the buttons; on a controller, d-pad left and right.
+- **Look up/down**, normal or inverted. On a controller, d-pad up.
+
 ## Not built yet
 
-- A settings screen (look sensitivity, field of view, switches for footstep bob, wall-run lean and speed widening, button layout).
+- The rest of a settings screen (field of view, switches for footstep bob, wall-run lean and speed widening, button layout).
 - A rebinding screen. A controller that does not report the standard layout is read as if it did, so its buttons may be in the wrong places.
 - Gyro aiming on phones.

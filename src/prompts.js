@@ -11,6 +11,8 @@ const KEYS = {
   restartKey: 'R',
   pause: 'Esc (also frees the mouse pointer)',
   enter: 'Click to enter, or press a button on a controller',
+  lookSpeed: 'click \u2212 or +',
+  invert: 'click to change',
 };
 
 const TOUCH = {
@@ -23,6 +25,8 @@ const TOUCH = {
   restartKey: 'Restart',
   pause: 'Menu button',
   enter: 'Tap to enter, or press a button on a controller',
+  lookSpeed: 'tap \u2212 or +',
+  invert: 'tap to change',
 };
 
 // Names as printed on each family of controller, for the buttons in gamepad.js.
@@ -36,6 +40,8 @@ const pad = (n) => ({
   restartKey: n.back,
   pause: n.start,
   enter: `Press ${n.bottom} to enter`,
+  lookSpeed: 'd-pad left / right',
+  invert: 'd-pad up',
 });
 
 const PADS = {

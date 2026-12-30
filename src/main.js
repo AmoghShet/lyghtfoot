@@ -16,6 +16,7 @@ import { Input } from './input.js';
 import { applyPrompts } from './prompts.js';
 import { Doors } from './doors.js';
 import { Debris } from './debris.js';
+import { settings, changeLookSpeed, toggleInvert } from './settings.js';
 
 const SWORD_REACH = 2.6;   // metres from the eye that a stroke carries
 
@@ -114,6 +115,25 @@ function resume() {
   gate.classList.add('hidden');
 }
 
+// The two settings in the menu, worked by click, tap or (from the frame loop) the d-pad.
+const lookSpeed = document.getElementById('look-speed'), invert = document.getElementById('invert');
+function showSettings() {
+  lookSpeed.textContent = `${settings.look.toFixed(2)}\u00d7`;
+  invert.textContent = settings.invertY ? 'inverted' : 'normal';
+}
+const SETTERS = { slower: () => changeLookSpeed(-1), faster: () => changeLookSpeed(1), invert: toggleInvert };
+function set(name) {
+  SETTERS[name]();
+  showSettings();
+}
+for (const button of gate.querySelectorAll('[data-set]')) {
+  button.addEventListener('click', (e) => {
+    e.stopPropagation();
+    set(button.dataset.set);
+  });
+}
+showSettings();
+
 // Everything on screen that names a control follows the device in use.
 function showDevice(device, family) {
   document.body.dataset.device = device;
@@ -176,6 +196,7 @@ function frame(now) {
   atmosphere.uTime.value += dt;
   const intent = input.frame(dt);
   if (paused) {
+    for (const name of Object.keys(SETTERS)) if (intent[name]) set(name);
     if (input.device === 'pad' && (intent.jump || intent.pause)) resume();
   } else if (intent.pause) {
     pause();

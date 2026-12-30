@@ -27,6 +27,10 @@ export const PAD_BUTTONS = {
   swing: [7, 2],
   restart: [8],
   pause: [9],
+  // In the menu only.
+  slower: [14],
+  faster: [15],
+  invert: [12],
 };
 
 // Removes the dead zone from a stick as a whole (not per axis, which would make

@@ -24,6 +24,6 @@ Things not yet decided or not yet built.
 
 - **Real devices.** Touch and controller support have been checked with simulated touches and a simulated controller only. Nothing has been tried on a phone or with a real controller.
 - **Frame rate on a phone** has not been measured. Add `?stats` to the address to see it.
-- **A settings screen** (sensitivity, field of view, comfort switches, button layout) and **rebinding** are not built. A controller that does not report the standard layout will have its buttons in the wrong places.
+- **Most of a settings screen** (field of view, comfort switches, button layout) and **rebinding** are not built; look speed and invert are. A controller that does not report the standard layout will have its buttons in the wrong places.
 - **On touch, the sword and a held slide share a thumb**, so a swing ends the slide.
 - **Sprinting over a ridge loses the slope beyond it.** This is the physics being consistent, but it may read as the game refusing a slide. Worth watching in a playtest.

@@ -31,6 +31,9 @@
   #gate dl { display: grid; grid-template-columns: max-content auto; column-gap: 22px; margin: 0 16px; max-width: 560px; }
   #gate dt { letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
   #gate dd { margin: 0; }
+  #gate button { font: inherit; color: inherit; background: rgba(216, 216, 191, .1); border: 1px solid rgba(216, 216, 191, .4); border-radius: 3px; min-width: 30px; padding: 0 8px; cursor: pointer; touch-action: none; }
+  #gate #look-speed { display: inline-block; min-width: 52px; text-align: center; }
+  #gate .hint { opacity: .5; margin-left: 10px; }
   #gate .rule { grid-column: 1 / -1; height: 1px; margin: 8px 0; background: #d8d8bf; opacity: .18; }
   body[data-device="touch"] #gate { line-height: 1.55; }
 
@@ -97,6 +100,9 @@
     <dt>Sword</dt><dd data-prompt="sword"></dd>
     <dt>Restart</dt><dd data-prompt="restart"></dd>
     <dt>Pause</dt><dd data-prompt="pause"></dd>
+    <div class="rule"></div>
+    <dt>Look speed</dt><dd><button data-set="slower">&minus;</button><span id="look-speed"></span><button data-set="faster">+</button><span class="hint" data-prompt="lookSpeed"></span></dd>
+    <dt>Look up/down</dt><dd><button data-set="invert" id="invert"></button><span class="hint" data-prompt="invert"></span></dd>
     <div class="rule"></div>
     <dt>Wall run</dt><dd>run beside a wall and jump</dd>
     <dt>Run up</dt><dd>look at a wall, hold forward, jump</dd>

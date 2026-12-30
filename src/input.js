@@ -1,4 +1,5 @@
 import { PAD, readPad, padFamily } from './gamepad.js';
+import { settings } from './settings.js';
 
 const MOUSE_SENSITIVITY = 0.0022;
 const MOUSE_WAKE_PX = 8;     // captured mouse travel, within MOUSE_WAKE_MS, that counts as using the mouse
@@ -78,10 +79,10 @@ export class Input {
     for (const fn of this.watchers) fn(device, family);
   }
 
-  // Turn the view right by dx radians and down by dy.
+  // Turn the view right by dx radians and down by dy, at the player's chosen speed.
   look(dx, dy) {
-    this.lookX += dx;
-    this.lookY += dy;
+    this.lookX += dx * settings.look;
+    this.lookY += dy * settings.look * (settings.invertY ? -1 : 1);
   }
 
   press(action) {
@@ -121,6 +122,9 @@ export class Input {
       swing: this.pressed.has('swing'),
       restart: this.pressed.has('restart'),
       pause: this.pressed.has('pause'),
+      slower: this.pressed.has('slower'),
+      faster: this.pressed.has('faster'),
+      invert: this.pressed.has('invert'),
     };
     this.lookX = this.lookY = 0;
     this.pressed.clear();

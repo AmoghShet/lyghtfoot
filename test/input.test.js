@@ -65,7 +65,7 @@ function pad({ axes = [0, 0, 0, 0], down = [] } = {}) {
 
 {
   // Every prompt the page asks for exists for every device and controller family.
-  const wanted = [...readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/data-prompt="([a-z]+)"/g)].map((m) => m[1]);
+  const wanted = [...readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/data-prompt="([a-zA-Z]+)"/g)].map((m) => m[1]);
   const tables = [['keys'], ['touch'], ['pad', 'xbox'], ['pad', 'playstation'], ['pad', 'nintendo'], ['pad', 'generic']];
   const missing = [];
   for (const [device, family] of tables) {
