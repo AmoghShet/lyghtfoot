@@ -8,9 +8,10 @@ import { Doors } from '../src/doors.js';
 import { mulberry32 } from '../src/rng.js';
 import { ZONES, airAround } from '../src/air.js';
 import { toWorld, toPlan } from './planview.js';
+import { canalFrame, foundryFrame } from '../src/world/plan.js';
 import { TUNNEL } from '../src/world/crypt.js';
 import { WELL } from '../src/world/under.js';
-import { CATSLIDE, STACK } from '../src/world/stack.js';
+import { STACK } from '../src/world/stack.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
 const NORTH = 0, WEST = Math.PI / 2, EAST = -Math.PI / 2, SOUTH = Math.PI; // yaw facing -Z, -X, +X, +Z
@@ -385,46 +386,11 @@ section(() => {
 });
 
 section(() => {
-  // The stack: its hoist door is 6.5 m above the flat roof it is run at from, which takes
-  // 15.5 m/s at the jump. The catslide roof behind that flat gives it: up onto the flat,
-  // up the roof, turn, run down, drop into a slide, and jump on the flat.
-  const { foot, flat } = CATSLIDE;
-  const slideDown = ({ up, slide = true, jumpPast = 0.5, crouched = false }) => {
-    const p = stand(STACK.door, flat, foot + 1.5);
-    let down = false, jumped = false, slid = false, fastest = 0;
-    const got = reach(p, 20, (t, pl) => {
-      down ||= pl.py >= up;
-      if (!down) return { yaw: NORTH, forward: 1 };
-      slid ||= slide && pl.state === 'ground' && pl.vz > 6;
-      const jump = !jumped && pl.state !== 'air' && pl.py < flat + 0.05 && pl.pz > foot + jumpPast;
-      jumped ||= jump;
-      if (jump) fastest = pl.speed;
-      return { yaw: SOUTH, forward: 1, crouchHeld: (crouched || slid) && !jumped, jumpPressed: jump };
-    }, STACK.sill, (pl) => pl.pz > STACK.z0);
-    return { p, got, fastest };
-  };
-  const high = slideDown({ up: 13 }), late = slideDown({ up: 13, jumpPast: 3 });
-  check('catslide: up the roof to 13 m, slide down, jump on the flat -> the stack\'s hoist door', high.got, `${where(high.p)}, ${f(high.fastest)} m/s at the jump`);
-  check('the same with the jump made 3 m onto the flat', late.got, `${where(late.p)}, ${f(late.fastest)} m/s at the jump`);
-  const low = slideDown({ up: 7 });
-  check('a slide from only 7 m up the roof falls short', !low.got && low.p.py < 1, `${where(low.p)}, ${f(low.fastest)} m/s at the jump`);
-  const ran = slideDown({ up: 13, slide: false });
-  check('running down the roof without sliding falls short', !ran.got && ran.p.py < 1, where(ran.p));
-  const crept = slideDown({ up: 13, slide: false, crouched: true });
-  check('crouch held from the top does not slide, and falls short', !crept.got && crept.p.py < 1, where(crept.p));
-  // Not from the flat itself: a run-up out of a slide along its length.
-  const along = stand(STACK.door, flat, foot + 0.4);
-  let hand = 0, kicked = false;
-  run(along, 3, (t, pl) => {
-    const jump = !kicked && pl.state === 'slide';
-    kicked ||= jump;
-    return { yaw: SOUTH, forward: 1, crouchHeld: !kicked && pl.speed > 8.8, jumpPressed: jump };
-  }, (pl) => { hand = Math.max(hand, pl.py + T.mantleReach); });
-  check('a run-up out of a slide along the flat falls short of the door', kicked && hand < STACK.sill - 0.1 && along.py < 1, `hand reached ${f(hand)} m`);
-
-  const inside = at(STACK.door, STACK.sill, -31.7);
-  const flights = [[24.8, -30.8], [24.8, -21.2], [23.2, -21.2], [23.2, -30.8], [24.8, -30.8], [24.8, -21.2], [23.2, -21.2], [23.2, -30.8]];
-  check('hoist door -> four flights -> the top of the stack (28.9 m)', follow(inside, flights, 40) && near(inside.py, 28.9), where(inside));
+  // The stack: its door opens onto the 16 m roof beside it (the alley's kick climb comes
+  // up onto the roofs either side); three flights inside go to the top.
+  const inside = at(20.5, STACK.sill, STACK.door);
+  const flights = [[22.9, STACK.door], [24.8, -30.8], [24.8, -21.2], [23.2, -21.2], [23.2, -30.8], [24.8, -30.8], [24.8, -21.2]];
+  check('roof beside the stack -> its door -> three flights -> the top (28.9 m)', follow(inside, flights, 40) && near(inside.py, 28.9), where(inside));
 });
 
 section(() => {
@@ -475,8 +441,9 @@ section(() => {
 
 section(() => {
   // Two ways under the street that nothing above ground points to.
-  const p = at(57, -3.5, -51.25);
-  check('canal bed -> culvert -> up into the foundry', reach(p, 6, () => ({ yaw: WEST, forward: 1 }), 0, (pl) => pl.x < 40.6), where(p));
+  // The culvert is drawn with the foundry and comes out where the canal's bank now is.
+  const p = stand(canalFrame.x(56) + 0.8, -3.5, foundryFrame.z(-51.25));
+  check('canal bed -> culvert -> up into the foundry', reach(p, 9, () => ({ yaw: WEST, forward: 1 }), 0, (pl) => pl.px < foundryFrame.x(40.6)), where(p));
   const q = stand(WELL.x, 1.2, WELL.top);
   run(q, 3, () => ({}), (pl) => pl.py > -4.25);
   const through = follow(q, [[WELL.turn, WELL.top], [WELL.turn, WELL.z], [-4.5, WELL.z]], 20);
@@ -491,7 +458,7 @@ section(() => {
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
-    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [10, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40], [24, 9.5, -31], [24.8, 28.9, -26]];
+    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [10, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40], [24, 16, -31], [23.2, 28.9, -26]];
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;

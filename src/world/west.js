@@ -1,5 +1,5 @@
 import { wall, slab, stairs, slopePlanes, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
-import { west, inQuarter, grown, GROWTH } from './plan.js';
+import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
@@ -141,14 +141,34 @@ function marketHall(L) {
   }
   for (let z = z0 + 5.25; z < z1 - 1; z += 4.75) L.box([x0 + 1, 5, z - 0.25], [x1 - 1, 5.5, z + 0.25], plate);
 
-  // Trestle tables and booths: things to go over, and a step toward the eave.
+  // The market itself, and it is a full one. Under the hall: four rows of trestle
+  // tables, two and two back to back, with a wide aisle up the middle, narrower ones
+  // down the sides, and a way straight across between the third and fourth tables.
+  // Tables and booths keep their size, so the aisles are what the growth of the plan
+  // gave: room to run between them, and something to go over in every direction.
   const wares = ['goodsFood', 'goodsWares'];
-  [[-46, -30], [-39, -27], [-46, -21], [-39, -18]].forEach(([x, z], i) => {
-    table(L, [x - 0.5, z - 1.6], [x + 0.5, z + 1.6], { h: 0.9, goods: [wares[i % 2], wares[(i + 1) % 2]] });
-  });
-  // Booths down the west side of the square, one running jump apart.
-  [-33, -15].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
+  let stall = 0;
+  for (const x of [-47.2, -44.3, -40.7, -37.8]) {
+    for (const z of [-31.2, -27.4, -23.8, -19.6, -16]) {
+      const goods = stall % 6 === 5 ? [] : [wares[stall % 2], wares[(stall + 1) % 2]];
+      table(L, [x - 0.5, z - 1.6], [x + 0.5, z + 1.6], { h: 0.9, goods });
+      stall++;
+    }
+  }
+  for (const [x, z] of [[-48.4, -25.6], [-36.6, -29.3], [-36.6, -17.8], [-48.4, -14.9], [-42.9, -33.2]]) barrel(L, x, z, 0);
+  crate(L, -48.5, -21.7, 0.8, 0.3);
+  crate(L, -36.5, -25.6, 0.9, 0.1);
+  sacks(L, -42.2, -14.8, 0.6);
+  // Booths down the west side of the square, with a second line of tables before them;
+  // booths against the rows on the north and south sides. Their cloth roofs are a way
+  // across the square above the crowd.
+  [-29.5, -24.5, -19.5, -14.5].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
+  for (const z of [-27, -17]) table(L, [-52.1, z - 1.6], [-51.1, z + 1.6], { h: 0.9, goods: ['goodsWares', 'goodsFood'] });
+  [-48.6, -39.5, -36].forEach((x, i) => booth(L, [x - 1.4, -38.6], [x + 1.4, -36.8], 'south', wares[i % 2]));
+  [-46.5, -42.5].forEach((x, i) => booth(L, [x - 1.4, -11.2], [x + 1.4, -9.4], 'north', wares[(i + 1) % 2]));
   booth(L, [-33.8, -32.4], [-31, -30.6], 'south', 'goodsFood');
+  cart(L, -52.6, -11.6, 0.4, 'sacks');
+  cart(L, -33.6, -37.4, 1.2, 'barrels');
   // Pier mouldings, and the guild's colours on the gables.
   for (const x of [x0, x1 - 1]) {
     for (let z = z0; z <= z1 - 1; z += 4.75) {

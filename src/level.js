@@ -107,7 +107,7 @@ function longest(surface) {
 //   show  draw only these faces;  hide  draw all but these
 //   faces per-face overrides by name; null leaves that face undrawn
 // A null style makes a solid that is collided with but never drawn.
-const FLAT = { s: 1, ox: 0, oz: 0 };
+const FLAT = { sx: 1, sz: 1, ox: 0, oz: 0 };
 
 export class LevelBuilder {
   constructor() {
@@ -122,18 +122,19 @@ export class LevelBuilder {
 
   // ---- where the plan puts things ----
   // Everything is described in plan coordinates and lands in the world through the
-  // current frame: as described (the default), scaled about a point, or moved whole.
-  get scale() {
-    return this.frame.s;
-  }
-
+  // current frame: x' = sx * x + ox, z' = sz * z + oz. Heights are never changed.
   map(x, z) {
-    return [this.frame.s * x + this.frame.ox, this.frame.s * z + this.frame.oz];
+    return [this.frame.sx * x + this.frame.ox, this.frame.sz * z + this.frame.oz];
   }
 
-  within(frame, fn) {
+  // How much longer the plan is drawn along x or z.
+  stretch(axis) {
+    return axis === 'x' ? this.frame.sx : this.frame.sz;
+  }
+
+  within({ sx, sz, ox, oz }, fn) {
     const was = this.frame;
-    this.frame = frame;
+    this.frame = { sx, sz, ox, oz };
     try {
       return fn();
     } finally {
@@ -141,16 +142,11 @@ export class LevelBuilder {
     }
   }
 
-  // The plan drawn inside `fn` is `s` times larger, measured from (ax, az). Heights are not.
-  scaled(s, ax, az, fn) {
-    return this.within({ s, ox: ax * (1 - s), oz: az * (1 - s) }, fn);
-  }
-
   // Something that keeps its own size wherever the plan is scaled: it goes, whole, to
   // where the plan now puts (x, z).
   place(x, z, fn) {
     const [X, Z] = this.map(x, z);
-    return this.within({ s: 1, ox: X - x, oz: Z - z }, fn);
+    return this.within({ sx: 1, sz: 1, ox: X - x, oz: Z - z }, fn);
   }
 
   // Inside `fn` coordinates are already where they should be.
@@ -159,10 +155,10 @@ export class LevelBuilder {
   }
 
   put(planes) {
-    const { s, ox, oz } = this.frame;
-    if (s === 1 && ox === 0 && oz === 0) return planes;
+    const { sx, sz, ox, oz } = this.frame;
+    if (sx === 1 && sz === 1 && ox === 0 && oz === 0) return planes;
     return planes.map(({ n, d }) => {
-      const m = [n[0] / s, n[1], n[2] / s], l = Math.hypot(...m);
+      const m = [n[0] / sx, n[1], n[2] / sz], l = Math.hypot(...m);
       return { n: m.map((c) => c / l), d: (d + m[0] * ox + m[2] * oz) / l };
     });
   }

@@ -59,16 +59,15 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 | Chapel | door (break), four windows | benches, beams |
 | Corner towers | open doorways | stairs to the wall walk |
 | Crypt | stair in the cathedral's west aisle; stair in the chapel | pillars, tombs, the tunnel between the two |
-| The stack | a hoist door 9.5 m up its north side, and no other | four flights of stairs to an open top at 28.9 m, the highest place to stand in the city |
+| The stack | a door onto the 16 m roof beside it, and no other | four flights of stairs to an open top at 28.9 m, the highest place to stand in the city |
 
 ## Ways up, by difficulty
 
 - **Anyone:** stairs (corner towers, cathedral aisles, foundry inside and out, refectory, store); sheds and crates; a jump and a pull-up onto anything up to 4 m above your feet.
 - **With a run-up:** a shed and then the 8 m roof behind it; the market's arcade terrace (5.4 m); each stage of a scaffold; the tomb against the chapel and then the chapel roof; the piers under the cathedral's south gallery. No roof is within a run-up of the street itself.
-- **With kicks:** both cathedral towers; the foundry flue; the wall towers.
+- **With kicks:** both cathedral towers; the foundry flue; the wall towers; the alley, up to the plaza roofs and the door of the stack.
 - **Out of a slide:** the sacristy, the guardroom and the store roof (6.05 m, see below).
 - **With speed:** roof gaps wider than 7.4 m; the slide off the market hall onto the arcade terrace.
-- **Down the catslide:** the stack's hoist door (see below). Nothing else reaches it.
 
 ## Set pieces
 
@@ -173,34 +172,18 @@ These ledges were first built at 6.5 m, which needs 15.5 m/s at take-off. Playte
 
 A pull-up needs somewhere to stand half a metre in from the edge. On a pitched roof that is higher than the eaves, so the store's eaves are at 5.7 m to put the foothold at 6.03 m. The chapel's eaves are at 6 m, which puts its roof out of reach from the grass; the knight's tomb against its west wall (1.2 m) is the step.
 
-**The stack: the one ledge harder than that**
+**The stack**
 
-The brick tower that closes the alley is the foundry's stack, 30 m high. It is solid to 9.5 m and hollow above, and its only door is a hoist door in its north face with its sill at 9.5 m. Across a lane from that face is the flat roof of a coal hole, 3 m high. The door is 6.5 m above the flat, and a run-up reaches that only if the player leaves the flat at 15.5 m/s. A slide on the level gives 12.5 m/s.
+The brick tower that closes the alley is 30 m high. It is solid to 16 m, the height of the roof beside it, and hollow above. Its one door opens onto that roof, which is reached the way the plaza roofs always were: up the alley by kicks, or across from the gatehouse. Three flights inside go to an open top at 28.9 m inside a parapet. Nothing in the city is higher to stand on.
 
-The speed comes from a roof. The house north of the stack has its back roof carried on down over a lean-to to that flat, as back roofs are: a catslide. It is one slope at the house's own pitch, from a ridge at 19.7 m to the flat at 3 m.
+**A ledge harder than a slide run-up: not built**
 
-The move:
+A ledge above 6.05 m needs 15.5 m/s at the jump, and the only way to that speed is about 8 m of fall down a slope near 45 degrees, ending on a flat within 8 m of the wall. Two were built for the stack and both were taken out:
 
-1. Pull up onto the flat roof from the lane.
-2. Walk up the roof, to 10 m or higher. Turn round.
-3. Run down. Once moving, drop into a slide.
-4. On the flat, jump, and hold forward into the stack: the run-up and the pull-up carry to the sill.
+- a coal chute on trestles in the foundry yard: it worked, and looked like a thing built for one move;
+- a catslide roof from the house north of the stack down to a flat-roofed coal hole: it worked better (a slide started 12 m up the roof arrived at 17 to 19 m/s and the jump could be made almost anywhere on the flat), and was a large ramp beside the cathedral.
 
-What decides whether it works:
-
-- **How high the slide starts.** From 7 m it arrives at 15.2 m/s and falls short. From 10 m it works if the jump is well placed. From 12 m and higher it arrives at 17 to 19 m/s and the jump can be made almost anywhere on the flat.
-- **The jump has to be on the flat.** Speed along the ground is what a run-up counts, and on the slope part of the speed is downward.
-- **Crouching from the top does not slide.** A slide starts only above 6 m/s, as everywhere else; held from a standstill, crouch creeps down the roof.
-
-What does not reach the door, each tested: a run-up out of a slide along the flat (a hand to 8.9 m, the sill is at 9.5 m); running down the roof without sliding; a slide from only 7 m up.
-
-Inside, four flights go up to an open top at 28.9 m inside a parapet. Nothing in the city is higher to stand on. The west and alley faces of the tower are as they were in the first slice.
-
-This replaced a free-standing coal chute on trestles in the yard, which did the same job and looked like what it was: a thing built for one move. The roof is a roof; the flat is a coal hole; the door is where a hoist door would be.
-
-Not built, on purpose: a slope that turns upward at its foot. A jump adds its height to whatever upward speed the player already has, so a slide up a 20 degree lip at 16 m/s would jump about 9 m.
-
-Not looked for: an expert's way in from the 16 m roof beside the stack, by dropping past the door and steering into it.
+What the tests found is kept here for when it is tried again: the jump must be made on the flat, not on the slope; crouch held from a standstill creeps and does not slide; a slope that turns upward at its foot must not be built, because a jump adds its height to any upward speed.
 
 **Nothing a hair too tall**
 
@@ -223,7 +206,7 @@ The outer wall is still what keeps the player in the city. The research on real 
 **What only skill reaches**
 
 - The gallery, by a wall tower. From it every roof against the wall can be dropped onto. (The hoist on the north gallery used to be one jump from the cathedral roof. Since the plan grew, the wall is over 40 m from the cathedral and that jump is gone.)
-- The top of the stack, by the catslide roof. Nothing else reaches it.
+- The top of the stack, through its door on the plaza roofs.
 - Cutting the bar of a mural stair's gate from the inside. After that the stair is open from the lower walk, and the gallery, the drops and the jump to the cathedral are a walk away until the game is restarted.
 
 **Hidden ways**
@@ -254,32 +237,31 @@ The research also says to keep doors, windows and storeys at their real sizes (d
 - A gate is a solid that a sword cannot break. It is held by a wooden bar on its far side; the bar is a door like any other. From the near side the gate is in the way of the stroke, so the bar cannot be reached. This uses the rule doors already had: a stroke does not pass through something solid.
 - Two surfaces must never be drawn in the same plane over the same spot (they flicker). `test/surfaces.test.js` checks the whole city for it.
 
-## The plan, grown
+## The plan, grown, and then judged place by place
 
-The quarters west and east of the middle were first drawn at the size the streets had before buildings were made taller. Streets were 4 to 6 m wide against the plaza's 16 m and the first street's 7 m, and everything standing in them was that close together.
+The quarters west and east of the middle were first drawn at the size the streets had before buildings were made taller. Streets were 4 to 6 m wide against the plaza's 16 m and the first street's 7 m.
 
-They are now drawn 1.35 times larger in plan (`GROWTH` in `src/world/plan.js`), measured from where each quarter meets the middle and from the south wall:
+They are now drawn 1.35 times larger in plan (`GROWTH` in `src/world/plan.js`), measured from where each quarter meets the middle and from the south wall. The first slice, the cathedral and the stack do not move.
 
-| | Before | Now |
+That one factor was right for streets and wrong for several of the things in them. Each place now has the size and the fullness that kind of place has:
+
+| Place | What the growth did | What it is now |
 |---|---|---|
-| City inside the walls | 152 m by 110 m | 195 m by 148 m |
-| Lanes | 4 to 6 m | 5.5 to 8 m |
-| Rings round the market hall | 4 to 8 m | 5.5 to 11 m |
-| Space between things standing in a street | as drawn | 1.35 times as far apart |
+| Streets and lanes | 4 to 6 m became 5.5 to 8 m | Kept |
+| Market square | Grew by a third and was left with four tables in it | Kept at the larger size and filled: twenty tables in four rows under the hall, two more in the open, ten booths round the sides, carts and casks. Aisles of 2.5 to 5 m between them |
+| Churchyard | Grew, moved away from the cathedral, and was thinned to 15 graves | Runs down the cathedral's east side again, from the north lane to an arm beside the cathedral lane. About 240 graves in rows 3 m apart, paths from two gates to the chapel |
+| Foundry | Grew to 32 m by 35 m and stood beside the cathedral | Its own size again, 24 m by 26 m, drawn from its south-east corner, so it stands 25 m from the cathedral behind a row of houses and a lane |
+| Canal | 10 m became 13.5 m | 10 m, with its east bank where the quarter puts it |
+| Green behind the cathedral | New ground, 40 m of grass | Kept: the one large open space |
+| The lean-to ramp by the stack | Built for a slide | Taken out |
 
-What scales and what does not:
+How it is done: everything outside the middle is described in the plan it was first drawn in and lands in the world through a frame (`plan.js`). The quarters have one frame; the canal and the foundry have their own. Doors, windows, furniture, graves, scaffolds, the well and the flue keep their size in any frame; a house is rebuilt at its new size with more window bays, not stretched.
 
-- **Scales:** where every building, wall and street is; how long and deep each building is. A house is rebuilt at its new size with more window bays, not stretched.
-- **Keeps its size:** every door and window, wall openings, furniture, barrels, carts, tombs, lamp posts, lanterns, pictures on walls, scaffolds, the well, and the foundry flue (which is climbed by kicking between its walls). Heights do not change.
-- **Does not move at all:** the first slice, the cathedral, the stack. Everything attached to them stays with them.
+What followed from the growth and still holds:
 
-What followed from it:
-
-- **A green behind the cathedral.** The north wall moved 38 m north with the quarters. The ground between it and the cathedral is now grass with a path to the flight up the wall, a cross, trees and two benches. It is the largest open ground in the city.
-- **The tunnels turn.** The crypt's tunnel to the chapel and the well's passage to the crypt each gained a leg, because their far ends moved.
+- **The tunnels turn.** The crypt's tunnel to the chapel and the well's passage to the crypt each gained a leg. The foundry's culvert is longer, to reach the canal's bank.
 - **The hoist's leap is gone.** The north gallery is too far from the cathedral roof.
-- **Cloister Street no longer runs at the sacristy.** It meets the cathedral further north. The sacristy is run at across the lane.
-- **Less stands in the street.** Market booths 5 to 3; about half the cellar gratings and casks; three rows of five tombs where there were four rows of six.
+- **Cloister Street no longer runs at the sacristy.** The sacristy is run at across the lane.
 
 The tests still describe the city in the plan as first drawn. `test/planview.js` says where a point of that plan is now.
 
@@ -327,7 +309,7 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 - checks that the fog never changes colour abruptly between neighbouring metres out of doors;
 - checks that nothing in the street is too tall to step over yet too low to vault;
 - makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;
-- goes up the catslide roof, slides down it and into the stack's door with real inputs, with the jump early and late; checks that a slide from too low, a run down without sliding, crouch held from the top, and a slide run-up along the flat all fall short; walks the stair inside;
+- walks from the roof beside the stack through its door and up the stair inside to the top;
 - runs 60 minutes of random play from 20 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.

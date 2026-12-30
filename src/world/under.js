@@ -1,5 +1,5 @@
 import { stairs, wallLantern, picture, ASHLAR, SLAB, PLANK, CANDLE_LIGHT } from './kit.js';
-import { west, east, inQuarter } from './plan.js';
+import { west, canalFrame, foundryFrame, draw } from './plan.js';
 
 // Two more ways under the street, neither of them marked above ground.
 //
@@ -8,13 +8,15 @@ import { west, east, inQuarter } from './plan.js';
 //   the dry well  the well in the cloister has no water in it: the shaft drops to a
 //                 passage that runs east into the cathedral crypt. It is too deep to
 //                 climb back out of
-export const CULVERT = { x0: 40.75, x1: 46, x2: 55.5, z0: -52, z1: -50.5, floor: -3.5 };
+// The culvert is drawn with the foundry, in the foundry's plan. Its far end is wherever
+// the canal's west bank now is.
+export const CULVERT = { x0: 40.75, x1: 46, x2: foundryFrame.xBack(canalFrame.x(56)) - 0.5, z0: -52, z1: -50.5, floor: -3.5 };
 // The well keeps its size and stands where the plan puts the middle of the cloister. Its
 // passage runs east under the cloister, turns south under the lane beside the cathedral,
 // and east again into the crypt at `z`.
 export const WELL = { plan: [-43, -77], x: west.x(-43), top: west.z(-77), z: -77, turn: -17, half: 0.7, rim: 1.1, floor: -4.3, head: -1.8, east: -6.4 };
 export const UNDER_HOLES = {
-  foundry: [east.x(CULVERT.x0), east.z(CULVERT.z0), east.x(CULVERT.x1), east.z(CULVERT.z1)],
+  foundry: [foundryFrame.x(CULVERT.x0), foundryFrame.z(CULVERT.z0), foundryFrame.x(CULVERT.x1), foundryFrame.z(CULVERT.z1)],
   cloister: [WELL.x - WELL.half, WELL.top - WELL.half, WELL.x + WELL.half, WELL.top + WELL.half],
 };
 
@@ -36,7 +38,7 @@ function culvert(L) {
   L.box([x1, -1, z0], [x1 + 0.2, 0, z1], { ...ROCK, show: ['west'] });
   wallLantern(L, 50.5, -2.3, z0, 0, 1, { radius: 6, color: CANDLE_LIGHT });
   // The mouth in the canal wall.
-  picture(L, 'archStone', { axis: 'z', at: 56.02, c: (z0 + z1) / 2, y0: -1.9, w: z1 - z0, h: (z1 - z0) * 0.6, out: 1, tint: 0.8 });
+  picture(L, 'archStone', { axis: 'z', at: x2 + 0.52, c: (z0 + z1) / 2, y0: -1.9, w: z1 - z0, h: (z1 - z0) * 0.6, out: 1, tint: 0.8 });
 }
 
 function dryWell(L) {
@@ -78,7 +80,7 @@ function dryWell(L) {
 }
 
 export function buildUnder(L) {
-  inQuarter(L, east, () => culvert(L));
+  draw(L, foundryFrame, () => culvert(L));
   dryWell(L);
 }
 
@@ -86,5 +88,5 @@ export const UNDER_ZONES = [
   { min: [WELL.x - 1, -8, WELL.top - 1.2], max: [WELL.turn + 1.2, -1.2, WELL.top + 1.2], name: 'crypt' },
   { min: [WELL.turn - 1.2, -8, WELL.top - 1.2], max: [WELL.turn + 1.2, -1.2, WELL.z + 1.2], name: 'crypt' },
   { min: [WELL.turn - 1.2, -8, WELL.z - 1.2], max: [WELL.east + 0.5, -1.2, WELL.z + 1.2], name: 'crypt' },
-  { min: [east.x(CULVERT.x0) - 0.7, -8, east.z(CULVERT.z0) - 0.7], max: [east.x(CULVERT.x2) + 0.8, -1.2, east.z(CULVERT.z1) + 0.7], name: 'crypt' },
+  { min: [foundryFrame.x(CULVERT.x0) - 0.7, -8, foundryFrame.z(CULVERT.z0) - 0.7], max: [foundryFrame.x(CULVERT.x2) + 0.8, -1.2, foundryFrame.z(CULVERT.z1) + 0.7], name: 'crypt' },
 ];

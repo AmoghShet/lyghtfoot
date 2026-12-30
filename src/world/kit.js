@@ -110,7 +110,7 @@ export function wall(L, spec) {
     for (let k = i; k <= j; k++) openings.push({ ...sorted[k], at: moved + sorted[k].at - mid });
     i = j + 1;
   }
-  const moved = { ...spec, at, from: run(spec.from), to: run(spec.to), thick: spec.thick * L.scale, openings };
+  const moved = { ...spec, at, from: run(spec.from), to: run(spec.to), thick: spec.thick * L.stretch(spec.axis === 'x' ? 'z' : 'x'), openings };
   L.native(() => raiseWall(L, moved));
 }
 

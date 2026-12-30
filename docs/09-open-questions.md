@@ -34,7 +34,8 @@ Things not yet decided or not yet built.
 
 Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).
 
-- **Is 1.35 the right growth?** Lanes are now 5.5 to 8 m. `GROWTH` in `src/world/plan.js` is the one number; the wall, the tunnels and the tests follow it. Larger means more walking between things.
+- **Is each place now the right size and fullness?** Streets 1.35 times wider; market large and full; churchyard large and full; foundry and canal at their first size. Each is a line or two in `plan.js` or its builder.
+- **Where could a slope for a harder ledge stand and look right?** It needs about 8 m of fall near 45 degrees ending on a flat within 8 m of a wall. Two tries by the stack were taken out for how they looked. Until there is a place for it, 6.05 m is the hardest ledge.
 - **What goes on the green?** It is 40 m of grass with a cross and five trees. It could stay open ground or take something that belongs behind a cathedral.
 - **Should something replace the hoist's leap?** The gallery no longer reaches the cathedral roof; the towers inside the cathedral still do.
 - **The east and west rows against the wall did not get longer than the plan made them.** Wide gaps may now show at the ends of rows; none has been looked for street by street.

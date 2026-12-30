@@ -1,5 +1,5 @@
 import { wall, octagon, octagonPlanes, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
-import { east, inQuarter, grown } from './plan.js';
+import { east, canalFrame, foundryFrame, draw, grown, GROWTH } from './plan.js';
 import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, bookcase, BOARD, DARK_BOARD } from './props.js';
@@ -35,10 +35,12 @@ function canal(L) {
   const { x0, x1, z0, z1, floor } = CANAL;
   L.box([x0, floor - 1, z0], [x1, floor, z1], { ...MUD, show: ['top'] });
   const quay = { ...ASHLAR, tint: 0.8 };
-  // The west quay wall, with the mouth of the foundry's culvert in it.
-  L.box([x0 - 0.5, floor, z0], [x0, 0, CULVERT.z0], { ...quay, show: ['east'] });
-  L.box([x0 - 0.5, floor, CULVERT.z1], [x0, 0, z1], { ...quay, show: ['east'] });
-  L.box([x0 - 0.5, -1, CULVERT.z0], [x0, 0, CULVERT.z1], { ...quay, show: ['east', 'bottom'] });
+  // The west quay wall, with the mouth of the foundry's culvert in it. The culvert is
+  // drawn with the foundry; this is where it comes out, in the canal's own plan.
+  const m0 = canalFrame.zBack(foundryFrame.z(CULVERT.z0)), m1 = canalFrame.zBack(foundryFrame.z(CULVERT.z1));
+  L.box([x0 - 0.5, floor, z0], [x0, 0, m0], { ...quay, show: ['east'] });
+  L.box([x0 - 0.5, floor, m1], [x0, 0, z1], { ...quay, show: ['east'] });
+  L.box([x0 - 0.5, -1, m0], [x0, 0, m1], { ...quay, show: ['east', 'bottom'] });
   L.box([x1, floor, z0], [x1 + 0.5, 0, z1], { ...quay, show: ['west'] });
   L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
   L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
@@ -229,7 +231,7 @@ function yard(L, rng) {
   // Houses along Back Lane and the east wall, and the first store.
   houses(L, rng, [
     // (the two on Back Lane have the foundry against their backs)
-    [...BACK_HOUSE, 3, 'brick', 'x', { bare: ['east'], stacks: false }], [19.3, -62, 26, -48, 2, 'stone', 'z', { bare: ['east'] }],
+    [...BACK_HOUSE, 3, 'brick', 'x'],
     [20, -13, 33, -1, 2, 'brick', 'x'],
     // wall row: their backs are against the city wall
     [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
@@ -307,48 +309,81 @@ function store(L) {
   L.halo(42, 4.4, -7, 1.8, [1.0, 0.95, 0.75]);
 }
 
+// The churchyard. It lies along the cathedral's east side, from the north lane down
+// past the chapel, with an arm running on south beside the cathedral lane. It is as
+// full as a churchyard is: rows of headstones a stride apart, a chest tomb here and
+// there, and paths between the gates and the chapel. The rows run east and west, so
+// there is a clear run along each and a stone to go over every few metres across them.
+const CHURCHYARD = { x0: east.x(19) + 0.5, x1: east.x(56) - 0.5, north: east.z(-104) + 0.8, south: -82, arm: { x1: 32, south: -70 } };
 function graveyard(L, rng) {
-  paving(L, 'grass', [19, -104], [56, -66], 2, GRASS);
-  // Low wall along the lane, with gaps.
-  for (const [xa, xb] of [[19, 30], [33, 44], [47, 56]]) {
-    L.box([xa, 0, -66.4], [xb, 1.2, -66], { ...ASHLAR, tint: 0.9 });
-    railings(L, { axis: 'x', at: -66.2, from: xa, to: xb, y: 1.2, h: 1 });
-  }
-  // Tombs: slabs and chests of different heights, in rough rows with room to run between.
-  for (let row = 0; row < 3; row++) {
-    for (let i = 0; i < 5; i++) {
-      const x = 23 + i * 7 + (rng() - 0.5) * 1.6, z = -71 - row * 11 + (rng() - 0.5) * 1.6;
-      if (x > CHAPEL.x0 - 2.5 && x < CHAPEL.x1 + 2.5 && z > CHAPEL.z0 - 2.5 && z < CHAPEL.z1 + 2.5) continue;
-      // Low enough to step over, or high enough to vault: nothing in between.
-      const h = 0.3 + Math.floor(rng() * 3) * 0.45;
-      const tint = 0.85 + rng() * 0.2, old = rng() < 0.5, stone = 0.9 + rng() * 0.4;
-      L.place(x, z, () => {
-        L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint, faces: { top: null } });
-        lay(L, h > 1 ? 'effigy' : 'ledger', [x - 0.5, z - 1.1], [x + 0.5, z + 1.1], h, '-z', 0.95);
-        if (h < 0.5) headstone(L, x, z - 1.5, stone, old);
-      });
-    }
-  }
-  // A knight's tomb against the chapel's west wall, between its windows: the step up to
-  // the chapel roof, taken at a run.
-  L.place(CHAPEL.x0, -78, () => {
-    L.box([33.2, 0, -78.5], [35.4, 1.2, -77.5], { ...ASHLAR, tint: 0.98, faces: { top: null } });
-    lay(L, 'effigy', [33.2, -78.5], [35.4, -77.5], 1.2, '-x', 0.95);
-  });
-  // Two tomb houses.
-  for (const [x, z] of [[27, -99], [50, -96]]) {
+  const { x0, x1, north, south, arm } = CHURCHYARD;
+  const chapel = grown(east, [CHAPEL.x0, 0, CHAPEL.z0], [CHAPEL.x1, 0, CHAPEL.z1]);
+  const door = east.x(41), lane = east.z(-77);
+  paving(L, 'grass', [x0, north], [x1, south], 2, GRASS);
+  paving(L, 'grass', [x0, south], [arm.x1, arm.south], 2, GRASS);
+  // Paths: from the cathedral lane to the chapel, from the south gate to its door, and
+  // up the arm from the gate at its foot.
+  const paths = [[x0, lane - 2, chapel.min[0] - 0.2, lane + 2], [door - 1.25, chapel.max[2] + 0.2, door + 1.25, south], [25.3, lane + 2, 27.7, arm.south]];
+  for (const [a, c, b, d] of paths) paving(L, 'slab', [a, c], [b, d], 3, 0.7, 0.03);
+  // A low wall with railings on the sides that face the lanes, with gates at the paths.
+  const stone = { ...ASHLAR, tint: 0.9 };
+  const along = (z, xa, xb) => {
+    L.box([xa, 0, z - 0.4], [xb, 1.2, z], stone);
+    railings(L, { axis: 'x', at: z - 0.2, from: xa, to: xb, y: 1.2, h: 1 });
+  };
+  const down = (x, za, zb) => {
+    L.box([x, 0, za], [x + 0.4, 1.2, zb], stone);
+    railings(L, { axis: 'z', at: x + 0.2, from: za, to: zb, y: 1.2, h: 1 });
+  };
+  along(south, arm.x1 + 0.4, door - 1.6);
+  along(south, door + 1.6, x1);
+  along(arm.south, x0, 25);
+  along(arm.south, 28, arm.x1 + 0.4);
+  down(arm.x1, south, arm.south - 0.4);
+  down(x1, north, lane - 3);
+  down(x1, lane + 3, south - 0.4);
+  // Two tomb houses, a mound, trees, lamps.
+  const houses = [[29.5, north + 9], [x1 - 7, north + 16]];
+  for (const [x, z] of houses) {
     L.box([x - 2.2, 0, z - 3], [x + 2.2, 3.4, z + 3], { ...ASHLAR, tint: 0.9 });
     L.pyramid([x, z], 2.2, 3.4, 1.6, SLATE);
     L.quad('niche', [x - 0.65, 0, z + 3.03], [x + 0.65, 0, z + 3.03], [x + 0.65, 2.6, z + 3.03], [x - 0.65, 2.6, z + 3.03]);
   }
-  // A grassed mound to run over.
   const turf = { tex: 'grass', tile: 2, tint: GRASS };
-  ramp(L, { min: [22, -92], max: [29, -86], low: 0, high: 2.2, rises: '+x', base: -1 }, turf);
-  ramp(L, { min: [29, -92], max: [36, -86], low: 0, high: 2.2, rises: '-x', base: -1 }, turf);
-  for (const [x, z, h] of [[24.5, -75, 7], [47.5, -89, 8], [33, -101, 6.5], [52.5, -70, 7.5]]) deadTree(L, x, z, h);
-  lampPost(L, 32, -68.5);
-  lampPost(L, 53, -80);
-  lampPost(L, 21, -100);
+  const mound = grown(east, [22, 0, -92], [36, 0, -86]);
+  draw(L, east, () => {
+    ramp(L, { min: [22, -92], max: [29, -86], low: 0, high: 2.2, rises: '+x', base: -1 }, turf);
+    ramp(L, { min: [29, -92], max: [36, -86], low: 0, high: 2.2, rises: '-x', base: -1 }, turf);
+  });
+  const trees = [[24.5, -96, 7], [60, -112, 8], [38, north + 6, 6.5], [x1 - 4, -91, 7.5], [23.6, -76.5, 7], [45, -88, 6.5]];
+  for (const [x, z, h] of trees) deadTree(L, x, z, h);
+  const lamps = [[x0 + 1.2, lane - 2.8], [door + 2.2, south - 1.6], [arm.x1 - 1.4, arm.south - 1.6], [x1 - 1.6, lane + 4]];
+  for (const [x, z] of lamps) lampPost(L, x, z);
+
+  // The graves. Nothing is dug where something already stands, or across a path.
+  const within = (x, z, [a, c, b, d], by) => x > a - by && x < b + by && z > c - by && z < d + by;
+  const taken = (x, z) => within(x, z, [chapel.min[0], chapel.min[2], chapel.max[0], chapel.max[2]], 3.4)
+    || within(x, z, [mound.min[0], mound.min[2], mound.max[0], mound.max[2]], 0.8)
+    || paths.some((p) => within(x, z, p, 1))
+    || houses.some(([hx, hz]) => within(x, z, [hx - 2.2, hz - 3, hx + 2.2, hz + 3], 1.4))
+    || trees.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 1.5) || lamps.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 1.2);
+  const plots = [[x0 + 1.4, north + 1.8, x1 - 1.4, south - 3], [x0 + 1.4, south - 0.6, arm.x1 - 1.4, arm.south - 3]];
+  for (const [ax, az, bx, bz] of plots) {
+    for (let z = az, row = 0; z < bz; z += 3.1, row++) {
+      for (let x = ax + (row % 2) * 0.8; x < bx; x += 1.7) {
+        const gx = x + (rng() - 0.5) * 0.5, gz = z + (rng() - 0.5) * 0.4, roll = rng(), size = rng(), old = rng() < 0.5;
+        if (roll < 0.14 || taken(gx, gz) || taken(gx, gz + 2.2)) continue;
+        if (roll > 0.91) {
+          // A chest tomb: low enough to step over, or high enough to vault, nothing between.
+          const h = 0.3 + Math.floor(size * 3) * 0.45;
+          L.box([gx - 0.5, 0, gz + 0.1], [gx + 0.5, h, gz + 2.3], { ...ASHLAR, tint: 0.85 + size * 0.2, faces: { top: null } });
+          lay(L, h > 1 ? 'effigy' : 'ledger', [gx - 0.5, gz + 0.1], [gx + 0.5, gz + 2.3], h, '-z', 0.95);
+        } else {
+          headstone(L, gx, gz, 0.85 + size * 0.5, old);
+        }
+      }
+    }
+  }
 }
 
 // The burial chapel: one room, beams under the roof, windows to vault through.
@@ -365,7 +400,7 @@ function chapel(L) {
   // The stair along the north wall goes down to the tunnel from the crypt (crypt.js).
   paving(L, 'slab', [x0 + t, -81.5], [x1 - t, z1 - t], 3, 0.6, 0.035);
   paving(L, 'slab', [x0 + t, z0 + t], [38, -81.5], 3, 0.6, 0.035);
-  paving(L, 'slab', [44, z0 + t], [x1 - t, -81.5], 3, 0.6, 0.035);
+  paving(L, 'slab', [38 + 6 / GROWTH, z0 + t], [x1 - t, -81.5], 3, 0.6, 0.035);
   for (const z of [-80.5, -76]) L.box([x0 + t, 4, z - 0.25], [x1 - t, 4.5, z + 0.25], { ...PLANK, tint: 0.55 });
   for (const z of [-76.4, -74.6]) {
     pew(L, x0 + 1.4, x0 + 4, z);
@@ -379,26 +414,32 @@ function chapel(L) {
   L.quad('glassRed', [40.2, 2, z0 + t + 0.04], [41.8, 2, z0 + t + 0.04], [41.8, 5.4, z0 + t + 0.04], [40.2, 5.4, z0 + t + 0.04]);
   candles(L, 38.6, -80.2, 0, 7);
   candles(L, 43.4, -80.2, 0, 7);
-}
-
-export function buildEast(L, rng) {
-  inQuarter(L, east, () => {
-    canal(L);
-    foundry(L);
-    yard(L, rng);
-    store(L);
-    graveyard(L, rng);
-    chapel(L);
+  // A knight's tomb against the west wall, between its windows: the step up to the
+  // chapel roof, taken at a run.
+  L.place(x0, -78, () => {
+    L.box([x0 - 2.8, 0, -78.5], [x0 - 0.6, 1.2, -77.5], { ...ASHLAR, tint: 0.98, faces: { top: null } });
+    lay(L, 'effigy', [x0 - 2.8, -78.5], [x0 - 0.6, -77.5], 1.2, '-x', 0.95);
   });
 }
 
+export function buildEast(L, rng) {
+  draw(L, canalFrame, () => canal(L));
+  draw(L, foundryFrame, () => foundry(L));
+  draw(L, east, () => {
+    yard(L, rng);
+    store(L);
+    chapel(L);
+  });
+  graveyard(L, rng);
+}
+
 // The flue keeps its size (see foundry()): its place in the world is its plan moved whole.
-export const FLUE_AT = [east.x(FLUE.x0) - FLUE.x0, east.z(-60) + 60];
+export const FLUE_AT = [foundryFrame.ox, foundryFrame.oz];
 export const FLUE_PLAN = [FLUE.x0, FLUE.z0, FLUE.x1, FLUE.z1];
 export const EAST_ZONES = [
-  { ...grown(east, [FOUNDRY.x0, -8, FOUNDRY.z0], [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1]), name: 'forge' },
+  { ...grown(foundryFrame, [FOUNDRY.x0, -8, FOUNDRY.z0], [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1]), name: 'forge' },
   { min: [FLUE.x0 + FLUE_AT[0], -8, FLUE.z0 + FLUE_AT[1]], max: [FLUE.x1 + FLUE_AT[0], FLUE.top, FLUE.z1 + FLUE_AT[1]], name: 'forge' },
   { ...grown(east, [STORE.x0, -8, STORE.z0], [STORE.x1, STORE.eave, STORE.z1]), name: 'hall' },
   { ...grown(east, [CHAPEL.x0, -8, CHAPEL.z0], [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1]), name: 'hall' },
 ];
-export const CANAL_BED = { x0: east.x(CANAL.x0), x1: east.x(CANAL.x1), z0: east.z(CANAL.z0), z1: east.z(CANAL.z1) };
+export const CANAL_BED = { x0: canalFrame.x(CANAL.x0), x1: canalFrame.x(CANAL.x1), z0: canalFrame.z(CANAL.z0), z1: canalFrame.z(CANAL.z1) };

@@ -132,3 +132,15 @@ From playing it: the chute "feels a little random"; some stairs "feel lobbed on"
 - **Less in the streets:** fewer booths, gratings, casks and tombs.
 - The tests keep their coordinates in the plan as first drawn and read the world through `test/planview.js`.
 
+## Each place its own size (30 December 2026, after playing the grown city)
+
+From playing it: the market "very empty... four measly little tables"; the foundry "way too big", "an eyesore", "way too close to the cathedral"; the ramp "ugly", and "right next to the cathedral was the graveyard, and that makes more sense"; the graveyard's scope liked but "like 4 graves"; "the canal is way too wide"; and "you either make everything too small or you're making everything too big... there should be some areas which are crammed and there should be some areas which are satisfying".
+
+- **One factor for everything was the mistake**, and thinning the market and the graveyard at the same time made it worse: those are the two places that should be full.
+- **Frames per place.** The canal is drawn at its own width and the foundry at its own size; the quarters keep 1.35 for their streets.
+- **Market:** kept large, filled with stalls.
+- **Churchyard:** rebuilt along the cathedral's east side, with rows of graves.
+- **Foundry:** its own size, drawn back behind a row of houses.
+- **The ramp is gone**, and with it the ledge that needed it. The stack is entered from the roof beside it. A harder ledge is not built until there is a place for its slope that looks right; what was learned is in `10-sandbox.md`.
+- One house was removed (the northern one on Back Lane) to let the churchyard reach the cathedral's side.
+
