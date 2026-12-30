@@ -22,7 +22,7 @@ A static web page. No build step, no server code, one dependency (three.js, load
 | `src/movement.js` | the player's physics: a state machine over ground, slide, air, wall run, run-up and pull-up |
 | `src/collision.js` | sweeping a box through the level and reporting what it hits; solids are filed under 8 m ground cells so a sweep only tests what is near |
 | `src/brush.js` | convex solids defined by planes; produces faces to draw and planes to collide with |
-| `src/level.js` | the level builder: every solid is drawn and collided from one definition; works out which lamps light each surface; groups surfaces into chunks |
+| `src/level.js` | the level builder: every solid is drawn and collided from one definition; works out which lamps light each surface; groups surfaces into chunks. `afterSolids()` lets a lantern or a washing line find the wall it hangs on once every solid is in place, and refuse to be built without one |
 | `src/lamps.js` | the numbers the level builder and the shader share about lamp light |
 | `src/world/kit.js` | parts buildings are made from: walls with openings, floors with holes, stairs, ramps, houses, lamps |
 | `src/world/core.js`, `cathedral.js`, `crypt.js`, `west.js`, `east.js`, `perimeter.js` | the districts |

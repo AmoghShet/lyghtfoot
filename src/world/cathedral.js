@@ -106,7 +106,7 @@ function tower(L, side) {
   L.box([x0, top - 0.5, z0], [x1, top, z1], { ...ASHLAR, faces: { bottom: SOOT } });
   L.pyramid([xc, zc], 2.25, top, 11, SLATE);
   L.quad('glassRed', [xc - 0.6, 17.5, z1 + 0.04], [xc + 0.6, 17.5, z1 + 0.04], [xc + 0.6, 20.3, z1 + 0.04], [xc - 0.6, 20.3, z1 + 0.04]);
-  for (const y of [3.4, 9.4, 15.8, 22.5, 29]) wallLantern(L, xc, y, z1 - t, 0, -1, { radius: 7 });
+  for (const y of [3.4, 9.4, 15.8, 22.5]) wallLantern(L, xc, y, z1 - t, 0, -1, { radius: 7 });
   // The bell hangs above the highest opening; its rope runs down the middle of the shaft.
   L.box([x0 + t, 32.6, zc - 0.2], [x1 - t, 33, zc + 0.2], DARK_BOARD);
   octagon(L, [xc, zc], 0.85, 30.9, 32.6, { tex: 'bell', fit: true, faces: { bottom: SOOT } });

@@ -60,6 +60,7 @@ export function buildCrypt(L) {
   L.box([h.x0 - T, FLOOR, DOWN.z0], [h.x0, -1, WELL.z - WELL.half], ROCK);
   L.box([h.x0 - T, FLOOR, WELL.z + WELL.half], [h.x0, -1, h.z1], ROCK);
   L.box([h.x0 - T, WELL.head, WELL.z - WELL.half], [h.x0, -1, WELL.z + WELL.half], ROCK);
+  L.box([h.x0 - T, FLOOR - 1, WELL.z - WELL.half], [h.x0, FLOOR, WELL.z + WELL.half], FLAGS);
   L.box([h.x1, FLOOR, h.z0], [h.x1 + T, -1, MOUTH.z0], ROCK);
   L.box([h.x1, FLOOR, MOUTH.z1], [h.x1 + T, -1, h.z1], ROCK);
   L.box([h.x0 - T, FLOOR, h.z1], [h.x1 + T, -1, h.z1 + T], ROCK);

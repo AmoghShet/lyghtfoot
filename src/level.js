@@ -118,6 +118,7 @@ export class LevelBuilder {
     this.surfaces = [];
     this.lamps = [];
     this.halos = [];
+    this.later = [];
     this.ray = newTrace();
   }
 
@@ -255,9 +256,20 @@ export class LevelBuilder {
     this.halos.push({ x, y, z, size, color });
   }
 
+  // Runs `fn(world)` once every solid is in place, just before the level is built. It is
+  // for whatever hangs on what is really there: a lantern on its wall, a line between
+  // two houses. Such things are drawn and lit but are not solids themselves.
+  afterSolids(fn) {
+    this.later.push(fn);
+  }
+
   // Everything added so far, ready to draw and collide with.
   build() {
     const light = new CollisionWorld(this.brushes.filter((b) => !b.fitting));
+    const solids = this.brushes.length;
+    for (const fn of this.later) fn(light);
+    this.later.length = 0;
+    if (this.brushes.length !== solids) throw new Error('Something hung up after the solids were in place added a solid of its own');
     const chunks = new Map();
     for (const surface of this.surfaces) {
       const c = centreOf(surface.verts);

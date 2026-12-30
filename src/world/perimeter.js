@@ -1,4 +1,4 @@
-import { wall, carve, stairs, flights as longStair, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, carve, stairs, flights as longStair, slopePlanes, valley, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, banner, sacks, bench } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
 import { PORTER, PORTER_LINING, buildPorter } from './porter.js';
@@ -67,10 +67,12 @@ function side(axis, face, out) {
 
 // The roofed gallery along the top of a run of curtain: an outer wall with loops, posts
 // along the open inner edge, a roof that falls toward the city.
-function gallery(L, f, [a0, a1], posts = [a0, a1]) {
+// `corners` says what each end of the roof does where the wall turns a corner there:
+// { reach, cut }, how far the roof is carried and the valley it is cut on (see `valley`).
+function gallery(L, f, [a0, a1], posts = [a0, a1], corners = [null, null]) {
   f.box(L, [a0, a1], [7, 8], [UPPER, PARAPET], STONE);
-  const [min, max] = f.corners([a0 - 0.3, a1 + 0.3], [3.7, 8.3], [0, 1]);
-  L.solid(slopePlanes({ min: [min[0], min[2]], max: [max[0], max[2]], low: EAVE, high: 26.2, rises: f.outward, thick: 0.3 }),
+  const [min, max] = f.corners([corners[0] ? corners[0].reach : a0 - 0.3, corners[1] ? corners[1].reach : a1 + 0.3], [3.7, 8.3], [0, 1]);
+  L.solid([...slopePlanes({ min: [min[0], min[2]], max: [max[0], max[2]], low: EAVE, high: 26.2, rises: f.outward, thick: 0.3 }), ...corners.filter(Boolean).map((c) => c.cut)],
     { ...SLATE, faces: { slope: SLATE, bottom: CEILING } });
   for (let a = Math.ceil((posts[0] + 2) / 6) * 6; a < posts[1] - 2; a += 6) f.box(L, [a - 0.15, a + 0.15], [4, 4.3], [UPPER, EAVE], TIMBER);
   for (let a = Math.ceil((a0 + 4) / 12) * 12; a < a1 - 4; a += 12) {
@@ -268,12 +270,20 @@ export function buildPerimeter(L) {
       ...towers.filter(here).map(([, c]) => [c, WALL_TOWER.half]),
       ...turrets.filter(here).map(([, c]) => [c, 2.2]),
     ].sort((p, q) => p[0] - q[0]);
+    // Where the wall turns a corner the roofs of the two runs meet in a valley.
+    const corner = (sx, sz) => {
+      const X = sx > 0 ? east : west, Z = sz > 0 ? south : north;
+      const inner = [X + sx * 3.7, Z + sz * 3.7], outer = [X + sx * 8.3, Z + sz * 8.3];
+      return f.axis === 'x' ? { reach: outer[0], cut: valley('z', inner, outer) } : { reach: outer[1], cut: valley('x', inner, outer) };
+    };
+    const [first, last] = f === W ? [corner(-1, -1), corner(-1, 1)] : f === E ? [corner(1, -1), corner(1, 1)]
+      : f === N ? [corner(-1, -1), corner(1, -1)] : curtain[0] < 0 ? [corner(-1, 1), null] : [null, corner(1, 1)];
     from = curtain[0];
     for (const [c, half] of towersHere) {
-      gallery(L, f, [from, c - half], [Math.max(from, walk[0]), c - half]);
+      gallery(L, f, [from, c - half], [Math.max(from, walk[0]), c - half], [from === curtain[0] ? first : null, null]);
       from = c + half;
     }
-    gallery(L, f, [from, curtain[1]], [from, Math.min(curtain[1], walk[1])]);
+    gallery(L, f, [from, curtain[1]], [from, Math.min(curtain[1], walk[1])], [from === curtain[0] ? first : null, last]);
     // A course under the gallery, and loops in the curtain's face.
     f.trim(L, [walk[0], walk[1]], [3.88, 4], [UPPER - 0.9, UPPER - 0.5], { ...ASHLAR, tint: 0.95 });
     for (let a = Math.ceil((walk[0] + 6) / 16) * 16; a < walk[1] - 6; a += 16) {

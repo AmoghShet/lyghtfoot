@@ -200,3 +200,14 @@ Asked what was missing for level design, the answers were:
 - **The ash hole was taken out** the same day, on request: a low hole through the foot of the stack read as a random hole in a wall. The alley is a dead end again and the stack is as it was. The porter's passage stays.
 - **Streaks made more visible**, as asked: half as long again and about half as bright again as the faint version, which puts them between it and the first one.
 
+## A pass for finish (31 December 2026)
+
+Asked for "a proper level of polish throughout": a roof joined wrongly, a hole in a floor under the church, lights and barrels floating, a washing line tied to nothing. Each was treated as a kind of fault: the map was swept for it, every case fixed, and a check added.
+
+- **Roofs.** The cloister walk's four lean-to roofs, and the wall gallery's at its four corners, were separate tilted slabs, so at each corner one ended in the air above the other. They now meet in a valley. The market's north booths stood 0.9 m into the shop roofs behind them and were moved clear.
+- **The hole under the church** was the mouth where the well's passage enters the crypt: 0.4 m of wall thickness with no floor in it.
+- **Lights.** A lantern now finds the wall behind it when the level is built, and the build stops if there is none. That caught a lantern on the foundry's doors, one in a foundry window, two in the cathedral towers' belfry openings and one above a shed; two on house fronts hung half a metre off walls that the plan had set back. Hung lamps in the refectory and the store were between beams and are now under them.
+- **Loose things.** A barrel stood 1.4 m up on nothing, a pile of sacks hung half off the pile under it, and the pipe across the canal touched neither bank; it now runs between two stone housings.
+- **Washing lines** are tied to the walls really on either side. One by the canal had a wall on one side only and is gone.
+- Not faults: carts and the carriage stand on wheels that are drawn, chandeliers and the hoist's crate hang on ropes, the drying rails stand on drawn posts.
+

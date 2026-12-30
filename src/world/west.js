@@ -1,8 +1,8 @@
-import { wall, slab, stairs, slopePlanes, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
 import { WELL } from './under.js';
-import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
+import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, clothesline, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
 
@@ -50,9 +50,9 @@ function rows(L, rng) {
   for (const [x, out] of [[-66, -1], [-58, 1]]) picture(L, 'brickBay', { axis: 'z', at: x + out * 0.02, c: -24, y0: 4.6, w: 4, h: 4, out });
 
   // Washing across the lanes, and what gets left outside.
-  for (const z of [-33, -56, -77]) washing(L, [-70, z], [-66, z], 6.4);
-  for (const z of [-12, -35]) washing(L, [-19, z], [-14, z], 7);
-  washing(L, [-44, -1], [-44, 4], 7);
+  for (const z of [-33, -56, -77]) clothesline(L, [-68, z], 'x', 6.4);
+  for (const z of [-12, -35]) clothesline(L, [-16.5, z], 'x', 7);
+  clothesline(L, [-44, 1.5], 'z', 7);
   barrel(L, -30.1, -32.6, 0);
   barrel(L, -66.5, -61, 0);
   barrel(L, -15, -45.5, 0);
@@ -164,7 +164,7 @@ function marketHall(L) {
   // across the square above the crowd.
   [-29.5, -24.5, -19.5, -14.5].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
   for (const z of [-27, -17]) table(L, [-52.1, z - 1.6], [-51.1, z + 1.6], { h: 0.9, goods: ['goodsWares', 'goodsFood'] });
-  [-48.6, -39.5, -36].forEach((x, i) => booth(L, [x - 1.4, -38.6], [x + 1.4, -36.8], 'south', wares[i % 2]));
+  [-48.6, -39.5, -36].forEach((x, i) => booth(L, [x - 1.4, -37.7], [x + 1.4, -35.9], 'south', wares[i % 2]));
   [-46.5, -42.5].forEach((x, i) => booth(L, [x - 1.4, -11.2], [x + 1.4, -9.4], 'north', wares[(i + 1) % 2]));
   booth(L, [-33.8, -32.4], [-31, -30.6], 'south', 'goodsFood');
   cart(L, -52.6, -11.6, 0.4, 'sacks');
@@ -228,10 +228,13 @@ function cloister(L, rng) {
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the
   // corners of the grass give a flush face to pull up on.
   const lean = { ...SLATE, faces: { slope: SLATE, bottom: CEILING } };
-  L.solid(slopePlanes({ min: [w0, n0], max: [w1, g.z0], low: 3.2, high: 4.4, rises: '-z', thick: 0.25 }), lean);
-  L.solid(slopePlanes({ min: [w0, g.z1], max: [w1, s1], low: 3.2, high: 4.4, rises: '+z', thick: 0.25 }), lean);
-  L.solid(slopePlanes({ min: [w0, g.z0], max: [g.x0, g.z1], low: 3.2, high: 4.4, rises: '-x', thick: 0.25 }), lean);
-  L.solid(slopePlanes({ min: [g.x1, g.z0], max: [w1, g.z1], low: 3.2, high: 4.4, rises: '+x', thick: 0.25 }), lean);
+  // Each of the four runs to the outer corners and meets its neighbours in a valley.
+  const nw = [[g.x0, g.z0], [w0, n0]], ne = [[g.x1, g.z0], [w1, n0]], sw = [[g.x0, g.z1], [w0, s1]], se = [[g.x1, g.z1], [w1, s1]];
+  const walkRoof = (min, max, rises, ...corners) => L.solid([...slopePlanes({ min, max, low: 3.2, high: 4.4, rises, thick: 0.25 }), ...corners.map((c) => valley(rises[1], ...c))], lean);
+  walkRoof([w0, n0], [w1, g.z0], '-z', nw, ne);
+  walkRoof([w0, g.z1], [w1, s1], '+z', sw, se);
+  walkRoof([w0, n0], [g.x0, s1], '-x', nw, sw);
+  walkRoof([g.x1, n0], [w1, s1], '+x', ne, se);
   for (const x of [g.x0 - 0.5, g.x1 - 1]) {
     for (const z of [g.z0 - 0.5, g.z1 - 1]) L.box([x, 0, z], [x + 1.5, 3.2, z + 1.5], ASHLAR);
   }
@@ -311,7 +314,8 @@ function refectory(L) {
   barrel(L, -53.4, -55.2, 0);
   sacks(L, -54, -56.6, 0.3);
   bookcase(L, { axis: 'z', at: x0 + t, from: -60.5, to: -57.5, out: 1, y: 3, h: 1.8 });
-  for (const x of [-47.5, -37.5]) {
+  // Each hangs from a beam.
+  for (const x of [-45, -35]) {
     L.lamp(x, 4.4, (z0 + z1) / 2, 10, CANDLE_LIGHT);
     L.trimBox([x - 0.03, 4.6, (z0 + z1) / 2 - 0.03], [x + 0.03, 5.4, (z0 + z1) / 2 + 0.03], timber);
     L.trimBox([x - 0.14, 4.2, (z0 + z1) / 2 - 0.14], [x + 0.14, 4.6, (z0 + z1) / 2 + 0.14], { tex: 'lampGlass', fit: true });

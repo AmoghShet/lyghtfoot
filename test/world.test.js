@@ -9,10 +9,10 @@ import { mulberry32 } from '../src/rng.js';
 import { ZONES, airAround } from '../src/air.js';
 import { toWorld, toPlan } from './planview.js';
 import { canalFrame, foundryFrame } from '../src/world/plan.js';
-import { TUNNEL } from '../src/world/crypt.js';
-import { WELL } from '../src/world/under.js';
+import { TUNNEL, CRYPT_ZONES } from '../src/world/crypt.js';
+import { WELL, UNDER_ZONES } from '../src/world/under.js';
 import { STACK } from '../src/world/stack.js';
-import { PORTER } from '../src/world/porter.js';
+import { PORTER, PORTER_ZONES } from '../src/world/porter.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
 const NORTH = 0, WEST = Math.PI / 2, EAST = -Math.PI / 2, SOUTH = Math.PI; // yaw facing -Z, -X, +X, +Z
@@ -146,11 +146,10 @@ section(() => {
   check('there is ground under every part of the city, right up to its walls', open.length === 0, open.length ? `${open.length} open spots, first at ${open[0]}` : '');
 });
 
-section(() => {
-  // Whatever can be seen is drawn. From every place a person can stand at street level,
-  // on a 3 m grid, looks go out in all directions; whatever solid a look lands on must
-  // have a drawn face there, unless it is a solid that is meant never to be drawn (the
-  // ramp under a flight of steps, which are drawn in its place).
+// Whether a point on a solid, seen from the side its face looks to, has a drawn face
+// there: for checking that whatever can be seen is drawn. A solid that is meant never to
+// be drawn (the ramp under a flight of steps, which are drawn in its place) counts.
+const shown = (() => {
   const CELL = 2, drawnIn = new Map();
   for (const chunk of level.chunks) {
     for (const [, g] of chunk.groups) {
@@ -179,32 +178,148 @@ section(() => {
     return level.brushes.some((b) => b.unseen && q.every((v, i) => v > b.min[i] - 1e-3 && v < b.max[i] + 1e-3)
       && b.planes.every((pl) => pl.nx * q[0] + pl.ny * q[1] + pl.nz * q[2] - pl.d < 0.02));
   };
-  const look = newTrace(), rng = mulberry32(7), { min, max } = level.bounds, bare = [];
+  return (p, n) => drawn(p, n) || neverDrawn(p, n);
+})();
+// Looks out from an eye in `count` directions; returns what is wrong with what they land
+// on: a solid face with nothing drawn on it, or, where `closed` says the eye is in a
+// closed place, nothing at all below it.
+function looksFrom(eye, count, rng, closed = false) {
+  const look = newTrace(), wrong = [];
+  for (let r = 0; r < count; r++) {
+    const yaw = rng() * Math.PI * 2, dy = rng() * (closed ? 1.9 : 1.5) - 0.95, k = Math.sqrt(Math.max(0, 1 - dy * dy));
+    const d = [Math.sin(yaw) * k, dy, Math.cos(yaw) * k];
+    let landed = false;
+    for (let s = 0; s < 36 && !landed; s += 6) {
+      const p = eye.map((v, i) => v + d[i] * s), q = eye.map((v, i) => v + d[i] * (s + 6));
+      world.trace(p[0], p[1], p[2], q[0], q[1], q[2], 0.004, 0.004, 0.004, look);
+      if (look.startSolid) { landed = true; break; }
+      if (look.fraction === 1) continue;
+      const hit = p.map((v, i) => v + (q[i] - v) * look.fraction);
+      if (!shown(hit, [look.nx, look.ny, look.nz])) wrong.push(`nothing drawn at ${hit.map(f)}, seen from ${eye.map(f)}`);
+      landed = true;
+    }
+    if (!landed && closed && dy < -0.3) wrong.push(`a look down from ${eye.map(f)} lands on nothing`);
+  }
+  return wrong;
+}
+
+section(() => {
+  // Whatever can be seen is drawn. From every place a person can stand at street level,
+  // on a 3 m grid, looks go out in all directions.
+  const probe = newTrace(), rng = mulberry32(7), { min, max } = level.bounds, wrong = [];
   let eyes = 0;
   for (let x = min[0] + 11; x < max[0] - 10; x += 3) {
     for (let z = min[2] + 11; z < 3; z += 3) {
-      world.trace(x, 1.4, z, x, 1.4, z, 0.3, 0.9, 0.3, look);
-      if (look.startSolid) continue;
-      world.trace(x, 1.4, z, x, -30, z, 0.3, 0.9, 0.3, look);
-      if (look.fraction === 1) continue;
-      const eye = [x, 1.4 - 31.4 * look.fraction + 0.7, z];
+      world.trace(x, 1.4, z, x, 1.4, z, 0.3, 0.9, 0.3, probe);
+      if (probe.startSolid) continue;
+      world.trace(x, 1.4, z, x, -30, z, 0.3, 0.9, 0.3, probe);
+      if (probe.fraction === 1) continue;
       eyes++;
-      for (let r = 0; r < 110; r++) {
-        const yaw = rng() * Math.PI * 2, dy = rng() * 1.5 - 0.95, k = Math.sqrt(Math.max(0, 1 - dy * dy));
-        const d = [Math.sin(yaw) * k, dy, Math.cos(yaw) * k];
-        for (let s = 0; s < 36; s += 6) {
-          const p = eye.map((v, i) => v + d[i] * s), q = eye.map((v, i) => v + d[i] * (s + 6));
-          world.trace(p[0], p[1], p[2], q[0], q[1], q[2], 0.004, 0.004, 0.004, look);
-          if (look.startSolid) break;
-          if (look.fraction === 1) continue;
-          const hit = p.map((v, i) => v + (q[i] - v) * look.fraction), n = [look.nx, look.ny, look.nz];
-          if (!drawn(hit, n) && !neverDrawn(hit, n)) bare.push(`${hit.map(f)} seen from ${eye.map(f)}`);
+      wrong.push(...looksFrom([x, 1.4 - 31.4 * probe.fraction + 0.7, z], 110, rng));
+    }
+  }
+  check('whatever can be seen from the street is drawn', eyes > 1500 && wrong.length === 0, `${eyes} places, ${eyes * 110} looks${wrong.length ? `; ${wrong.length} wrong, first: ${wrong[0]}` : ''}`);
+});
+
+section(() => {
+  // The same under ground, in every crypt, tunnel and passage: every 0.8 m, wherever
+  // there is a floor to stand on and a roof overhead. Here a look downward that lands
+  // on nothing is a hole in the floor.
+  const probe = newTrace(), rng = mulberry32(3), wrong = [];
+  let eyes = 0;
+  for (const zone of [...CRYPT_ZONES, ...UNDER_ZONES, ...PORTER_ZONES]) {
+    for (let x = zone.min[0] + 0.4; x < zone.max[0]; x += 0.8) {
+      for (let z = zone.min[2] + 0.4; z < zone.max[2]; z += 0.8) {
+        for (let y = zone.max[1] - 0.6; y > zone.min[1]; y -= 0.5) {
+          world.trace(x, y, z, x, y, z, 0.25, 0.4, 0.25, probe);
+          if (probe.startSolid) continue;
+          world.trace(x, y, z, x, y - 8, z, 0.25, 0.4, 0.25, probe);
+          const floor = y - 8 * probe.fraction - 0.4, floored = probe.fraction < 1;
+          world.trace(x, y, z, x, y + 6, z, 0.25, 0.4, 0.25, probe);
+          if (floored && probe.fraction < 1) {
+            eyes++;
+            wrong.push(...looksFrom([x, floor + 1.2, z], 120, rng, true));
+          }
           break;
         }
       }
     }
   }
-  check('whatever can be seen from the street is drawn', eyes > 1500 && bare.length === 0, `${eyes} places, ${eyes * 110} looks${bare.length ? `; ${bare.length} landed on nothing drawn, first at ${bare[0]}` : ''}`);
+  check('under ground every floor is there, and whatever can be seen is drawn', eyes > 250 && wrong.length === 0, `${eyes} places${wrong.length ? `; ${wrong.length} wrong, first: ${wrong[0]}` : ''}`);
+});
+
+section(() => {
+  // Lean-to roofs: thin tilted slabs. Wherever two of them overlap or touch, their tops
+  // are at the same height: at a corner they meet in a valley, they do not cross.
+  const slabs = [];
+  for (const b of level.brushes) {
+    if (b.unseen) continue;
+    const top = b.planes.find((p) => p.ny > 0.2 && p.ny < 0.985);
+    const under = top && b.planes.find((p) => p.ny < 0 && Math.abs(p.nx + top.nx) < 1e-6 && Math.abs(p.ny + top.ny) < 1e-6 && Math.abs(p.nz + top.nz) < 1e-6);
+    if (under && (top.d + under.d) / top.ny < 0.8) slabs.push({ b, top });
+  }
+  const heightAt = (s, x, z) => (s.top.d - s.top.nx * x - s.top.nz * z) / s.top.ny;
+  const over = (s, x, z) => s.b.planes.every((p) => Math.abs(p.ny) > 1e-6 || p.nx * x + p.nz * z - p.d < 0.08);
+  const steps = [];
+  for (let i = 0; i < slabs.length; i++) {
+    for (let j = i + 1; j < slabs.length; j++) {
+      const A = slabs[i], B = slabs[j];
+      const x0 = Math.max(A.b.min[0], B.b.min[0]) - 0.08, x1 = Math.min(A.b.max[0], B.b.max[0]) + 0.08;
+      const z0 = Math.max(A.b.min[2], B.b.min[2]) - 0.08, z1 = Math.min(A.b.max[2], B.b.max[2]) + 0.08;
+      if (x1 < x0 || z1 < z0 || Math.min(A.b.max[1], B.b.max[1]) + 0.5 < Math.max(A.b.min[1], B.b.min[1])) continue;
+      let worst = 0, at = null;
+      for (let x = x0; x <= x1 + 1e-9; x += Math.max(0.04, (x1 - x0) / 40)) {
+        for (let z = z0; z <= z1 + 1e-9; z += Math.max(0.04, (z1 - z0) / 40)) {
+          if (!over(A, x, z) || !over(B, x, z)) continue;
+          const step = Math.abs(heightAt(A, x, z) - heightAt(B, x, z));
+          if (step > worst) { worst = step; at = [x, heightAt(A, x, z), z]; }
+        }
+      }
+      if (worst > 0.15) steps.push(`${f(worst)} m at ${at.map(f)}`);
+    }
+  }
+  check('where two lean-to roofs meet, they meet at one height', slabs.length > 30 && steps.length === 0, `${slabs.length} roofs${steps.length ? `; ${steps.length} pairs do not, first a step of ${steps[0]}` : ''}`);
+});
+
+section(() => {
+  // Nothing floats. Every light that can be seen has something solid beside or under it
+  // within 0.75 m, or over it within 1.6 m (a lamp hung from a beam). Every loose thing
+  // has something directly under it, or stands on wheels that are drawn, or is the one
+  // crate that hangs on the hoist's rope.
+  const probe = newTrace(), round = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0], [0.7, 0, 0.7], [-0.7, 0, 0.7], [0.7, 0, -0.7], [-0.7, 0, -0.7]];
+  const lost = level.halos.filter(({ x, y, z }) => {
+    world.trace(x, y, z, x, y, z, 0.02, 0.02, 0.02, probe);
+    if (probe.startSolid) return false;
+    for (const [dx, dy, dz] of round) {
+      world.trace(x, y, z, x + dx * 0.75, y + dy * 0.75, z + dz * 0.75, 0.05, 0.05, 0.05, probe);
+      if (probe.fraction < 1) return false;
+    }
+    world.trace(x, y, z, x, y + 1.6, z, 0.05, 0.05, 0.05, probe);
+    return probe.fraction === 1;
+  });
+  check('every light hangs on something or stands on something', level.halos.length > 150 && lost.length === 0, `${level.halos.length} lights${lost.length ? `; ${lost.length} do not, first at ${f(lost[0].x)}, ${f(lost[0].y)}, ${f(lost[0].z)}` : ''}`);
+  const under = (x, y, z) => {
+    world.trace(x, y - 0.03, z, x, y - 0.13, z, 0.01, 0.01, 0.01, probe);
+    return probe.startSolid || probe.fraction < 1;
+  };
+  const loose = level.breakables.filter((thing) => {
+    if (thing.kind === 'door') return false;
+    for (const b of thing.brushes) {
+      if (b.min[1] > thing.min[1] + 0.02) continue;
+      for (const [ux, uz] of [[0.5, 0.5], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) {
+        if (under(b.min[0] + (b.max[0] - b.min[0]) * ux, b.min[1], b.min[2] + (b.max[2] - b.min[2]) * uz)) return false;
+      }
+    }
+    // What is drawn of it may reach lower than what is solid: a cart's wheels.
+    let lowest = Infinity;
+    for (const [key, runs] of level.chunks[thing.chunk].parts.get(thing.id)) {
+      const pos = level.chunks[thing.chunk].groups.get(key).pos;
+      for (const [a, b] of runs) for (let i = a; i < b; i++) lowest = Math.min(lowest, pos[i * 3 + 1]);
+    }
+    return !(lowest < thing.min[1] - 0.2 && under((thing.min[0] + thing.max[0]) / 2, lowest + 0.05, (thing.min[2] + thing.max[2]) / 2));
+  });
+  const hoist = loose.length === 1 && loose[0].min[1] > 11 && Math.abs((loose[0].min[0] + loose[0].max[0]) / 2 - 3) < 1;
+  check("every loose thing rests on something, bar the crate on the hoist's rope", hoist, loose.map((t) => `${t.kind} at ${f((t.min[0] + t.max[0]) / 2)}, ${f(t.min[1])}, ${f((t.min[2] + t.max[2]) / 2)}`).join('; '));
 });
 
 section(() => {

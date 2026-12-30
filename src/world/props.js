@@ -1,4 +1,5 @@
 import { turnedBoxPlanes } from '../brush.js';
+import { newTrace } from '../collision.js';
 import { octagon, octagonPlanes, slopePlanes, picture, lay, ASHLAR, PLANK, SOOT, IRONWORK, BLACK } from './kit.js';
 
 // Furniture and street clutter. Everything that stands in the way is an ordinary solid;
@@ -192,6 +193,26 @@ export function washing(L, [x0, z0], [x1, z1], y) {
     if (alongX) L.quad('laundry', [a, y - 1.25, z0], [b, y - 1.25, z0], [b, y, z0], [a, y, z0]);
     else L.quad('laundry', [x0, y - 1.25, a], [x0, y - 1.25, b], [x0, y, b], [x0, y, a]);
   }
+}
+
+// A washing line across a lane: through (x, z), along `axis`, at height `y`. It is tied
+// to the walls that are really there on either side, and refuses to hang from nothing.
+export function clothesline(L, [x, z], axis, y, reach = 9) {
+  const [X, Z] = L.map(x, z);
+  L.afterSolids((world) => L.native(() => {
+    const [a0, a1] = [-1, 1].map((side) => {
+      const ex = axis === 'x' ? X + side * reach : X, ez = axis === 'x' ? Z : Z + side * reach;
+      const hit = world.trace(X, y - 0.05, Z, ex, y - 0.05, ez, 0.02, 0.02, 0.02, newTrace());
+      if (hit.startSolid || hit.fraction === 1) throw new Error(`The washing line at ${X.toFixed(2)}, ${y}, ${Z.toFixed(2)} has no wall to be tied to on one side`);
+      return (axis === 'x' ? X : Z) + side * (reach * hit.fraction + 0.02);
+    });
+    const pieces = Math.max(1, Math.round((a1 - a0) / 4.5));
+    for (let i = 0; i < pieces; i++) {
+      const a = a0 + ((a1 - a0) * i) / pieces, b = a0 + ((a1 - a0) * (i + 1)) / pieces;
+      if (axis === 'x') L.quad('laundry', [a, y - 1.25, Z], [b, y - 1.25, Z], [b, y, Z], [a, y, Z]);
+      else L.quad('laundry', [X, y - 1.25, a], [X, y - 1.25, b], [X, y, b], [X, y, a]);
+    }
+  }));
 }
 
 // Iron railings along a line, standing on `y`.

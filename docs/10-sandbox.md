@@ -322,6 +322,9 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 - drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
 - checks there is ground under every half metre of the city, from above the roofs and again from street level right up to the walls (which is what finds a floor missing under an arch);
 - looks out in 110 directions from each of 2,076 places at street level, and checks that whatever solid a look lands on has a drawn face there;
+- does the same under ground, from every place in every crypt, tunnel and passage, where a look downward that lands on nothing is a hole in the floor;
+- checks that wherever two lean-to roofs overlap or touch, their tops are at one height;
+- checks that every light has something to hang from or stand on, and that every loose thing rests on something (carts stand on their drawn wheels; one crate hangs on the hoist's rope);
 - checks that the fog never changes colour abruptly between neighbouring metres out of doors;
 - checks that nothing in the street is too tall to step over yet too low to vault;
 - makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;

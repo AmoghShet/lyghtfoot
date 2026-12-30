@@ -1,4 +1,5 @@
 import { normalize, dot } from '../brush.js';
+import { newTrace } from '../collision.js';
 import { shadeOf } from '../level.js';
 
 // Parts that buildings are assembled from. Everything here adds ordinary solids to a
@@ -197,6 +198,15 @@ export function slab(L, [x0, z0], [x1, z1], y0, y1, style, holes = []) {
     }
     if (z1 - z > 1e-6) L.box([xa, y0, z], [xb, y1, z1], style);
   }
+}
+
+// Where two lean-to roofs meet at a corner they meet in a valley: on the line from the
+// inner corner, where both eaves are, to the outer one, where both are highest. Each
+// roof is carried to the outer corner and cut on that line. This is the cut for the roof
+// that climbs along `axis` ('x' or 'z'): a plane to add to its slab's.
+export function valley(axis, [ix, iz], [ox, oz]) {
+  const dx = ox - ix, dz = oz - iz, l = Math.hypot(dx, dz), s = Math.sign(dx * dz) * (axis === 'z' ? 1 : -1);
+  return { n: [(s * dz) / l, 0, (-s * dx) / l], d: (s * (dz * ix - dx * iz)) / l };
 }
 
 // Planes of a slab whose top climbs from `low` to `high` across the rectangle, in the
@@ -415,14 +425,21 @@ export function brazier(L, x, z, y = 0) {
 
 // A lantern hung on a wall bracket; (nx, nz) points out of the wall. Drawn only: a
 // fitting this small would just catch a player moving along the wall.
+// A lantern on an iron bracket. (x, y, z) is where the plan puts the wall's face and
+// (nx, nz) the way that face looks. It hangs on the wall that is really there, which may
+// stand a little forward of that or back from it, and refuses to hang on nothing.
 export function wallLantern(L, x, y, z, nx, nz, { radius = 8, color = LAMP_LIGHT } = {}) {
-  L.place(x, z, () => {
-  const lx = x + nx * 0.45, lz = z + nz * 0.45;
-  L.trimBox([Math.min(x, lx) - 0.03, y + 0.3, Math.min(z, lz) - 0.03], [Math.max(x, lx) + 0.03, y + 0.36, Math.max(z, lz) + 0.03], IRONWORK);
-  L.trimBox([lx - 0.14, y - 0.2, lz - 0.14], [lx + 0.14, y + 0.3, lz + 0.14], { tex: 'lampGlass', fit: true });
-  L.lamp(lx, y + 0.05, lz, radius, color);
-  L.halo(lx, y + 0.05, lz, radius * 0.24, LAMP_HALO);
-  });
+  const [X, Z] = L.map(x, z);
+  L.afterSolids((world) => L.native(() => {
+    const hit = world.trace(X + nx * 0.6, y, Z + nz * 0.6, X - nx * 0.9, y, Z - nz * 0.9, 0.02, 0.02, 0.02, newTrace());
+    if (hit.startSolid || hit.fraction === 1) throw new Error(`The lantern at ${X.toFixed(2)}, ${y}, ${Z.toFixed(2)} has no wall behind it to hang on`);
+    const out = 0.6 - 1.5 * hit.fraction - 0.02;
+    const wx = X + nx * out, wz = Z + nz * out, lx = wx + nx * 0.45, lz = wz + nz * 0.45;
+    L.trimBox([Math.min(wx, lx) - 0.03, y + 0.3, Math.min(wz, lz) - 0.03], [Math.max(wx, lx) + 0.03, y + 0.36, Math.max(wz, lz) + 0.03], IRONWORK);
+    L.trimBox([lx - 0.14, y - 0.2, lz - 0.14], [lx + 0.14, y + 0.3, lz + 0.14], { tex: 'lampGlass', fit: true });
+    L.lamp(lx, y + 0.05, lz, radius, color);
+    L.halo(lx, y + 0.05, lz, radius * 0.24, LAMP_HALO);
+  }));
 }
 
 // A cluster of candles on a stand: a small warm light for indoors.

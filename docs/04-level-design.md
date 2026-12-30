@@ -25,6 +25,11 @@ Rules added while building the sandbox:
 - **Doorways are 2 m wide** where the player may arrive at speed; a doorway half-way up a shaft is 3.2 m tall and sits over flush wall.
 - **Small wall fittings are drawn only**, like other fine trim.
 - **A lamp may not sit inside a solid** unless the solid is part of its own fitting; the level builder refuses it.
+- **A wall lantern hangs on a wall that is there.** It is attached to the face really behind it, which may stand forward of or back from where the plan drew it, and the level builder refuses one with no wall. A lamp that hangs is hung under a beam.
+- **A washing line is tied to a wall at each end**, found the same way; with only one wall there is no line.
+- **Lean-to roofs meet in a valley.** Where two meet at a corner each is carried to the outer corner and cut on the diagonal (`valley()` in `src/world/kit.js`); one never ends in the air over the other.
+- **Nothing loose floats.** A barrel, a crate or a sack stands on the ground or squarely on what is under it; a pipe or a beam ends in something.
+- **A fault is fixed as a kind, not as a case.** When one is found, the whole map is swept for the same thing and a check is added so it cannot come back.
 
 ## The first slice
 

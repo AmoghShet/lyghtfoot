@@ -2,7 +2,7 @@ import { wall, octagon, octagonPlanes, slab, stairs, prop, brace, ramp, shed, sc
 import { east, canalFrame, foundryFrame, draw, grown, GROWTH } from './plan.js';
 import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
-import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, bookcase, BOARD, DARK_BOARD } from './props.js';
+import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, clothesline, bookcase, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
@@ -51,7 +51,9 @@ function canal(L) {
     L.box([x0, -0.5, z], [x1, 0, z + 4], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
     for (const zp of [z, z + 3.6]) L.box([x0, 0, zp], [x1, 0.5, zp + 0.4], { ...ASHLAR, tint: 1.05 });
   }
-  L.box([x0, 0.3, -80.3], [x1, 0.9, -79.7], IRONWORK);
+  // The pipe runs from one stone housing on the quay to the other.
+  L.box([x0 - 0.9, 0.3, -80.3], [x1 + 0.9, 0.9, -79.7], IRONWORK);
+  for (const [a, b] of [[x0 - 1.7, x0 - 0.7], [x1 + 0.7, x1 + 1.7]]) L.box([a, 0, -80.55], [b, 1.1, -79.45], { ...ASHLAR, tint: 0.85 });
   // The water gate: a wall straight across the canal, an arch over each quay. Its south
   // face is a wall run from quay to quay; its top is a way across at 9 m.
   const gate = { ...ASHLAR, tint: 0.9, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } };
@@ -146,9 +148,9 @@ function foundry(L) {
   for (const vx of [31, 42]) L.box([vx, 0, -48], [vx + 3, 2.2, -45], { tex: 'ironGate', fit: true, tint: 0.9, faces: { top: { tex: 'furnace', fit: true } } });
   L.lamp(32.5, 3.2, -46.5, 6, EMBER_LIGHT);
   L.lamp(43.5, 3.2, -46.5, 6, EMBER_LIGHT);
-  wallLantern(L, ix0, walk + 1.8, -42, 1, 0, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, ix0, walk + 1.8, -45.5, 1, 0, { radius: 8, color: CANDLE_LIGHT });
   wallLantern(L, ix1, walk + 1.8, -52, -1, 0, { radius: 8, color: CANDLE_LIGHT });
-  wallLantern(L, 38, 3.4, iz1, 0, -1, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, 35, 3.4, iz1, 0, -1, { radius: 8, color: CANDLE_LIGHT });
   // The smiths' own things: tools on the walls, anvils, a bench, water to quench in,
   // coal by the furnaces, chains from the girder.
   for (const z of [-56, -51, -40]) picture(L, 'toolRack', { axis: 'z', at: ix0 + 0.03, c: z, y0: 1.3, w: 2, h: 1, out: 1 });
@@ -232,12 +234,11 @@ function yard(L, rng) {
   L.trimBox([48.8, 1.9, -30.2], [49.2, 2.4, -29.8], IRONWORK);
   cart(L, 31.5, -20.5, 0.9, 'sacks');
   cart(L, 53.4, -30.6, -0.4, 'barrels');
-  barrel(L, 28, -13.8, 1.4);
+  barrel(L, 28, -13.8, 0);
   barrel(L, 40.4, -21, 0);
   barrel(L, 41.2, -20.6, 0);
   sacks(L, 37.7, -32.4, 0.5);
-  washing(L, [14, -46], [19, -46], 6.4);
-  washing(L, [66, -64], [69, -64], 6);
+  clothesline(L, [16.5, -46], 'x', 6.4);
   // Crates stepping up to the store's roof.
   crate(L, 44, -14, 1.0, 0);
   L.breakable('wood', () => L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true }));
@@ -272,7 +273,7 @@ function yard(L, rng) {
   lampPost(L, 54, -8);
   lampPost(L, 67.5, -50);
   lampPost(L, 40, 1.5);
-  wallLantern(L, 35, 3.2, -8, 1, 0);
+  wallLantern(L, 37, 3.2, -8, -1, 0);
 }
 
 // A store that can be entered: a loft over half of it, a hoist door in the gable.
@@ -313,19 +314,18 @@ function store(L) {
   picture(L, 'toolRack', { axis: 'x', at: z0 + t + 0.03, c: 38.6, y0: 1.4, w: 1.8, h: 0.9, out: 1 });
   sacks(L, 45.4, -11.7, 0);
   sacks(L, 46.7, -11.7, 0.1);
-  sacks(L, 46, -11.75, 0.05, 0.68);
+  sacks(L, 46.65, -11.72, 0.05, 0.68);
   barrel(L, 38.3, -11.9, 0);
   barrel(L, 39.1, -11.9, 0);
   crate(L, 45.6, -5.2, 1.0, 0.5, 3);
   crate(L, 45.6, -5.2, 0.7, 0.2, 4);
-  L.lamp(48, 4.8, -7, 8, CANDLE_LIGHT);
-  L.trimBox([47.86, 4.6, -7.14], [48.14, 5, -6.86], { tex: 'lampGlass', fit: true });
-  L.trimBox([47.97, 5, -7.03], [48.03, eave - 0.35, -6.97], IRONWORK);
-  L.halo(48, 4.8, -7, 1.6, [1.0, 0.95, 0.75]);
-  L.lamp(42, 4.4, -7, 9, CANDLE_LIGHT);
-  L.trimBox([41.86, 4.2, -7.14], [42.14, 4.6, -6.86], { tex: 'lampGlass', fit: true });
-  L.trimBox([41.97, 4.6, -7.03], [42.03, 6, -6.97], IRONWORK);
-  L.halo(42, 4.4, -7, 1.8, [1.0, 0.95, 0.75]);
+  // Two lamps, each hung from a tie beam.
+  for (const [x, y, radius] of [[47.5, 4.8, 8], [41, 4.4, 9]]) {
+    L.lamp(x, y, -7, radius, CANDLE_LIGHT);
+    L.trimBox([x - 0.14, y - 0.2, -7.14], [x + 0.14, y + 0.2, -6.86], { tex: 'lampGlass', fit: true });
+    L.trimBox([x - 0.03, y + 0.2, -7.03], [x + 0.03, eave - 0.35, -6.97], IRONWORK);
+    L.halo(x, y, -7, radius * 0.2, [1.0, 0.95, 0.75]);
+  }
 }
 
 // The churchyard. It lies along the cathedral's east side, from the north lane down
