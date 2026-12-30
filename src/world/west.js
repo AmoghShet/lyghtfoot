@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, house, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, house, houses, shed, scaffold, oriel, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
@@ -71,6 +71,20 @@ function rows(L, rng) {
 
   // The tall house on the square is under repair: scaffolding in three stages to its roof.
   scaffold(L, { axis: 'z', at: -58, from: -38.6, out: 1, stages: [4.4, 8.4, 12.4] });
+
+  // Bay windows built out over the street on the taller stone houses.
+  oriel(L, { axis: 'z', at: -58, c: -5, out: 1 });
+  oriel(L, { axis: 'x', at: -39, c: -38, out: 1 });
+  oriel(L, { axis: 'x', at: -1, c: -23, out: 1 });
+  oriel(L, { axis: 'x', at: -47, c: -23, out: -1, tint: 0.82 });
+  oriel(L, { axis: 'z', at: -70, c: -45, out: 1 });
+
+  // The kennel: a line of flags down the middle of each lane, for the water.
+  paving(L, 'slab', [-68.4, -56], [-67.6, 4], 3, 0.6, 0.024);
+  paving(L, 'slab', [-16.9, -99], [-16.1, 4], 3, 0.6, 0.024);
+  paving(L, 'slab', [-70, -50.9], [-19, -50.1], 3, 0.6, 0.024);
+  paving(L, 'slab', [-76, 1.1], [-14, 1.9], 3, 0.6, 0.024);
+  paving(L, 'slab', [-76, -102.4], [-24, -101.6], 3, 0.6, 0.024);
 
   // First steps up from the street.
   shed(L, [-29.5, -36], [-27, -32]);

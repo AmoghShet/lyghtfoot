@@ -69,3 +69,17 @@ The city expansion was rejected on sight as bland, empty and unlike the first sl
 - The organ is under the south gallery, not on it, so that it does not make the roof beams easier to reach.
 - Painted windows that glow are a separate lit picture laid over a dark window, so the stone round them still takes lamp light and fog.
 
+## The second pass on the city (30 December 2026)
+
+Feedback after the dressing pass: the cathedral inside was right, but the rest was still plain, the scale was miniature, roofs were too easy, the wall was a box, a floor flickered, and nothing was reserved for a skilled player. Decisions made in answering it:
+
+- The plaza's 4 m storey and 4 m bay are the module for the whole city. No roof is within a run-up of the street; every way up is an object with its own reason to be there.
+- Timber houses jetty on their street front only, so that sheds can stand against their other walls.
+- The outer wall stays as the thing that keeps the player in. It is closed at the top by a roofed gallery, which real town walls had, in place of the blank 30 m face.
+- The gallery is the high circuit and is reached only by kicking up a wall tower. The reward for reaching it is access: drops onto any roof, a jump onto the cathedral, and the two mural stairs.
+- Barred gates are a new rule. The research on Bloodborne's levels advised against doors as far-side shortcuts, because a breakable door breaks from both sides; a gate that is in the way of the stroke answers that without a rule for one object. This is the decision most open to being reversed.
+- Restarting still puts back every door, bar and gate.
+- Flying buttresses were left off the cathedral. A flyer that can be run up would make the roof easy.
+- The first flight of scaffold on the cathedral's north-east aisle reaches the aisle roof, which could already be reached from a gallery window. It does not reach the nave roof.
+- A check for surfaces lying in one plane was added after a tower floor flickered against the ground. It found 105 such places; the city now has none that can be seen.
+

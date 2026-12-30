@@ -127,6 +127,65 @@ The first build of the city had layout and routes and little else: tiled stone b
 
 **Still plain:** the foundry and store interiors are dim and thinner than the rest; the inner faces of the city wall are long runs of bare stone; the south-east and south-west corners.
 
+## Scale, ways up, the wall and the hidden ways (second pass)
+
+The first dressed build was still wrong in four ways: it was too small, its roofs were too easy, its wall was a blank box, and nothing in it was reserved for a player who is good. This section records what replaced it.
+
+**Scale**
+
+- The whole city uses the plaza's module: a storey is 4 m and a bay 4 m wide, drawn at 32 pixels to the metre (bay pictures are 128 px square). Timber storeys are 3.2 m, as in the timber street, and stand on a 4 m stone ground floor.
+- Stone and brick houses stand 8, 12 or 16 m to the eaves. Timber houses stand 7.2, 10.4 or 13.6 m and jetty out 0.45 m over the street on their front.
+- A 2 m doorway is 3.6 m to the point of its arch; tower doorways are 3.2 to 3.4 m.
+- Brick and dark stone houses with a ridge have stepped gables, which are stairs from eave to ridge.
+
+**Ways up**
+
+A run-up reaches 4.9 m standing, 5.8 m running and 6.7 m at most, so no roof can be reached from the street. Each way up is something that stands there for its own reason:
+
+| Step | Height | Where | Leads to |
+|---|---|---|---|
+| Lean-to shed | 3.2 m | Against two-storey houses with a flush wall, never under a jetty | 8 m and 7.2 m roofs by a run-up |
+| Yard wall with an archway | 3.6 m | Closing the gaps in the market's north and south rows | The low roofs either side |
+| Market arcade terrace | 5.4 m | East side of the square | A running start reaches it; the market hall's roof throws a jumper onto it |
+| Scaffold in stages | 4.4, 8.4, 12.4 m | On the 16 m house on the square, and on one by the canal | The highest house roofs, one pull-up at a time |
+| Cloister walk roofs | 3.2 to 4.4 m | Round the cloister | The 8 m ranges |
+| Oriel | top at 7.6 m | On the taller stone houses | A perch under a 12 m roof, for whoever can get onto it |
+| Lower wall walk | 11 m | Round the whole city | Down onto every roof in the rows against the wall |
+
+From an 8 m roof a 12 m one is a run-up away, and a 16 m one from that.
+
+**The wall**
+
+| Part | What it is |
+|---|---|
+| Lower walk | 11 m up, 4 m wide, open to the city. Where a lane runs under it (north and south) it stands on deep arches; the recesses hold stores, a watch hut and a walled-up postern. Reached by the corner tower stairs and by an open flight up the north wall from the lane behind the cathedral. |
+| Curtain | 22 m. Masonry with its scaffold holes showing; raised at some later date, in paler stone, from 15 m. |
+| Gallery | A roofed walk along the top of the curtain, closed to the outside by its own wall. One circuit of the city at 22 m. Nothing easy leads to it. |
+| Wall towers (4) | Astride the walk and the curtain. The lower walk passes through under two arches; above them the tower is one shaft, 3.4 by 3.2 m, climbed by kicking from wall to wall up to the gallery floor. |
+| Turrets (8) | Small towers on the curtain only, which the gallery passes through. |
+| Mural stairs (2) | A flight inside the thickness of the curtain, from the lower walk to the gallery. Shut at the foot by an iron gate barred on the inside. |
+| Hoist | A timber stage run out from the north gallery, in line with the cathedral. A running jump from its end lands on the cathedral roof. |
+
+The outer wall is still what keeps the player in the city. The research on real walls (`research/fortification-reference.md`) found no real parapet this player could not get over, and gives a roofed walk as one of three real ways to close a wall top; that is the one used.
+
+**What only skill reaches**
+
+- The gallery, by a wall tower. From it every roof in the city can be dropped onto, and the cathedral roof is one jump from the hoist.
+- Cutting the bar of a mural stair's gate from the inside. After that the stair is open from the lower walk, and the gallery, the drops and the jump to the cathedral are a walk away until the game is restarted.
+
+**Hidden ways**
+
+| Way | From | To | Notes |
+|---|---|---|---|
+| Crypt and tunnel | Cathedral west aisle | Burial chapel | As before |
+| Culvert | Canal bed, west wall | Up through the foundry floor | The foundry's drain |
+| Dry well | The well in the cloister | Cathedral crypt | Down only: the shaft is 4.3 m and cannot be jumped out of |
+
+**Rules added**
+
+- A gate is a solid that a sword cannot break. It is held by a wooden bar on its far side; the bar is a door like any other. From the near side the gate is in the way of the stroke, so the bar cannot be reached. This uses the rule doors already had: a stroke does not pass through something solid.
+- Two surfaces must never be drawn in the same plane over the same spot (they flicker). `test/surfaces.test.js` checks the whole city for it.
+
 ## Atmosphere
 
 Each district has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`): market, cloister, yard, grave, and for interiors nave, hall and forge. Lamps are now unlimited in number, and walls and floors block their light, so a lit room no longer glows through to the street and a doorway throws a patch of light outside. Some house windows are lit.

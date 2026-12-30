@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, picture, lay, paving, octagon, octagonPlanes, crate, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
+import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, picture, lay, paving, octagon, octagonPlanes, crate, scaffold, shed, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
 import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, OAK, BOARD, DARK_BOARD } from './props.js';
 import { CATHEDRAL_Z } from './core.js';
 import { CRYPT_HOLES } from './crypt.js';
@@ -324,12 +324,49 @@ function furnish(L) {
   candles(L, -1.9, -53.6, 0, 6);
 }
 
+// The building from the lanes round it. Mouldings are drawn only; the buttress tops and
+// the roofs are left exactly as they were, because they are part of the ways up.
+function outside(L) {
+  const { south, north, eave } = NAVE;
+  for (const side of [-1, 1]) {
+    // Aisle wall: a plinth, a sill course between the buttresses, a shrine in the face
+    // of every other buttress, spouts at the eave.
+    const [p0, p1] = span(side * 13, side * 13.09);
+    L.trimBox([p0, 0, north], [p1, 0.5, south], { ...ASHLAR, tint: 0.72 });
+    L.trimBox([p0, 1.06, north], [p1, 1.2, south], { ...ASHLAR, tint: 1.1 });
+    PIERS.forEach((z, i) => {
+      const [b0, b1] = span(side * 12.94, side * 14.3);
+      L.trimBox([b0, 7.8, z - 0.68], [b1, 8.02, z + 0.68], { ...ASHLAR, tint: 1.14 });
+      L.trimBox([b0, 3.9, z - 0.66], [b1, 4.1, z + 0.66], { ...ASHLAR, tint: 1.1 });
+      if (i % 2 === 0) picture(L, 'niche', { axis: 'z', at: side * 14.23, c: z, y0: 0.6, w: 1.1, h: 2.2, out: side });
+      const [g0, g1] = span(side * 13, side * 13.8);
+      L.trimBox([g0, 9.05, z + 2.9], [g1, 9.25, z + 3.1], { ...ASHLAR, tint: 0.8 });
+    });
+    // Clerestory: a strip up the wall over every pier, a corbel course under the eave.
+    const [c0, c1] = span(side * 7, side * 7.14);
+    for (const z of PIERS) L.trimBox([c0, 10.6, z - 0.3], [c1, eave - 0.4, z + 0.3], { ...ASHLAR, tint: 1.1 });
+    L.trimBox([c0, eave - 0.4, north], [c1, eave - 0.1, south], { ...ASHLAR, tint: 1.16 });
+    wallLantern(L, side * 13, 4.6, -74.7, side, 0, { radius: 8 });
+  }
+  // The masons' corner, north-east: their lodge, cut stone, and a scaffold on the aisle.
+  shed(L, [13, -95], [15.6, -91], 3.2);
+  for (const [x, z, s] of [[16.6, -93.6, 0.9], [16.4, -92.2, 0.7], [17.5, -93.2, 0.8]]) L.box([x - s / 2, 0, z - s / 2], [x + s / 2, s, z + s / 2], { tex: 'ashlar', tile: 2, tint: 1.1 });
+  scaffold(L, { axis: 'z', at: 13, from: -86.4, out: 1, stages: [4.4], depth: 1.5 });
+  // A cross in the lane behind the choir.
+  L.box([-23.3, 0, -102.3], [-20.7, 0.4, -99.7], { ...ASHLAR, tint: 0.95 });
+  L.box([-22.8, 0.4, -101.8], [-21.2, 0.8, -100.2], ASHLAR);
+  L.box([-22.3, 0.8, -101.3], [-21.7, 5.2, -100.7], { tex: 'ashlar', tile: 2.4 });
+  L.box([-23, 4, -101.2], [-21, 4.5, -100.8], { tex: 'ashlar', tile: 2.4, tint: 1.08 });
+  L.pyramid([-22, -101], 0.3, 5.2, 0.8, ASHLAR);
+}
+
 export function buildCathedral(L) {
   front(L);
   tower(L, -1);
   tower(L, 1);
   body(L);
   furnish(L);
+  outside(L);
 }
 
 export const CATHEDRAL_ZONES = [

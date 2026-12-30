@@ -478,6 +478,19 @@ export function scaffold(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.
   });
 }
 
+// An oriel: a bay window built out from an upper storey on corbels. Its top is a perch
+// for anyone who can get to it; the wall under it cannot be run up.
+export function oriel(L, { axis, at, c, out, y0 = 4.4, tint = 1 }) {
+  const w = 2.6, depth = 0.8, h = 3.2;
+  const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
+  const face = axis === 'x' ? (out > 0 ? 'south' : 'north') : (out > 0 ? 'east' : 'west');
+  L.box(...along(axis, c - w / 2, c + w / 2, b0, b1, y0, y0 + h),
+    { ...ASHLAR, tint, faces: { [face]: { tex: 'stoneBay', fit: true, tint }, top: SLATE, bottom: SOOT } });
+  for (const a of [c - w / 2 + 0.3, c + w / 2 - 0.3]) {
+    L.trimBox(...along(axis, a - 0.15, a + 0.15, Math.min(at, at + out * 0.5), Math.max(at, at + out * 0.5), y0 - 0.5, y0), { ...ASHLAR, tint: tint * 0.9 });
+  }
+}
+
 // A lean-to shed against a wall: the first step up from the street.
 export function shed(L, [x0, z0], [x1, z1], height = 3.2) {
   L.box([x0, 0, z0], [x1, height, z1], { ...PLANK, tint: 0.8 });

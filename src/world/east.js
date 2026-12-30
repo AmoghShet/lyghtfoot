@@ -1,4 +1,4 @@
-import { wall, slab, stairs, ramp, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, slab, stairs, ramp, houses, shed, scaffold, oriel, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
 import { CULVERT } from './under.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
 
@@ -188,6 +188,10 @@ function yard(L, rng) {
     [69, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
   ]);
   scaffold(L, { axis: 'z', at: 69, from: -81.4, out: -1, stages: [4.4, 8.4, 12.4], depth: 1.4 });
+  oriel(L, { axis: 'z', at: 69, c: -40, out: -1 });
+  paving(L, 'slab', [16.1, -19], [16.9, 4], 3, 0.6, 0.024);
+  paving(L, 'slab', [14, 1.1], [76, 1.9], 3, 0.6, 0.024);
+  paving(L, 'slab', [14, -64.4], [56, -63.6], 3, 0.6, 0.024);
   shed(L, [33, -8], [35.5, -4]);
   shed(L, [67.4, -54], [69, -50]);
   shed(L, [17.6, -12], [20, -8]);
