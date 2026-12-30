@@ -1,7 +1,7 @@
-import { wall, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, octagon, octagonPlanes, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
 import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
-import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
+import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, bookcase, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
@@ -18,7 +18,11 @@ const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 export const CANAL = { x0: 56, x1: 66, z0: -100, z1: -2, floor: -3.5 };
 const FOUNDRY = { x0: 26, x1: 50, z0: -62, z1: -36, eave: 10, ridge: 17.8, t: 0.8, walk: 5 };
 const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
-const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 6, t: 0.6 };
+// The store's roof is at the height only a fast run-up reaches; the crates stacked
+// against its north wall are the slow way onto it. A pull-up needs somewhere to stand
+// half a metre in from the edge, and on this roof that is 0.33 m above the eaves: so
+// the eaves are at 6.1 m to put the foothold at 6.43.
+const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 6.1, t: 0.6 };
 const CHAPEL = { x0: 36, x1: 46, z0: -84, z1: -72, eave: 6, t: 0.6 };
 
 const MUD = { tex: 'earth', tile: 2, tint: [0.62, 0.66, 0.58] };
@@ -115,7 +119,7 @@ function foundry(L) {
     L.quad('furnace', [fx + 1.6, 0.6, iz0 + 4.24], [fx + 4.4, 0.6, iz0 + 4.24], [fx + 4.4, 3.4, iz0 + 4.24], [fx + 1.6, 3.4, iz0 + 4.24]);
     L.lamp(fx + 3, 2, iz0 + 5.4, 9, EMBER_LIGHT);
   }
-  for (const vx of [31, 42]) L.box([vx, 0, -48], [vx + 3, 2.2, -45], { ...IRONWORK, faces: { top: { tex: 'furnace', fit: true } } });
+  for (const vx of [31, 42]) L.box([vx, 0, -48], [vx + 3, 2.2, -45], { tex: 'ironGate', fit: true, tint: 0.9, faces: { top: { tex: 'furnace', fit: true } } });
   L.lamp(32.5, 3.2, -46.5, 6, EMBER_LIGHT);
   L.lamp(43.5, 3.2, -46.5, 6, EMBER_LIGHT);
   wallLantern(L, ix0, walk + 1.8, -42, 1, 0, { radius: 8, color: CANDLE_LIGHT });
@@ -136,6 +140,44 @@ function foundry(L) {
   sacks(L, 27.6, -47.4, 0.2);
   for (const x of [33, 38, 44]) L.trimBox([x - 0.03, 4.4, -49.03], [x + 0.03, 7, -48.97], IRONWORK);
   L.trimBox([37.8, 4.1, -49.2], [38.2, 4.4, -48.8], IRONWORK);
+
+  // What the foundry makes. A bell for the cathedral is being cast: its mould stands
+  // banded on the casting floor, still warm, and the last one waits on a sledge by the
+  // north door.
+  octagon(L, [33.8, -52.2], 1.6, 0, 0.3, { ...BRICK, tint: 0.8 });
+  octagon(L, [33.8, -52.2], 1.25, 0.3, 2.3, { tex: 'earth', tile: 2, tint: [0.72, 0.6, 0.46] });
+  for (const y of [0.8, 1.5]) L.trim(octagonPlanes(33.8, -52.2, 1.3, y, y + 0.1), IRONWORK);
+  L.lamp(33.8, 3.2, -52.2, 6, EMBER_LIGHT);
+  const bronze = { tex: 'flat', tile: 1, tint: [0.3, 0.28, 0.18] };
+  L.box([43.1, 0, -55.9], [45.5, 0.3, -53.7], DARK_BOARD);
+  octagon(L, [44.3, -54.8], 0.95, 0.3, 1.9, { tex: 'bell', fit: true, faces: { top: bronze } });
+  octagon(L, [44.3, -54.8], 0.4, 1.9, 2.25, bronze);
+  for (const fx of [29, 41]) {
+    // Each furnace has its flue, up through the roof, and its bellows.
+    L.box([fx + 2.3, 6, iz0 + 0.4], [fx + 3.7, 15.6, iz0 + 1.8], { ...BRICK, tint: 0.7, faces: { top: SOOT } });
+    L.trimBox([fx + 2.2, 15.3, iz0 + 0.3], [fx + 3.8, 15.5, iz0 + 1.9], { ...ASHLAR, tint: 0.7 });
+    ramp(L, { min: [fx - 1.8, iz0 + 1.3], max: [fx - 0.05, iz0 + 3], low: 0.5, high: 1.4, rises: '+x', base: 0 }, { tex: 'flat', tile: 1, tint: [0.3, 0.22, 0.16] });
+    L.trimBox([fx - 2.4, 1.3, iz0 + 2.1], [fx - 1.8, 1.42, iz0 + 2.2], DARK_BOARD);
+  }
+  // Pig iron in stacks, sand moulds laid out to be stepped over, a trough to quench in.
+  const iron = { tex: 'flat', tile: 1, tint: [0.17, 0.18, 0.17] };
+  L.box([47.4, 0, -46], [48.8, 0.6, -44.6], iron);
+  L.box([27.2, 0, -53.2], [28.6, 0.9, -51.8], iron);
+  L.box([47.6, 0, -53.6], [48.6, 0.5, -52.4], iron);
+  for (const x of [36.9, 39.1]) {
+    for (const z of [-46.6, -45.2]) L.box([x - 0.8, 0, z - 0.45], [x + 0.8, 0.25, z + 0.45], { ...DARK_BOARD, faces: { top: { tex: 'earth', tile: 2, tint: [0.8, 0.7, 0.5] } } });
+  }
+  L.box([45.6, 0, -44.2], [48.4, 0.7, -43.2], { ...ASHLAR, tint: 0.9, faces: { top: SOOT } });
+  // Brick piers up the long walls, lanterns between them, stores on the walkway.
+  for (const z of [-53.5, -46.5, -38]) {
+    L.trimBox([ix0, 0, z - 0.35], [ix0 + 0.14, walk - 0.3, z + 0.35], { ...BRICK, tint: 0.62 });
+    L.trimBox([ix1 - 0.14, 0, z - 0.35], [ix1, walk - 0.3, z + 0.35], { ...BRICK, tint: 0.62 });
+  }
+  wallLantern(L, ix0, 3.2, -49.4, 1, 0, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, ix1, 3.2, -46.4, -1, 0, { radius: 8, color: CANDLE_LIGHT });
+  crate(L, 27.7, -57.3, 0.9, 0.2, walk);
+  barrel(L, 27.6, -37.6, walk);
+  crate(L, 48.4, -37.6, 1.0, 0.3, walk);
 
   // The flue.
   const f = FLUE;
@@ -226,13 +268,34 @@ function store(L) {
   for (const x of [38.3, 39.1, 39.9]) barrel(L, x, -2.1, 0);
   barrel(L, 38.7, -2.2, 0.95);
   sacks(L, 43.2, -11.6, 0.1);
-  sacks(L, 50.8, -9.5, 1.3);
+  sacks(L, 49.9, -9.4, 1.3);
   sacks(L, 46.6, -3, 0.4, 3);
   barrel(L, 50.6, -11.6, 3);
   L.trimBox([41.97, 2.2, -4.03], [42.03, 6, -3.97], ROPE);
   L.trimBox([41.8, 1.8, -4.2], [42.2, 2.2, -3.8], IRONWORK);
   crate(L, 46, -11.4, 1.0, 0.4, 3);
   L.box([49.4, 3, -5], [51.2, 4.2, -2.4], { tex: 'crate', fit: true });
+  // Tie beams under the roof and posts under the loft; shelving down the walls; a
+  // table to weigh things at; more of everything the store holds.
+  const timber = { ...PLANK, tint: 0.5 };
+  for (const x of [41, 47.5]) L.box([x - 0.15, eave - 0.35, z0 + t], [x + 0.15, eave - 0.05, z1 - t], timber);
+  for (const z of [z0 + t + 0.3, -7, z1 - t - 1.7]) L.box([44.5, 0, z - 0.12], [44.74, 2.7, z + 0.12], timber);
+  bookcase(L, { axis: 'z', at: x0 + t, from: -9.6, to: -4.2, out: 1, h: 2.4, tex: 'stores' });
+  bookcase(L, { axis: 'z', at: x1 - t, from: -11.2, to: -6, out: -1, h: 2.3, tex: 'stores' });
+  bookcase(L, { axis: 'x', at: z0 + t, from: 44.8, to: 47.4, out: 1, y: 3, h: 2, tex: 'stores' });
+  table(L, [41.4, -9.6], [43.6, -8.6], { goods: ['goodsWares', 'goodsFood'] });
+  picture(L, 'toolRack', { axis: 'x', at: z0 + t + 0.03, c: 38.6, y0: 1.4, w: 1.8, h: 0.9, out: 1 });
+  sacks(L, 45.4, -11.7, 0);
+  sacks(L, 46.7, -11.7, 0.1);
+  sacks(L, 46, -11.75, 0.05, 0.72);
+  barrel(L, 38.3, -11.9, 0);
+  barrel(L, 39.1, -11.9, 0);
+  crate(L, 45.6, -5.2, 1.0, 0.5, 3);
+  crate(L, 45.6, -5.2, 0.7, 0.2, 4);
+  L.lamp(48, 5.2, -7, 8, CANDLE_LIGHT);
+  L.trimBox([47.86, 5, -7.14], [48.14, 5.4, -6.86], { tex: 'lampGlass', fit: true });
+  L.trimBox([47.97, 5.4, -7.03], [48.03, eave - 0.35, -6.97], IRONWORK);
+  L.halo(48, 5.2, -7, 1.6, [1.0, 0.95, 0.75]);
   L.lamp(42, 4.4, -7, 9, CANDLE_LIGHT);
   L.trimBox([41.86, 4.2, -7.14], [42.14, 4.6, -6.86], { tex: 'lampGlass', fit: true });
   L.trimBox([41.97, 4.6, -7.03], [42.03, 6, -6.97], IRONWORK);
@@ -318,6 +381,4 @@ export const EAST_ZONES = [
   { min: [FLUE.x0, -2, FLUE.z0], max: [FLUE.x1, FLUE.top, FLUE.z1], name: 'forge' },
   { min: [STORE.x0, -2, STORE.z0], max: [STORE.x1, STORE.eave, STORE.z1], name: 'hall' },
   { min: [CHAPEL.x0, -2, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
-  { min: [14, -6, -106], max: [76, 40, -64], name: 'grave' },
-  { min: [14, -6, -64], max: [76, 40, 4], name: 'yard' },
 ];

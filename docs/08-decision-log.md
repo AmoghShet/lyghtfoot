@@ -85,3 +85,10 @@ Feedback after the dressing pass: the cathedral inside was right, but the rest w
 - The town research recommends true-size doors, windows and storeys as the cue that stops boxes reading as models. The city keeps the plaza's larger scale instead, because that scale is the one that was approved by eye; the research's other findings (skyline, street-edge band, wear, occupied squares) were built.
 - House-building code moved out of `kit.js` into `houses.js`, so that houses can use props.
 
+## Answers on the second pass (30 December 2026)
+
+- Barred gates are kept.
+- What a player opens does not survive a restart.
+- Whether the cathedral roof is too easy from the gallery is left until it has been played.
+- Ledges at 6.5 m, which only a run-up at about 15 m/s reaches, were asked for and built. Each stands beside a slower, stepped way to the same place.
+

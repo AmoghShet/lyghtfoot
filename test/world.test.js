@@ -206,6 +206,58 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
 }
 
 {
+  // Ledges at 6.4 to 6.5 m: out of reach of a run-up at a run (which gets a hand to
+  // 5.85 m), within reach of one that leaves the ground at 16 m/s. Each stands beside a
+  // slower, stepped way to the same place. The runner starts where the jump is made, so
+  // that the speed given is the speed carried into the wall.
+  const charge = (x, z, yaw, speed, jumpAt) => {
+    const p = at(x, 0, z);
+    const [dx, , dz] = facing(yaw);
+    p.vx = dx * speed;
+    p.vz = dz * speed;
+    let top = 0;
+    run(p, 2.5, (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 0.1 && jumpAt(pl) }),
+      (pl) => { top = Math.max(top, pl.py); return !(pl.state === 'ground' && pl.py > 6); });
+    return { p, top };
+  };
+  const ledges = [
+    ['sacristy (6.5 m)', -17.4, -53.4, EAST, (pl) => pl.px > -17.5],
+    ['guardroom (6.5 m)', -18.3, 2.4, EAST, (pl) => pl.px > -18.4],
+    ['store roof (foothold at 6.43 m)', 38.3, -14.9, SOUTH, (pl) => pl.pz > -15],
+  ];
+  for (const [name, x, z, yaw, jumpAt] of ledges) {
+    const fast = charge(x, z, yaw, 16, jumpAt), plain = charge(x, z, yaw, 9, jumpAt);
+    check(`${name}: reached by a run-up at 16 m/s`, fast.p.state === 'ground' && fast.p.py > 6, where(fast.p));
+    check(`${name}: not reached at a run`, plain.top < 6, `feet reached ${f(plain.top)} m`);
+  }
+  const step = (x, y, z, yaw, height, there) => {
+    const p = at(x, y, z);
+    const ok = reach(p, 3, (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' }), height, there);
+    return [ok, p];
+  };
+  const [b1, bp] = step(-16.3, 3.3, -56.3, EAST, 6.5);
+  check('booth roof -> sacristy roof, the slow way', b1, where(bp));
+  const aisle = at(-14.3, 6.5, -54.5);
+  let onAisle = false;
+  run(aisle, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 7 }), (pl) => {
+    onAisle = pl.state === 'ground' && pl.py > 9.4 && pl.px > -13;
+    return !onAisle;
+  });
+  check('sacristy roof -> cathedral west aisle roof', onAisle, where(aisle));
+  const [s1, sp] = step(-15.2, 3.2, -0.8, SOUTH, 6.5);
+  check('shed -> guardroom roof, the slow way', s1, where(sp));
+  const [g1, gp] = step(-15.7, 6.5, 2.4, SOUTH, 11, (pl) => pl.pz > 4);
+  check('guardroom roof -> lower wall walk (11 m)', g1, where(gp));
+  const cp = at(48.5, 3.2, -14.4);
+  let onStore = false;
+  run(cp, 3, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 4 }), (pl) => {
+    onStore = pl.state === 'ground' && pl.py > 6 && pl.pz > -13;
+    return !onStore;
+  });
+  check('crate stack -> store roof, the slow way', onStore, where(cp));
+}
+
+{
   // The wall. The lower walk is open to anyone: a flight goes up from the lane behind
   // the cathedral. The gallery on top of the curtain is not: the way up is a wall tower,
   // by kicks. From the gallery a mural stair comes back down to a gate barred on the inside.

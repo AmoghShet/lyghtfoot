@@ -116,6 +116,55 @@ function books(rng) {
   return c;
 }
 
+// Warehouse shelving: crocks, boxes, bolts of cloth and small sacks.
+function stores(rng) {
+  const [c, g] = canvas(64, 64);
+  g.fillStyle = rgb([14, 16, 12]);
+  g.fillRect(0, 0, 64, 64);
+  const cloths = [CRIMSONS[1], [92, 100, 88], [176, 172, 150], [70, 74, 58]];
+  for (let shelf = 0; shelf < 4; shelf++) {
+    const y1 = shelf * 16 + 14;
+    let x = 1;
+    while (x < 60) {
+      const kind = rng();
+      if (kind < 0.3) {
+        const w = 5 + ((rng() * 3) | 0), h = 7 + ((rng() * 4) | 0);
+        g.fillStyle = rgb([92, 72, 52], 0.8 + rng() * 0.4);
+        g.fillRect(x, y1 - h, w, h);
+        g.fillStyle = rgb([150, 130, 96]);
+        g.fillRect(x + 1, y1 - h, w - 2, 1);
+        x += w + 2;
+      } else if (kind < 0.55) {
+        const w = 7 + ((rng() * 4) | 0), h = 6 + ((rng() * 5) | 0);
+        g.fillStyle = rgb(WOOD, 0.7 + rng() * 0.3);
+        g.fillRect(x, y1 - h, w, h);
+        g.fillStyle = rgb(INK);
+        g.fillRect(x, y1 - h + 2, w, 1);
+        x += w + 2;
+      } else if (kind < 0.8) {
+        const w = 9 + ((rng() * 4) | 0);
+        for (let i = 0; i < 3; i++) {
+          g.fillStyle = rgb(pick(rng, cloths));
+          g.fillRect(x, y1 - 3 - i * 3, w, 2);
+        }
+        x += w + 2;
+      } else {
+        const w = 6;
+        g.fillStyle = rgb([150, 142, 112], 0.8 + rng() * 0.3);
+        g.fillRect(x, y1 - 8, w, 8);
+        g.fillStyle = rgb(WOOD);
+        g.fillRect(x + 2, y1 - 9, 2, 1);
+        x += w + 2;
+      }
+    }
+    g.fillStyle = rgb(WOOD, 0.7);
+    g.fillRect(0, y1, 64, 2);
+    g.fillStyle = rgba(BONE, 0.2);
+    g.fillRect(0, y1, 64, 1);
+  }
+  return c;
+}
+
 // A runner: 2 m wide across the picture, repeating every metre along its length.
 function carpet(rng) {
   const [c, g] = canvas(64, 32);
@@ -477,7 +526,7 @@ function fresco() {
 export function interiorSurfaces(rng) {
   return {
     tile: tile(rng), plaster: plaster(rng), rafters: rafters(rng), panel: panel(rng), books: books(rng),
-    carpet: carpet(rng), awning: awning(rng), grass: grass(rng), earth: earth(rng), ashlarHoles: ashlarHoles(rng),
+    carpet: carpet(rng), awning: awning(rng), grass: grass(rng), earth: earth(rng), ashlarHoles: ashlarHoles(rng), stores: stores(rng),
   };
 }
 

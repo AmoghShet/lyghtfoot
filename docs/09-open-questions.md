@@ -30,8 +30,6 @@ Things not yet decided or not yet built.
 
 ## From the second pass on the city
 
-- **Should what a player opens stay open after a restart?** Restart now puts back every door, bar and gate. A stair opened from the gallery is therefore lost on restart. Keeping it would make the shortcut worth more; resetting it keeps every run the same.
-- **Are barred gates wanted at all?** They are the only place where one side of a doorway behaves differently from the other. The alternative the research gives is the one-way drop, which is already how the gallery and the dry well work.
-- **Is the cathedral roof now too easy once the gallery is reached?** From the hoist it is a plain running jump. The hard part is the tower climb before it.
-- **Hard-band ledges.** The research gives 6.4 to 6.6 m as the ledge height only a fast run-up reaches. Nothing in the city is built at that height yet.
+- **Is the cathedral roof too easy once the gallery is reached?** From the hoist it is a plain running jump; the hard part is the tower climb before it. Left as it is until it has been played.
 
+Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).

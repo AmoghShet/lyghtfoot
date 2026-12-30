@@ -1,4 +1,4 @@
-import { wall, stairs, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, stairs, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, banner, sacks, bench } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
 
@@ -25,6 +25,7 @@ const EAVE = 24.8;         // the gallery roof at its inner edge
 const TOWER = 10;          // corner tower footprint
 const TOWER_TOP = 16;
 const STAIR = 1.7;         // width of the stair inside a corner tower
+export const GUARDROOM = 6.5;   // a ledge only a fast run-up reaches
 export const WALL_TOWER = { half: 2.5, top: 28, t: 0.8 };
 const FLIGHT = { run: 16.5, landing: 2, d0: 5.3, d1: 6.7, head: 2.8 };
 
@@ -261,6 +262,15 @@ export function buildPerimeter(L) {
 
   // An open flight up the north wall from the lane behind the cathedral.
   stairs(L, { min: [-8.25, north], max: [8.25, north + 1.5], low: 0, high: GATE_TOP, rises: '+x', base: 0, style: { ...ASHLAR, tint: 0.92 } });
+
+  // The guardroom in the corner where the south lane ends against the gatehouse: 6.5 m
+  // to its roof, which only a fast run-up reaches; the shed beside it is the slow way.
+  // From its roof the lower walk is one more run-up.
+  L.box([-16.4, 0, 0.6], [-BLOCK_BACK, GUARDROOM, south], { ...ASHLAR, tint: 0.95, faces: { top: { ...SLAB, tint: 0.7 } } });
+  picture(L, 'stoneGate', { axis: 'z', at: -16.42, c: 2.3, y0: 0, w: 3.2, h: 4, out: -1, tint: 0.95 });
+  L.trimBox([-16.52, GUARDROOM - 0.3, 0.6], [-16.41, GUARDROOM - 0.02, south], { ...ASHLAR, tint: 1.12 });
+  shed(L, [-16.4, -2.2], [-BLOCK_BACK, 0.6]);
+  brazier(L, -14.6, 3.4, GUARDROOM);
 
   // The watch's fires along the lower walk, and their stores.
   for (const z of [-22, -52, -82]) {

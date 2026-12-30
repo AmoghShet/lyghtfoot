@@ -31,6 +31,7 @@ const DARK = { ...ASHLAR, tint: 0.8 };
 const FLOOR = { ...SLAB, tint: 0.72, show: ['top'] };
 const TIMBER = { ...PLANK, tint: 0.55 };
 const CHANDELIER_LIGHT = [0.62, 0.5, 0.28];
+export const SACRISTY = 6.5;   // a ledge only a fast run-up reaches
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.62 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
@@ -351,7 +352,14 @@ function outside(L) {
     wallLantern(L, side * 13, 4.6, -74.7, side, 0, { radius: 8 });
   }
   // Traders' booths in the bays of the west aisle that have no window to climb through.
-  booth(L, [-15.2, -57], [-13, -53], 'west', 'goodsWares', 2.9);
+  // The sacristy: a lean-to in the first bay, 6.5 m to its flat roof. That is higher than
+  // a run-up reaches without speed carried into it from Cloister Street, which ends at
+  // its wall; the booth against it is the slow way onto the same roof. From the roof the
+  // aisle roof is a pull-up away.
+  L.box([-15.5, 0, -57.4], [-13, SACRISTY, -52], { ...ASHLAR, tint: 0.95, faces: { top: { ...SLAB, tint: 0.7 } } });
+  picture(L, 'stoneGate', { axis: 'z', at: -15.52, c: -53.6, y0: 0, w: 3.2, h: 4, out: -1, tint: 0.95 });
+  L.trimBox([-15.62, SACRISTY - 0.3, -57.4], [-15.51, SACRISTY - 0.02, -52], { ...ASHLAR, tint: 1.12 });
+  booth(L, [-17.7, -57.4], [-15.5, -55.2], 'west', 'goodsWares', 2.9);
   booth(L, [-15.2, -63], [-13, -59], 'west', 'goodsFood', 2.9);
 
   // The masons' corner, north-east: their lodge, cut stone, and a scaffold on the aisle.

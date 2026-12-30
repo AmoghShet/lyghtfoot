@@ -38,12 +38,12 @@ export function bench(L, [x0, z0], [x1, z1], h = 0.45, y = 0) {
   L.box([x0, y, z0], [x1, y + h, z1], BOARD);
 }
 
-// Shelves of books against a wall; `out` is the way they face.
-export function bookcase(L, { axis, at, from, to, out, y = 0, h = 2.2, depth = 0.4 }) {
+// Shelves against a wall, of books unless `tex` says otherwise; `out` is the way they face.
+export function bookcase(L, { axis, at, from, to, out, y = 0, h = 2.2, depth = 0.4, tex = 'books' }) {
   const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
   const face = axis === 'x' ? (out > 0 ? 'south' : 'north') : (out > 0 ? 'east' : 'west');
   const min = axis === 'x' ? [from, y, b0] : [b0, y, from], max = axis === 'x' ? [to, y + h, b1] : [b1, y + h, to];
-  L.box(min, max, { ...OAK, faces: { [face]: { tex: 'books', tile: 2, tint: 1 }, top: BOARD } });
+  L.box(min, max, { ...OAK, faces: { [face]: { tex, tile: 2, tint: 1 }, top: BOARD } });
 }
 
 // A stone chest tomb with a carved figure on the lid. `head` is where the head lies.

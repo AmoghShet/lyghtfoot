@@ -1,17 +1,26 @@
 import * as THREE from 'three';
 
+// Every part of the city has its own air: the colour the fog and sky take, how thick the
+// fog is, and how much light there is without a lamp. They blend as the player moves.
 export const ZONES = {
-  timber: { tint: [0.84, 0.95, 0.84], density: 0.03, ambient: 0.8 },
-  plaza: { tint: [1.0, 0.98, 0.9], density: 0.026, ambient: 0.95 },
-  alley: { tint: [0.6, 0.6, 0.56], density: 0.034, ambient: 0.55 },
+  // the first slice
+  timber: { tint: [0.84, 0.95, 0.84], density: 0.03, ambient: 0.8 },      // green damp
+  plaza: { tint: [1.0, 0.98, 0.9], density: 0.026, ambient: 0.95 },       // warm bone
+  alley: { tint: [0.6, 0.6, 0.56], density: 0.034, ambient: 0.55 },       // soot
+  // out of doors
+  market: { tint: [1.0, 0.86, 0.58], density: 0.026, ambient: 0.9 },      // lamplit amber
+  lanes: { tint: [0.86, 0.9, 0.58], density: 0.032, ambient: 0.72 },      // sour yellow-green
+  cloister: { tint: [0.62, 0.88, 0.86], density: 0.03, ambient: 0.74 },   // pale cold teal
+  close: { tint: [0.92, 0.72, 0.8], density: 0.03, ambient: 0.7 },        // dusk rose, round the cathedral
+  grave: { tint: [0.58, 0.72, 0.94], density: 0.04, ambient: 0.6 },       // cold blue
+  yard: { tint: [1.0, 0.68, 0.46], density: 0.034, ambient: 0.72 },       // forge smoke
+  canal: { tint: [0.5, 0.82, 0.7], density: 0.036, ambient: 0.62 },       // green water murk
+  heights: { tint: [0.86, 0.9, 1.0], density: 0.016, ambient: 0.9 },      // clear cold air on the walls
+  // indoors and under ground
   nave: { tint: [0.74, 0.66, 0.56], density: 0.012, ambient: 0.42 },
   hall: { tint: [0.78, 0.7, 0.58], density: 0.016, ambient: 0.45 },
   crypt: { tint: [0.62, 0.66, 0.62], density: 0.03, ambient: 0.34 },
-  forge: { tint: [0.92, 0.62, 0.42], density: 0.018, ambient: 0.48 },
-  yard: { tint: [0.9, 0.8, 0.66], density: 0.03, ambient: 0.72 },
-  grave: { tint: [0.72, 0.84, 0.86], density: 0.036, ambient: 0.62 },
-  market: { tint: [0.9, 0.96, 0.84], density: 0.028, ambient: 0.85 },
-  cloister: { tint: [0.8, 0.9, 0.82], density: 0.03, ambient: 0.7 },
+  forge: { tint: [0.92, 0.62, 0.42], density: 0.018, ambient: 0.62 },
 };
 
 export const atmosphere = {

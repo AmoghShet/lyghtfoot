@@ -119,8 +119,8 @@ The first build of the city had layout and routes and little else: tiled stone b
 | Lanes and rows | House fronts by kind (stone, dark stone, brick, timber over stone), lit windows, trade signs, chimneys, washing across the lanes |
 | Cloister | Grass, paths, well, a bare tree, benches, grave slabs in the walk wall, washing on the drying rails |
 | Refectory | Tables, benches and wares, high table on a step, wall painting, hearth, tapestries, barrels, books on the gallery |
-| Foundry and yard | Tool racks, anvils, bench, quench barrels, coal bin, chains; carts, crane rope and hook |
-| Store | Barrels, sacks, hoist rope |
+| Foundry and yard | A bell mould on the casting floor and a finished bell on a sledge; flues up through the roof; bellows; pig iron; sand moulds; quench trough; brick piers; tool racks, anvils, bench, barrels, coal bin, chains; carts, crane rope and hook |
+| Store | Shelving down the walls, tie beams and posts, a weighing table, sack piles, barrels, crates on the loft, hoist rope |
 | Canal | Barges with cabins and cargo, mooring posts |
 | Graveyard and chapel | Grass, railings, slabs and effigies, headstones, bare trees; benches, altar, wall slabs, banners |
 | City wall | Arched tower doorways, watch fires and stores on the walk, banners and buttresses on the north wall |
@@ -153,6 +153,18 @@ A run-up reaches 4.9 m standing, 5.8 m running and 6.7 m at most, so no roof can
 | Lower wall walk | 11 m | Round the whole city | Down onto every roof in the rows against the wall |
 
 From an 8 m roof a 12 m one is a run-up away, and a 16 m one from that.
+
+**Ledges only a fast run-up reaches**
+
+A run-up gets a hand to 5.85 m at a run and 6.25 m out of a slide. It gets to 6.5 m only if the player leaves the ground at about 15.4 m/s, which takes speed built up beforehand and kept. Three ledges are built at that height, each beside a slower stepped way to the same place:
+
+| Ledge | Height | The approach | The slow way beside it | What it leads to |
+|---|---|---|---|---|
+| The sacristy, a lean-to in the first bay of the cathedral's west aisle | 6.5 m | Cloister Street runs 50 m straight at its wall | The booth against it (3.2 m), then a pull-up | The west aisle roof, a pull-up above |
+| The guardroom, in the corner where the south lane ends at the gatehouse | 6.5 m | The south lane, 60 m straight | The shed beside it (3.2 m), then a pull-up | The lower wall walk, one more run-up |
+| The store's roof | foothold at 6.43 m | The foundry yard, with coal heaps to come down off | The crates stacked against its north wall | The store roof and the roofs beyond |
+
+A pull-up needs somewhere to stand half a metre in from the edge. On a pitched roof that is higher than the eaves, so the store's eaves are at 6.1 m to put the foothold at 6.43 m.
 
 **The wall**
 
@@ -203,7 +215,24 @@ The research also says to keep doors, windows and storeys at their real sizes (d
 
 ## Atmosphere
 
-Each district has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`): market, cloister, yard, grave, and for interiors nave, hall and forge. Lamps are now unlimited in number, and walls and floors block their light, so a lit room no longer glows through to the street and a doorway throws a patch of light outside. Some house windows are lit.
+Each part of the city has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`), in the way the green of the timber street gives way to the warm stone of the plaza:
+
+| Zone | Where | Air |
+|---|---|---|
+| timber | The first street | Green damp |
+| plaza | The plaza | Warm bone |
+| alley | The alley | Soot |
+| market | The market square | Lamplit amber |
+| lanes | The lanes and rows west of the plaza | Sour yellow-green |
+| cloister | The cloister | Pale cold teal |
+| close | The lanes round the cathedral | Dusk rose |
+| grave | The graveyard | Cold blue, thick |
+| yard | The foundry yard and east lanes | Forge smoke |
+| canal | The canal and its quays | Green water murk |
+| heights | The wall walk, gallery and towers | Clear cold air |
+| nave, hall, forge, crypt | Interiors and under ground | Dim and warm, or dim and grey |
+
+ Lamps are now unlimited in number, and walls and floors block their light, so a lit room no longer glows through to the street and a doorway throws a patch of light outside. Some house windows are lit.
 
 ## How it is checked
 
