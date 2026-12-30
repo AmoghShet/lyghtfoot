@@ -1,4 +1,5 @@
 import { wall, slab, stairs, slopePlanes, house, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
@@ -165,7 +166,12 @@ function marketHall(L) {
 function cloister(L, rng) {
   const g = GARTH;
   const w0 = g.x0 - WALK, w1 = g.x1 + WALK, n0 = g.z0 - WALK, s1 = g.z1 + WALK;
-  paving(L, 'grass', [g.x0, g.z0], [g.x1, g.z1], 2);
+  // Grass, round the well in the middle (under.js).
+  const wx0 = WELL.x - WELL.rim, wx1 = WELL.x + WELL.rim, wz0 = WELL.z - WELL.rim, wz1 = WELL.z + WELL.rim;
+  paving(L, 'grass', [g.x0, g.z0], [wx0, g.z1], 2);
+  paving(L, 'grass', [wx1, g.z0], [g.x1, g.z1], 2);
+  paving(L, 'grass', [wx0, g.z0], [wx1, wz0], 2);
+  paving(L, 'grass', [wx0, wz1], [wx1, g.z1], 2);
   paving(L, 'slab', [w0, n0], [w1, g.z0], 3, 0.8);
   paving(L, 'slab', [w0, g.z1], [w1, s1], 3, 0.8);
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
@@ -195,10 +201,12 @@ function cloister(L, rng) {
   }
   // Well in the middle of the grass.
   const xc = (g.x0 + g.x1) / 2, zc = (g.z0 + g.z1) / 2;
-  well(L, xc, zc);
+  if (xc !== WELL.x || zc !== WELL.z) throw new Error('The dry well is not in the middle of the cloister');
   // Paths to the well, a bare tree, benches in the walk, and the dead under the wall.
-  paving(L, 'slab', [xc - 0.8, g.z0], [xc + 0.8, g.z1], 3, 0.8, 0.03);
-  paving(L, 'slab', [g.x0, zc - 0.8], [g.x1, zc + 0.8], 3, 0.8, 0.03);
+  paving(L, 'slab', [xc - 0.8, g.z0], [xc + 0.8, wz0], 3, 0.8, 0.03);
+  paving(L, 'slab', [xc - 0.8, wz1], [xc + 0.8, g.z1], 3, 0.8, 0.03);
+  paving(L, 'slab', [g.x0, zc - 0.8], [wx0, zc + 0.8], 3, 0.8, 0.03);
+  paving(L, 'slab', [wx1, zc - 0.8], [g.x1, zc + 0.8], 3, 0.8, 0.03);
   deadTree(L, g.x0 + 4, g.z0 + 4.4, 7.5);
   bench(L, [w0 + 0.1, zc - 4], [w0 + 0.55, zc - 1]);
   bench(L, [w1 - 0.55, zc + 1], [w1 - 0.1, zc + 4]);

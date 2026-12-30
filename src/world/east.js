@@ -1,4 +1,5 @@
 import { wall, slab, stairs, ramp, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { CULVERT } from './under.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
@@ -26,7 +27,10 @@ function canal(L) {
   const { x0, x1, z0, z1, floor } = CANAL;
   L.box([x0, floor - 1, z0], [x1, floor, z1], { ...MUD, show: ['top'] });
   const quay = { ...ASHLAR, tint: 0.8 };
-  L.box([x0 - 0.5, floor, z0], [x0, 0, z1], { ...quay, show: ['east'] });
+  // The west quay wall, with the mouth of the foundry's culvert in it.
+  L.box([x0 - 0.5, floor, z0], [x0, 0, CULVERT.z0], { ...quay, show: ['east'] });
+  L.box([x0 - 0.5, floor, CULVERT.z1], [x0, 0, z1], { ...quay, show: ['east'] });
+  L.box([x0 - 0.5, -1, CULVERT.z0], [x0, 0, CULVERT.z1], { ...quay, show: ['east', 'bottom'] });
   L.box([x1, floor, z0], [x1 + 0.5, 0, z1], { ...quay, show: ['west'] });
   L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
   L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
@@ -87,7 +91,11 @@ function foundry(L) {
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -60, w: 1.6, y0: 0, y1: 3 }, { at: -44, w: 1.6, y0: walk, y1: walk + 3 }] });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: BRICK, south: BRICK } });
-  paving(L, 'basket', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.6);
+  // The floor, round the head of the stair down to the culvert.
+  paving(L, 'basket', [x0 + t, z0 + t], [CULVERT.x0, z1 - t], 2, 0.6);
+  paving(L, 'basket', [CULVERT.x1, z0 + t], [x1 - t, z1 - t], 2, 0.6);
+  paving(L, 'basket', [CULVERT.x0, z0 + t], [CULVERT.x1, CULVERT.z0], 2, 0.6);
+  paving(L, 'basket', [CULVERT.x0, CULVERT.z1], [CULVERT.x1, z1 - t], 2, 0.6);
 
   // Walkway round the walls, with the inside stair up to it.
   const ix0 = x0 + t, ix1 = x1 - t, iz0 = z0 + t, iz1 = z1 - t;

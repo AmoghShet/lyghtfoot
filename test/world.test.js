@@ -267,6 +267,20 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
 }
 
 {
+  // Two ways under the street that nothing above ground points to.
+  const p = at(57, -3.5, -51.25);
+  check('canal bed -> culvert -> up into the foundry', reach(p, 6, () => ({ yaw: WEST, forward: 1 }), 0, (pl) => pl.px < 40.6), where(p));
+  const q = at(-43, 1.2, -77);
+  let deepest = 0;
+  const through = reach(q, 8, (t, pl) => ({ yaw: EAST, forward: pl.py < -4 ? 1 : 0 }), -4.3, (pl) => { deepest = Math.min(deepest, pl.py); return pl.px > -5; });
+  check('cloister well -> down the shaft -> passage -> cathedral crypt', through, where(q));
+  const back = at(-43, -4.3, -77);
+  let top = -9;
+  run(back, 4, (t, pl) => ({ yaw: WEST, forward: 1, jumpPressed: pl.state === 'ground' }), (pl) => { top = Math.max(top, pl.py); });
+  check('the well cannot be jumped back out of', top < -0.5, `feet reached ${f(top)}`);
+}
+
+{
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],

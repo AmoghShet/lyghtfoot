@@ -1,4 +1,5 @@
 import { stairs, candles, wallLantern, picture, lay, ASHLAR, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { WELL } from './under.js';
 
 // Under the street: a crypt beneath the north half of the nave, and a tunnel from it to
 // the burial chapel in the graveyard. Nothing above ground shows that the two are joined.
@@ -50,7 +51,10 @@ export function buildCrypt(L) {
   // The crypt.
   space(L, [h.x0, h.z0], [h.x1, h.z1]);
   L.box([DOWN.x0 - T, FLOOR, h.z0 - T], [h.x1 + T, -1, h.z0], ROCK);
-  L.box([h.x0 - T, FLOOR, DOWN.z0], [h.x0, -1, h.z1], ROCK);
+  // The west wall, with the mouth of the passage from the cloister well (under.js).
+  L.box([h.x0 - T, FLOOR, DOWN.z0], [h.x0, -1, WELL.z - WELL.half], ROCK);
+  L.box([h.x0 - T, FLOOR, WELL.z + WELL.half], [h.x0, -1, h.z1], ROCK);
+  L.box([h.x0 - T, WELL.head, WELL.z - WELL.half], [h.x0, -1, WELL.z + WELL.half], ROCK);
   L.box([h.x1, FLOOR, h.z0], [h.x1 + T, -1, UP.z0], ROCK);
   L.box([h.x1, FLOOR, UP.z1], [h.x1 + T, -1, h.z1], ROCK);
   L.box([h.x0 - T, FLOOR, h.z1], [h.x1 + T, -1, h.z1 + T], ROCK);
@@ -60,7 +64,7 @@ export function buildCrypt(L) {
       L.box([x, FLOOR, z - 0.4], [x + 0.8, CEILING, z + 0.4], { ...ASHLAR, tint: 0.8 });
     }
   }
-  for (const [x, z] of [[-5.6, -91], [-5.6, -78.5], [4.6, -91], [4.6, -77]]) {
+  for (const [x, z] of [[-5.6, -91], [-5.6, -80.4], [4.6, -91], [4.6, -77]]) {
     L.box([x, FLOOR, z - 1.1], [x + 1, FLOOR + 0.9, z + 1.1], { ...ASHLAR, tint: 0.95, faces: { top: null } });
     lay(L, 'effigy', [x, z - 1.1], [x + 1, z + 1.1], FLOOR + 0.9, '-z');
   }

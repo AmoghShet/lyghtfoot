@@ -1,5 +1,5 @@
 import { mulberry32 } from '../rng.js';
-import { INK, BONE, STONE, STONE_DARK, PLASTER, TIMBER, WOOD, SLATE, CRIMSONS, rgb, rgba, pick, canvas, block, fillArch, pointedArch, wash, sigil, figure } from './kit.js';
+import { INK, BONE, STONE, STONE_DARK, PLASTER, TIMBER, WOOD, SLATE, CRIMSONS, rgb, rgba, pick, canvas, block, fillArch, pointedArch, wash, sigil, figure, ashlarField } from './kit.js';
 
 const GILT = [206, 190, 128];
 const ROBES = [[204, 206, 182], [150, 40, 44], [92, 100, 88], [176, 160, 120]];
@@ -25,6 +25,26 @@ function plaster(rng) {
   g.fillStyle = rgb(PLASTER, 0.96);
   g.fillRect(0, 0, 64, 64);
   wash(g, rng, 0, 0, 64, 64, 26, 0.9);
+  return c;
+}
+
+// Fortress masonry: ashlar with the rows of holes its scaffolding stood in, two metres
+// apart each way. Some were filled afterwards.
+function ashlarHoles(rng) {
+  const [c, g] = canvas(128, 128);
+  ashlarField(g, rng, 128, 128);
+  for (const y of [22, 86]) {
+    for (const x of [14, 78]) {
+      const filled = rng() < 0.3;
+      g.fillStyle = rgb(INK);
+      g.fillRect(x + (y > 50 ? 30 : 0), y, 5, 5);
+      if (filled) {
+        g.fillStyle = rgb(STONE, 1.1);
+        g.fillRect(x + (y > 50 ? 30 : 0) + 1, y + 1, 3, 3);
+      }
+    }
+  }
+  wash(g, rng, 0, 0, 128, 128, 10, 1.3);
   return c;
 }
 
@@ -457,7 +477,7 @@ function fresco() {
 export function interiorSurfaces(rng) {
   return {
     tile: tile(rng), plaster: plaster(rng), rafters: rafters(rng), panel: panel(rng), books: books(rng),
-    carpet: carpet(rng), awning: awning(rng), grass: grass(rng), earth: earth(rng),
+    carpet: carpet(rng), awning: awning(rng), grass: grass(rng), earth: earth(rng), ashlarHoles: ashlarHoles(rng),
   };
 }
 

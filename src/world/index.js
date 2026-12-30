@@ -7,6 +7,7 @@ import { buildWest, WEST_ZONES } from './west.js';
 import { buildEast, EAST_ZONES, CANAL } from './east.js';
 import { COBBLE, slab } from './kit.js';
 import { buildCrypt, CRYPT_ZONES, CRYPT_HOLES } from './crypt.js';
+import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
 // quarters either side, all inside the city wall.
@@ -19,11 +20,12 @@ export function buildWorld() {
   buildWest(L, rng);
   buildEast(L, rng);
   buildCrypt(L);
+  buildUnder(L);
 
   const ground = { ...COBBLE, show: ['top'] };
-  L.box([CITY.west, -1, CITY.north], [-14, 0, CITY.south], ground);
+  slab(L, [CITY.west, CITY.north], [-14, CITY.south], -1, 0, ground, [UNDER_HOLES.cloister]);
   // East of the plaza the ground leaves room for the alley's own floor and for the canal.
-  slab(L, [14, CITY.north], [CANAL.x0, -32], -1, 0, ground, [CRYPT_HOLES.graveyard]);
+  slab(L, [14, CITY.north], [CANAL.x0, -32], -1, 0, ground, [CRYPT_HOLES.graveyard, UNDER_HOLES.foundry]);
   L.box([22, -1, -32], [CANAL.x0, 0, -20], ground);
   L.box([14, -1, -20], [CANAL.x0, 0, CITY.south], ground);
   L.box([CANAL.x0, -1, CITY.north], [CANAL.x1, 0, CANAL.z0], ground);
@@ -33,6 +35,7 @@ export function buildWorld() {
 
   const zones = [
     ...CRYPT_ZONES,
+    ...UNDER_ZONES,
     ...CATHEDRAL_ZONES,
     ...WEST_ZONES,
     ...EAST_ZONES,
