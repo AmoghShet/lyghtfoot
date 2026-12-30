@@ -1,6 +1,6 @@
 // Headless tests of the city's own routes: `node test/world.test.js`. Scripted players
 // take each new way through the map, and random play runs from many starting points.
-import { CollisionWorld } from '../src/collision.js';
+import { CollisionWorld, newTrace } from '../src/collision.js';
 import { PlayerController } from '../src/movement.js';
 import { TUNING as T } from '../src/tuning.js';
 import { buildWorld } from '../src/world/index.js';
@@ -80,6 +80,21 @@ function climbShaft(player, { low, high, door, target, seconds }) {
     }
     return { yaw: NORTH, jumpPressed: tap };
   }, target, (p) => (doorSide < 0 ? p.px < low + 0.25 : p.px > high - 0.25));
+}
+
+{
+  // Something is underfoot everywhere: a probe dropped every half metre always lands.
+  const probe = newTrace();
+  const open = [];
+  const { min, max } = level.bounds;
+  for (let x = min[0] + 5.25; x < max[0] - 5; x += 0.5) {
+    for (let z = min[2] + 5.25; z < max[2] - 5; z += 0.5) {
+      if (z > 34 || (z > 8 && Math.abs(x) > 14)) continue; // outside the walls round the timber street
+      world.trace(x, 70, z, x, -20, z, 0.05, 0.05, 0.05, probe);
+      if (probe.fraction === 1) open.push(`${x},${z}`);
+    }
+  }
+  check('there is ground under every part of the city', open.length === 0, open.length ? `${open.length} open spots, first at ${open[0]}` : '');
 }
 
 {

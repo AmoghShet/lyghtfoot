@@ -108,7 +108,7 @@ function body(L) {
   const { south, north, eave, ridge } = NAVE;
   L.gable({ x0: -7, x1: 7, z0: north, z1: CATHEDRAL_Z, y0: eave, ridge, axis: 'z' },
     { ...SLATE, faces: { south: { ...ASHLAR, tint: 0.9 }, north: { ...ASHLAR, tint: 0.9 }, bottom: SOOT } });
-  L.box([-13, -1, north - 1], [13, 0, south], FLOOR);
+  L.box([-14, -1, north - 1], [14, 0, south], FLOOR);
 
   // North end: a flat wall behind the altar.
   L.box([-13, 0, north - 1], [13, eave, north], { ...ASHLAR, faces: { south: DARK, top: SLATE } });
