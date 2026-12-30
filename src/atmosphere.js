@@ -6,6 +6,7 @@ export const ZONES = {
   alley: { tint: [0.6, 0.6, 0.56], density: 0.034, ambient: 0.55 },
   nave: { tint: [0.74, 0.66, 0.56], density: 0.012, ambient: 0.42 },
   hall: { tint: [0.78, 0.7, 0.58], density: 0.016, ambient: 0.45 },
+  crypt: { tint: [0.62, 0.66, 0.62], density: 0.03, ambient: 0.34 },
   forge: { tint: [0.92, 0.62, 0.42], density: 0.018, ambient: 0.48 },
   yard: { tint: [0.9, 0.8, 0.66], density: 0.03, ambient: 0.72 },
   grave: { tint: [0.72, 0.84, 0.86], density: 0.036, ambient: 0.62 },

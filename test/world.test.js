@@ -196,10 +196,26 @@ function climbShaft(player, { low, high, door, target, seconds }) {
 }
 
 {
+  // The hidden way: down the stair in the west aisle, through the crypt, along the tunnel,
+  // and up into the burial chapel across the lane.
+  const p = at(-8.8, 0, -88);
+  const route = [[-8.8, -96.5], [0, -96.5], [0, -84], [2, -82.6], [4.5, -82.6], [37, -82.6], [44.7, -82.6], [44.7, -78]];
+  let leg = 0, lowest = 0;
+  run(p, 20, (t, pl) => {
+    if (leg >= route.length) return {};
+    const [x, z] = route[leg];
+    const gap = Math.hypot(x - pl.px, z - pl.pz);
+    if (gap < 0.3) leg++;
+    return { yaw: Math.atan2(-(x - pl.px), -(z - pl.pz)), forward: gap < 1.5 ? 0.5 : 1 };
+  }, (pl) => { lowest = Math.min(lowest, pl.py); });
+  check('cathedral aisle -> crypt -> tunnel -> chapel', leg === route.length && near(p.py, 0) && near(lowest, -4.3) && p.px > 44, `${where(p)}, leg ${leg}, lowest ${f(lowest)}`);
+}
+
+{
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
-    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 9, -40], [0, 0, -101], [9.2, 0, -49.5]];
+    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 9, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6]];
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;
@@ -232,7 +248,7 @@ function climbShaft(player, { low, high, door, target, seconds }) {
     });
   }
   doors.restore();
-  check('random play from 18 places, doors shut and open: nobody escapes or sticks', problems.length === 0,
+  check('random play from 20 places, doors shut and open: nobody escapes or sticks', problems.length === 0,
     problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play, top speed ${f(top)} m/s`);
 }
 

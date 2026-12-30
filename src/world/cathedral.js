@@ -1,5 +1,6 @@
 import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
 import { CATHEDRAL_Z } from './core.js';
+import { CRYPT_HOLES } from './crypt.js';
 
 // The cathedral, front at z = CATHEDRAL_Z facing the plaza, running north to z = -97.
 //
@@ -13,7 +14,8 @@ import { CATHEDRAL_Z } from './core.js';
 // wall to wall, with doorways at 5.6 (gallery), 12.6 (the passage across the front, which
 // opens onto the roof beams), 17.6 (east tower only: the nave roof) and 26 (west tower
 // only: the belfry windows). The nave roof has no easy way: it is the towers or a jump
-// round a tower from the plaza roofs.
+// round a tower from the plaza roofs. A stair at the north end of the west aisle goes
+// down to the crypt (crypt.js).
 export const NAVE = { x: 6, wallX: 7, aisleX: 12.2, outerX: 13, south: -52, north: -96, eave: 17, ridge: 24.5 };
 const GALLERY = 5.6;
 const BEAMS = 12.6;
@@ -108,7 +110,7 @@ function body(L) {
   const { south, north, eave, ridge } = NAVE;
   L.gable({ x0: -7, x1: 7, z0: north, z1: CATHEDRAL_Z, y0: eave, ridge, axis: 'z' },
     { ...SLATE, faces: { south: { ...ASHLAR, tint: 0.9 }, north: { ...ASHLAR, tint: 0.9 }, bottom: SOOT } });
-  L.box([-14, -1, north - 1], [14, 0, south], FLOOR);
+  slab(L, [-14, north - 1], [14, south], -1, 0, FLOOR, [CRYPT_HOLES.cathedral]);
 
   // North end: a flat wall behind the altar.
   L.box([-13, 0, north - 1], [13, eave, north], { ...ASHLAR, faces: { south: DARK, top: SLATE } });

@@ -210,16 +210,19 @@ function chapel(L) {
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.25, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: ASHLAR, south: ASHLAR } });
-  paving(L, 'slab', [x0 + t, z0 + t], [x1 - t, z1 - t], 3, 0.6);
+  // The stair along the north wall goes down to the tunnel from the crypt (crypt.js).
+  paving(L, 'slab', [x0 + t, -81.5], [x1 - t, z1 - t], 3, 0.6);
+  paving(L, 'slab', [x0 + t, z0 + t], [38, -81.5], 3, 0.6);
+  paving(L, 'slab', [44, z0 + t], [x1 - t, -81.5], 3, 0.6);
   for (const z of [-80.5, -76]) L.box([x0 + t, 4, z - 0.25], [x1 - t, 4.5, z + 0.25], { ...PLANK, tint: 0.55 });
-  for (const z of [-79, -76.5, -74]) {
+  for (const z of [-76.5, -74]) {
     L.box([x0 + 1.4, 0, z - 0.25], [x0 + 4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
     L.box([x1 - 4, 0, z - 0.25], [x1 - 1.4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
   }
-  L.box([40, 0, z0 + t + 0.5], [42, 1.1, z0 + t + 1.4], { ...ASHLAR, tint: 1.1 });
+  L.box([40, 0, -80.6], [42, 1.1, -79.7], { ...ASHLAR, tint: 1.1 });
   L.quad('glassRed', [40.2, 2, z0 + t + 0.04], [41.8, 2, z0 + t + 0.04], [41.8, 5.4, z0 + t + 0.04], [40.2, 5.4, z0 + t + 0.04]);
-  candles(L, 38.6, z0 + t + 1.2, 0, 7);
-  candles(L, 43.4, z0 + t + 1.2, 0, 7);
+  candles(L, 38.6, -80.2, 0, 7);
+  candles(L, 43.4, -80.2, 0, 7);
 }
 
 export function buildEast(L, rng) {

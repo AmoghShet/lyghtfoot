@@ -25,7 +25,7 @@ A static web page. No build step, no server code, one dependency (three.js, load
 | `src/level.js` | the level builder: every solid is drawn and collided from one definition; works out which lamps light each surface; groups surfaces into chunks |
 | `src/lamps.js` | the numbers the level builder and the shader share about lamp light |
 | `src/world/kit.js` | parts buildings are made from: walls with openings, floors with holes, stairs, ramps, houses, lamps |
-| `src/world/core.js`, `cathedral.js`, `west.js`, `east.js`, `perimeter.js` | the districts |
+| `src/world/core.js`, `cathedral.js`, `crypt.js`, `west.js`, `east.js`, `perimeter.js` | the districts |
 | `src/world/index.js` | puts the districts together; ground, district zones, start point, bounds |
 | `src/doors.js` | doors as solids a sword stroke removes |
 | `src/debris.js` | the boards that fly from a broken door |
@@ -58,7 +58,7 @@ A static web page. No build step, no server code, one dependency (three.js, load
 - `test/movement.test.js` drives the physics on small test worlds: each move, the reach limits, no passing through thin walls, slopes, wall-to-wall chains.
 - `test/level.test.js` runs scripted routes through the real level, and ten minutes of random input to confirm the player can never get stuck inside geometry or leave the level.
 
-- `test/world.test.js` drives scripted players along the city's routes (doors, stairs, towers, the flue, the canal, rhythm lines) and runs 54 minutes of random play from 18 starting points, doors shut and open.
+- `test/world.test.js` drives scripted players along the city's routes (doors, stairs, towers, the flue, the canal, rhythm lines) checks that there is ground under every half metre of the city, and runs 60 minutes of random play from 20 starting points, doors shut and open.
 - `test/engine.test.js` covers doors, lamp light through walls and doorways, and the collision grid against a plain scan.
 - `test/input.test.js` covers controller reading and that every prompt exists for every device.
 

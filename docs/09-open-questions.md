@@ -7,7 +7,7 @@ Things not yet decided or not yet built.
 - **Building speed by chaining.** The wish is that stringing moves well builds speed up to a maximum. Today three things add speed without limit: each wall kick (+1.9 m/s), each wall-run entry (+1.5) and air strafing. `research/skill-expression-sandbox.md` compares three designs and recommends one, the "body limit": above 9 m/s every push adds less, down to nothing at 18 m/s, while gravity is left alone, so only long slopes take you past 18. A newcomer's run and slide are unchanged. It needs one new constant and removes two (`slideBoostCap`, `wallRunDecay`). Not built: it changes the feel, and the report itself says to measure today's gains and playtest first.
 - **Should the nave roof have a second way up?** The east tower now has a door onto it at 17.6 m, reached by a long kick climb.
 - **A slide toggle.** Holding slide for long downhill runs is tiring; a toggle performs nothing for the player. Accessibility guidance asks for it.
-- **A hidden link between districts**, and anything below the street besides the canal (a crypt was planned and not built).
+- **More hidden links between districts.** There is one: the cathedral crypt to the graveyard chapel.
 - **The sword.** It breaks doors. What else it does is to be decided; it is not for fighting enemies.
 - **An objective.** There is none. The sandbox exists to settle movement and level design first.
 - **Practice tools.** Research found players value timed runs, instant restarts and ghosts in games like this. Whether any of that belongs here, given there is to be no pressure, is open.

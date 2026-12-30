@@ -11,7 +11,7 @@ This document records what was built and why. The reasoning draws on the nine re
 | Size everything from the player's own reach, not from real buildings. Up to 4.0 m anyone can climb; up to about 5.8 m needs a run-up; 6.2 m needs slide speed; above 6.7 m is a barrier. | parkour level design, skill expression | Eaves are 5.4, 9 and 12 m. Neighbours differ by one storey. Sheds 3 m high stand beside the low houses. |
 | Lanes 3 to 4 m wide are ways up (kicking wall to wall). At 5 m a kick gains almost nothing. | parkour level design, interiors | Tanner's Lane, the lanes into the market, the old alley and every hollow shaft are 3 to 4 m. |
 | A way up at least every 20 m of street. | parkour level design | Low houses, sheds, lanes and stairs are spread so that one is always in sight through the fog. |
-| A city feels big through how it connects: stacked ground, loops that close with one vertical move, two or three links between districts, one hidden link. | Bloodborne | Four planes (canal floor, street, roofs and galleries, high places). Three passages out of the plaza. The wall walk is one loop round everything. |
+| A city feels big through how it connects: stacked ground, loops that close with one vertical move, two or three links between districts, one hidden link. | Bloodborne | Four planes (crypt and canal floor, street, roofs and galleries, high places). Three passages out of the plaza. The wall walk is one loop round everything. A tunnel joins the cathedral crypt to the graveyard chapel unseen. |
 | Never use a gap as a barrier, only height. | Bloodborne | The edge of the map is a 30 m curtain wall beyond the wall walk. |
 | Light must not guide. Place it by district, never at a fork. | Bloodborne | Lamps stand mid-block; lit windows are scattered at random. |
 | Interiors work as one line of motion with the exit in view, tall enough to jump in, with openings sized for a body that cannot slip round a corner. | interiors | Halls, not rooms: nave, refectory, foundry, store, chapel. Every one has exits on two levels. Ordinary doors are 2 m wide. |
@@ -45,6 +45,7 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 - **Cathedral** (`cathedral.js`): now a real building. See below.
 - **West quarter** (`west.js`): market square and hall, rows of houses with lanes and passages, the cloister and its refectory, a drying ground.
 - **East quarter** (`east.js`): foundry and yard, stores, the canal, a row along the east wall, graveyard and chapel.
+- **Crypt** (`crypt.js`): under the north half of the nave, reached by a stair in the west aisle, with a tunnel east to a stair inside the graveyard chapel. Nothing above ground shows that the two buildings are joined. The ceiling is 3 m: room to run and slide, not to jump.
 - **City wall** (`perimeter.js`): a walk 4 m wide at the height of the gatehouse top, all the way round, with a stair tower in each corner. Outside it, a curtain 30 m high.
 
 ## Buildings you can enter
@@ -57,6 +58,7 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 | Store | double doors from the yard (break), south door (break), hoist door, window | a loft over half of it, crates |
 | Chapel | door (break), four windows | benches, beams |
 | Corner towers | open doorways | stairs to the wall walk |
+| Crypt | stair in the cathedral's west aisle; stair in the chapel | pillars, tombs, the tunnel between the two |
 
 ## Ways up, by difficulty
 
@@ -96,13 +98,13 @@ Each district has its own fog colour, thickness and ambient light, blended as th
 `npm test` builds the whole city and:
 
 - drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
-- runs 54 minutes of random play from 18 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
+- checks there is ground under every half metre of the city;
+- runs 60 minutes of random play from 20 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.
 
 ## Not done
 
-- No crypt or other space below the street apart from the canal.
-- The hidden link between two districts that the research asks for.
+- Only one hidden link between districts (crypt to chapel); the research asks for one per pair.
 - Sound of any kind.
 - The south-east and south-west corners beside the timber street are still solid masses.
