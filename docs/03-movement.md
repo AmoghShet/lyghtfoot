@@ -108,6 +108,9 @@ Hopping does not add speed; well-timed hops only keep it. Speed is added by the 
 - Lean of 15° away from a wall being run on, with a slightly wider view.
 - A dip on landing, scaled to the fall.
 - The view widens with speed above run speed.
+- A blow landing kicks the view down and shudders it, more for a bigger thing broken.
+- Above 9.5 m/s the motes in the air draw out into short streaks along the way the eye is moving, up to about half a metre long at 18 m/s.
+- Above 9.5 m/s toward where the player is looking, a few one-pixel lines show by the edges of the picture, sliding outward: faint at a slide's 12.5 m/s, plain by 18 m/s. They are drawn in the low-resolution picture, before it is dithered.
 
 ## Analog input
 

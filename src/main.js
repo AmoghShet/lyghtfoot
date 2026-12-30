@@ -75,7 +75,8 @@ function showPart(chunk, id, visible) {
 }
 setLamps(street.lamps);
 scene.add(createHalos(street.halos, textures.halo));
-scene.add(createMotes());
+const { motes, streak } = createMotes();
+scene.add(motes);
 
 const input = new Input(canvas);
 const world = new CollisionWorld(street.brushes);
@@ -92,6 +93,10 @@ function show(thing) {
   }
 }
 for (const thing of street.breakables) if (thing.releases.length) show(thing);
+
+const RUSH_FROM = 9.5, RUSH_FULL = 18;   // m/s toward where the player looks: where speed lines begin, and are strongest
+const ahead = new THREE.Vector3();
+let rush = 0;
 
 // Things have just broken, by a stroke or by being run through: show them gone, throw
 // their pieces along `dir` ([x, z]), and kick the view and the controller by the weight
@@ -254,7 +259,15 @@ function frame(now) {
     readoutAge = 0;
     speedReadout.textContent = player.speed.toFixed(1);
   }
-  retro.render([[scene, camera], [sword.scene, sword.camera]]);
+  // The look of speed: motes draw out into streaks, and lines show at the picture's edges
+  // once the player is moving faster than a run the way they are looking.
+  const { vx, vy, vz } = player.body;
+  streak(vx, vy, vz);
+  camera.getWorldDirection(ahead);
+  const onward = vx * ahead.x + vy * ahead.y + vz * ahead.z;
+  const wanted = Math.min(1, Math.max(0, (onward - RUSH_FROM) / (RUSH_FULL - RUSH_FROM)));
+  rush += (wanted - rush) * (1 - Math.exp(-dt * 8));
+  retro.render([[scene, camera], [sword.scene, sword.camera]], paused ? 0 : rush, atmosphere.uTime.value);
   if (stats) {
     frames++;
     statsAge += dt;

@@ -162,3 +162,12 @@ Asked for: objects that break, "because if a door can be broken, so can be a ben
 - **The stroke is more forgiving.** The blade cuts from 10% to 62% of the swing (it was 30% to 52%), the swing reaches the cut sooner, the reach is 2.8 m and 1 m to either side (it was 2.6 m and 0.9 m), and a press late in a swing is kept. Measured with a bench: out of a slide the swing can now be started with the bench 0.8 m to 6 m ahead, where it was 1.8 m to 5.4 m.
 - **Very high speed breaks things by itself, at a cost**, as asked. The threshold is 15 m/s: above anything a run or a slide gives. The cost is 8% of speed plus 6% per unit of weight.
 
+## A sense of speed (30 December 2026)
+
+Asked for: "some sense of speed slightly": a few speed lines at the ends of the screen, and slight streaks on the particles.
+
+- **Both begin above a run** (9.5 m/s), so a sprint looks as it did and a slide shows a hint.
+- **Speed lines follow the look, not the travel:** they show only for speed toward where the player is looking, so falling or strafing draws none.
+- **Streaks are added to the motes, not swapped for them:** a mote standing still is still a dot.
+- Both are in the picture before it is dithered, so they are part of the look and not laid over it.
+
