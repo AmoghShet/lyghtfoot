@@ -97,7 +97,16 @@ function foundry(L) {
     openings: [...high([30, 46]), { at: 37.2, w: 1.6, y0: 0, y1: 4, door: true }, { at: 38.8, w: 1.6, y0: 0, y1: 4, door: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
     openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
-  wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
+  wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } },
+    openings: [-56, -49, -42].map((z) => ({ at: z, w: 2, y0: 6.5, y1: 8.6 })) });
+  // The west wall faces a lane now, not the backs of houses: buttresses between its
+  // windows, tie-plates in the bays, a lantern.
+  for (const z of [-59.5, -52.5, -45.5, -38.5]) {
+    L.box([x0 - 0.5, 0, z - 0.4], [x0, 6.2, z + 0.4], { ...BRICK, tint: 0.8 });
+    L.trimBox([x0 - 0.56, 6.2, z - 0.46], [x0, 6.4, z + 0.46], { tex: 'ashlar', tile: 2, tint: 0.9 });
+  }
+  for (const z of [-56, -49, -42]) picture(L, 'brickPlain', { axis: 'z', at: x0 - 0.02, c: z, y0: 0.3, w: 4, h: 4, out: -1, tint: 0.85 });
+  wallLantern(L, x0, 3.4, -49, -1, 0, { radius: 9 });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -60, w: 1.6, y0: 0, y1: 3 }, { at: -44, w: 1.6, y0: walk, y1: walk + 3 }] });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: BRICK, south: BRICK } });
