@@ -1,4 +1,5 @@
-import { wall, windingStairs, span, wallLantern, ASHLAR, BACKDROP, SLAB, SOOT } from './kit.js';
+import { wall, windingStairs, span, wallLantern, brazier, crate, ASHLAR, BACKDROP, SLAB, SOOT } from './kit.js';
+import { barrel, banner } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
 
 // The city wall. Inside it runs a walk at the height of the gatehouse top, which makes
@@ -33,6 +34,22 @@ export function buildPerimeter(L) {
   L.box([w0, 0, n0], [e1, GATE_TOP, north], WALK_STYLE);
   L.box([w0, 0, n0 - CURTAIN], [e1, CURTAIN_TOP, n0], BACKDROP);
 
+  // The watch's fires along the walk, their stores beside them, and the city's colours
+  // on the wall where the lanes run under it.
+  for (const z of [-22, -52, -82]) {
+    brazier(L, w0 + 0.5, z, GATE_TOP);
+    brazier(L, e1 - 0.5, z + 14, GATE_TOP);
+  }
+  for (const x of [-48, -16, 16, 48]) brazier(L, x, n0 + 0.5, GATE_TOP);
+  crate(L, w0 + 0.7, -36, 1.0, 0.2, GATE_TOP);
+  barrel(L, w0 + 0.6, -37.4, GATE_TOP);
+  crate(L, e1 - 0.7, -60, 1.0, 0.4, GATE_TOP);
+  barrel(L, 30, n0 + 0.6, GATE_TOP);
+  barrel(L, 30.9, n0 + 0.7, GATE_TOP);
+  crate(L, -32, n0 + 0.7, 1.0, 0.1, GATE_TOP);
+  for (const x of [-56, -36, 36, 56]) banner(L, { axis: 'x', at: north, c: x, top: 9.6, w: 1.4, out: 1 });
+  for (const x of [-46, -26, 26, 46, 62]) L.box([x - 0.6, 0, north], [x + 0.6, GATE_TOP - 0.6, north + 0.7], { ...ASHLAR, tint: 1.04 });
+
   // Corner towers: hollow, with stairs winding from the street up to the walk.
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
@@ -44,17 +61,17 @@ export function buildPerimeter(L) {
       const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
       const stone = { ...ASHLAR, faces: { top: null } };
       wall(L, { axis: 'z', at: inX, from: z0, to: z1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: zc, w: 1.8, y0: 0, y1: 2.8 }] });
+        openings: [{ at: zc, w: 1.8, y0: 0, y1: 2.8, arch: true }] });
       wall(L, { axis: 'x', at: inZ, from: x0, to: x1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: xc, w: 1.8, y0: 0, y1: 2.8 }] });
+        openings: [{ at: xc, w: 1.8, y0: 0, y1: 2.8, arch: true }] });
       // The walls that back onto the walks, each with a doorway at the top of the stair,
       // which ends in the corner where the two walks meet.
       const outX = sx > 0 ? x1 - t / 2 : x0 + t / 2, outZ = sz > 0 ? z1 - t / 2 : z0 + t / 2;
       const landX = sx > 0 ? x1 - t - STAIR / 2 : x0 + t + STAIR / 2, landZ = sz > 0 ? z1 - t - STAIR / 2 : z0 + t + STAIR / 2;
       wall(L, { axis: 'z', at: outX, from: z0, to: z1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: landZ, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6 }] });
+        openings: [{ at: landZ, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6, arch: true }] });
       wall(L, { axis: 'x', at: outZ, from: x0, to: x1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: landX, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6 }] });
+        openings: [{ at: landX, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6, arch: true }] });
       L.box([x0, TOWER_TOP - 0.4, z0], [x1, TOWER_TOP, z1], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
       L.box([x0, -1, z0], [x1, 0, z1], { ...SLAB, tint: 0.7, show: ['top'] });
       const start = sz > 0 ? (sx < 0 ? 0 : 1) : (sx > 0 ? 2 : 3);

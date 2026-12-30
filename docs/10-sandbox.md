@@ -89,6 +89,44 @@ Two things learned from the scripted players that a person will have to find out
 - Sprinting over a ridge throws you clear of the slope beyond, and no speed is gained. Run down from the ridge, then slide.
 - Carrying on up a shaft from a doorway needs a run-up through the doorway, to reach the far wall while still rising.
 
+## Dressing
+
+The first build of the city had layout and routes and little else: tiled stone boxes, flat-topped openings, empty rooms. It did not look like the same world as the first slice. This section records what a finished space needs, and what the city now has.
+
+**The standard, taken from the first slice**
+
+- Wall faces are composed from fitted pictures, one per bay per storey, at 32 pixels to the metre. Nothing is a plain repeating texture where a person would look at it.
+- Every opening has a pointed arch. The arch is real: stepped solid blocks fill the corners of the square opening, and the carved stone is drawn over them on both faces.
+- Every building uses more than one material: timber ceilings and floors, cloth, glass, iron, as well as stone or brick.
+- A room's furniture says what the room is for, and shows use: stores, washing, carts, benches missing from a row.
+- Furniture is ordinary solids. Only what is too fine to touch (ropes, posts, hanging cloth, mouldings a hand's width deep) is drawn without one.
+- Dressing must not quietly change how hard a route is. The organ stands under the south gallery, not on it, because a top to stand on above about 6.8 m there would put the wall passage windows in reach and halve the tower climb.
+
+**How it is built**
+
+- `src/art/`: the pictures (house fronts, interiors, props) and the drawing helpers they share.
+- `src/atlas.js`: every fitted picture is packed onto three shared sheets (plain, see-through, glowing), so a view is drawn in fewer calls than before however many pictures it uses.
+- `src/world/kit.js`: `wall()` openings take `arch: true`; `house()` composes each open face from bay pictures, lights a share of the windows, hangs trade signs over shops, and adds eaves and chimneys; `picture()` and `lay()` place pictures on walls and floors.
+- `src/world/props.js`: benches, tables, bookcases, tombs, altars, barrels, sacks, carts, market booths, wells, trees, gravestones, washing, railings, mooring posts, anvils, banners, carpet.
+
+**What each place has**
+
+| Place | Dressing |
+|---|---|
+| Cathedral | Arched arcades, galleries, windows and doors; pier bases, capitals and shafts; chequered floor, crimson runner, grave slabs; timber ceilings; benches (some gone); pulpit with stair; choir screen with a loft; stalls; altar, cloth and painted altarpiece; font; organ; tombs with effigies; confessional; bookcases; tapestries; banners; bells and ropes in the towers |
+| Crypt | Effigies on the chests, recesses of skulls in the walls and along the tunnel |
+| Market | Booths with cloth roofs and wares, trestle tables with wares, well, carts, barrels, sacks, banners on the hall |
+| Lanes and rows | House fronts by kind (stone, dark stone, brick, timber over stone), lit windows, trade signs, chimneys, washing across the lanes |
+| Cloister | Grass, paths, well, a bare tree, benches, grave slabs in the walk wall, washing on the drying rails |
+| Refectory | Tables, benches and wares, high table on a step, wall painting, hearth, tapestries, barrels, books on the gallery |
+| Foundry and yard | Tool racks, anvils, bench, quench barrels, coal bin, chains; carts, crane rope and hook |
+| Store | Barrels, sacks, hoist rope |
+| Canal | Barges with cabins and cargo, mooring posts |
+| Graveyard and chapel | Grass, railings, slabs and effigies, headstones, bare trees; benches, altar, wall slabs, banners |
+| City wall | Arched tower doorways, watch fires and stores on the walk, banners and buttresses on the north wall |
+
+**Still plain:** the foundry and store interiors are dim and thinner than the rest; the inner faces of the city wall are long runs of bare stone; the south-east and south-west corners.
+
 ## Atmosphere
 
 Each district has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`): market, cloister, yard, grave, and for interiors nave, hall and forge. Lamps are now unlimited in number, and walls and floors block their light, so a lit room no longer glows through to the street and a doorway throws a patch of light outside. Some house windows are lit.

@@ -1,4 +1,5 @@
-import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
+import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, picture, lay, paving, octagon, octagonPlanes, crate, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
+import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, OAK, BOARD, DARK_BOARD } from './props.js';
 import { CATHEDRAL_Z } from './core.js';
 import { CRYPT_HOLES } from './crypt.js';
 
@@ -30,6 +31,8 @@ const DARK = { ...ASHLAR, tint: 0.8 };
 const FLOOR = { ...SLAB, tint: 0.72, show: ['top'] };
 const TIMBER = { ...PLANK, tint: 0.55 };
 const CHANDELIER_LIGHT = [0.62, 0.5, 0.28];
+const CEILING = { tex: 'rafters', tile: 2, tint: 0.62 };
+const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
 function front(L) {
   const z0 = CATHEDRAL_Z - 4, z1 = CATHEDRAL_Z;
@@ -47,7 +50,7 @@ function front(L) {
   // The passage inside the wall, tower to tower, with two windows onto the roof beams.
   L.box([-7, BEAMS, z1 - 1.5], [7, 16, z1], { ...ASHLAR, faces: { north: DARK, top: null, bottom: null } });
   wall(L, { axis: 'x', at: z0 + 0.5, from: -7, to: 7, y0: BEAMS, y1: 16, thick: 1, style: DARK,
-    openings: [{ at: -4, w: 1.4, y0: BEAMS, y1: 14.8 }, { at: 4, w: 1.4, y0: BEAMS, y1: 14.8 }] });
+    openings: [{ at: -4, w: 1.4, y0: BEAMS, y1: 14.8, arch: true }, { at: 4, w: 1.4, y0: BEAMS, y1: 14.8, arch: true }] });
   L.box([-7, 16, z0], [7, NAVE.eave, z1], { ...ASHLAR, faces: { bottom: SOOT, top: null } });
   wallLantern(L, 0, 14, z1 - 1.5, 0, -1, { radius: 7 });
 
@@ -80,16 +83,16 @@ function tower(L, side) {
   const stone = { ...ASHLAR, faces: { top: null } };
 
   const north = [
-    { at: xc, w: 1.5, y0: 0, y1: 2.6, door: side < 0 },
-    { at: xc, w: 1.5, y0: GALLERY, y1: GALLERY + 3.2 },
+    { at: xc, w: 1.5, y0: 0, y1: 2.6, door: side < 0, arch: true },
+    { at: xc, w: 1.5, y0: GALLERY, y1: GALLERY + 3.2, arch: true },
   ];
-  const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 15.8 }];
+  const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 15.8, arch: true }];
   // Directly above the passage doorway, which then serves as a rest half-way up.
-  if (side > 0) toNave.push({ at: zc - 0.75, w: 1.5, y0: 17.6, y1: 20.8 });
+  if (side > 0) toNave.push({ at: zc - 0.75, w: 1.5, y0: 17.6, y1: 20.8, arch: true });
   const south = [], away = [];
   if (side < 0) {
-    south.push({ at: xc, w: 2, y0: 26, y1: 30 });
-    away.push({ at: zc, w: 2, y0: 26, y1: 30 });
+    south.push({ at: xc, w: 2, y0: 26, y1: 30, arch: true });
+    away.push({ at: zc, w: 2, y0: 26, y1: 30, arch: true });
   }
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: top, thick: t, style: stone, openings: north });
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: top, thick: t, style: stone, openings: south });
@@ -100,6 +103,10 @@ function tower(L, side) {
   L.pyramid([xc, zc], 2.25, top, 11, SLATE);
   L.quad('glassRed', [xc - 0.6, 17.5, z1 + 0.04], [xc + 0.6, 17.5, z1 + 0.04], [xc + 0.6, 20.3, z1 + 0.04], [xc - 0.6, 20.3, z1 + 0.04]);
   for (const y of [3.4, 9.4, 15.8, 22.5, 29]) wallLantern(L, xc, y, z1 - t, 0, -1, { radius: 7 });
+  // The bell hangs above the highest opening; its rope runs down the middle of the shaft.
+  L.box([x0 + t, 32.6, zc - 0.2], [x1 - t, 33, zc + 0.2], DARK_BOARD);
+  octagon(L, [xc, zc], 0.85, 30.9, 32.6, { tex: 'bell', fit: true, faces: { bottom: SOOT } });
+  L.trimBox([xc - 0.02, 1.2, zc - 0.02], [xc + 0.02, 30.9, zc + 0.02], ROPE);
 
   // The turret beside it, as before: too tall to be a way round.
   const [f0, f1] = span(side * 11.5, side * 14);
@@ -109,14 +116,14 @@ function tower(L, side) {
 function body(L) {
   const { south, north, eave, ridge } = NAVE;
   L.gable({ x0: -7, x1: 7, z0: north, z1: CATHEDRAL_Z, y0: eave, ridge, axis: 'z' },
-    { ...SLATE, faces: { south: { ...ASHLAR, tint: 0.9 }, north: { ...ASHLAR, tint: 0.9 }, bottom: SOOT } });
+    { ...SLATE, faces: { south: { ...ASHLAR, tint: 0.9 }, north: { ...ASHLAR, tint: 0.9 }, bottom: { ...CEILING, tint: 1.3 } } });
   slab(L, [-14, north - 1], [14, south], -1, 0, FLOOR, [CRYPT_HOLES.cathedral]);
+  paving(L, 'tile', [-6, north], [6, south], 2, 0.78, 0.012);
 
   // North end: a flat wall behind the altar.
   L.box([-13, 0, north - 1], [13, eave, north], { ...ASHLAR, faces: { south: DARK, top: SLATE } });
   L.box([-5, 0, north], [5, 0.3, north + 6], { ...SLAB, tint: 0.85 });
   L.box([-4, 0.3, north], [4, 0.6, north + 5], { ...SLAB, tint: 0.9 });
-  L.box([-1.6, 0.6, north + 1], [1.6, 1.7, north + 2], { ...ASHLAR, tint: 1.1 });
   L.quad('rose', [-2.6, 7.5, north + 0.04], [2.6, 7.5, north + 0.04], [2.6, 12.7, north + 0.04], [-2.6, 12.7, north + 0.04]);
   for (const x of [-4.4, 4.4]) L.quad('glassRed', [x - 0.8, 6.5, north + 0.04], [x + 0.8, 6.5, north + 0.04], [x + 0.8, 10.5, north + 0.04], [x - 0.8, 10.5, north + 0.04]);
   candles(L, -3, north + 3.6, 0.6, 9);
@@ -125,9 +132,9 @@ function body(L) {
   for (const side of [-1, 1]) {
     const face = side > 0 ? 'east' : 'west';
     // Arcade wall: arches at the floor, gallery openings above, clerestory to the eave.
-    const arches = BAYS.map((z) => ({ at: z, w: 4.4, y0: 0, y1: 4.6 }));
-    const openings = BAYS.map((z) => ({ at: z, w: 4.4, y0: GALLERY, y1: 9 }));
-    const choir = [{ at: -92, w: 2, y0: 0, y1: 3 }, { at: -92, w: 2, y0: GALLERY, y1: 8.6 }];
+    const arches = BAYS.map((z) => ({ at: z, w: 4.4, y0: 0, y1: 4.6, arch: true }));
+    const openings = BAYS.map((z) => ({ at: z, w: 4.4, y0: GALLERY, y1: 9, arch: true }));
+    const choir = [{ at: -92, w: 2, y0: 0, y1: 3, arch: true }, { at: -92, w: 2, y0: GALLERY, y1: 8.6, arch: true }];
     wall(L, { axis: 'z', at: side * 6.5, from: north, to: south, y0: 0, y1: eave, thick: 1, style: { ...ASHLAR, faces: { top: null } },
       openings: [...arches, ...openings, ...choir] });
     for (const z of BAYS) {
@@ -140,11 +147,11 @@ function body(L) {
     // Outer wall of the aisle: windows low down, a side door, gallery windows above two
     // of the buttresses.
     const stairBays = side < 0 ? [-55, -61] : [-85];
-    const low = BAYS.filter((z) => z !== -73 && !stairBays.includes(z)).map((z) => ({ at: z, w: 1.4, y0: 1.2, y1: 4.4 }));
-    const high = [-64, -82].map((z) => ({ at: z, w: 1.4, y0: GALLERY + 0.9, y1: 8.8 }));
+    const low = BAYS.filter((z) => z !== -73 && !stairBays.includes(z)).map((z) => ({ at: z, w: 1.4, y0: 1.2, y1: 4.4, arch: true }));
+    const high = [-64, -82].map((z) => ({ at: z, w: 1.4, y0: GALLERY + 0.9, y1: 8.8, arch: true }));
     wall(L, { axis: 'z', at: side * 12.6, from: north, to: south, y0: 0, y1: AISLE_EAVE, thick: 0.8,
       style: { ...DARK, faces: { [face]: ASHLAR, top: null } },
-      openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 2.8, door: true }] });
+      openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 2.8, door: true, arch: true }] });
     for (const z of PIERS) {
       const [b0, b1] = span(side * 13, side * 14.2);
       L.box([b0, 0, z - 0.6], [b1, 7.8, z + 0.6], { ...ASHLAR, tint: 1.04 });
@@ -156,12 +163,12 @@ function body(L) {
     const flight = side < 0
       ? { min: [s0, -62.6], max: [s1, -54], rises: '-z', hole: [s0, -62.6, s1, -57] }
       : { min: [s0, -94], max: [s1, -85.4], rises: '+z', hole: [s0, -91, s1, -85.4] };
-    slab(L, [a0, north], [a1, south], GALLERY - 0.4, GALLERY, { ...PLANK, tint: 0.7, faces: { bottom: SOOT } }, [flight.hole]);
+    slab(L, [a0, north], [a1, south], GALLERY - 0.4, GALLERY, { ...PLANK, tint: 0.7, faces: { bottom: CEILING } }, [flight.hole]);
     stairs(L, { min: flight.min, max: flight.max, low: 0, high: GALLERY, rises: flight.rises, thick: 0.3, style: { ...ASHLAR, tint: 0.9 } });
 
     // Aisle roof: a lean-to against the clerestory, walkable outside.
     L.solid(slopePlanes({ min: [a0 - (side < 0 ? 0.8 : 0), north], max: [a1 + (side > 0 ? 0.8 : 0), south], low: AISLE_EAVE, high: 10.5, rises: side < 0 ? '+x' : '-x', thick: 0.4 }),
-      { ...SLATE, faces: { bottom: SOOT } });
+      { ...SLATE, faces: { slope: SLATE, bottom: CEILING } });
 
     for (const z of [-58, -70, -82]) candles(L, side * 7.45, z + 1, 0, 7);
     candles(L, side * 11.6, -93, 0, 7);
@@ -171,7 +178,7 @@ function body(L) {
 
   // Gallery across the south end, joining the two sides above the entrance. The two
   // piers under its edge are flush with it: a wall to run up from the nave floor.
-  L.box([-6, GALLERY - 0.4, south - 4], [6, GALLERY, south], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
+  L.box([-6, GALLERY - 0.4, south - 4], [6, GALLERY, south], { ...PLANK, tint: 0.7, faces: { bottom: CEILING } });
   for (const x of [-4.6, 3.4]) L.box([x, 0, south - 4], [x + 1.2, GALLERY - 0.4, south - 3.2], DARK);
 
   // Roof beams: one across at every pier line, and two running the length of the nave
@@ -190,11 +197,136 @@ function body(L) {
   }
 }
 
+// What stands in the building. The middle of the nave, the aisles' lanes and every way
+// in are left clear; the rest is as a church is: benches, a pulpit, a screen before the
+// choir, the altar and its painting, tombs along the walls, books in the galleries.
+function furnish(L) {
+  const { south, north } = NAVE;
+
+  // Pier mouldings: a base and a capital round every pier, and a shaft up its nave face
+  // to the roof beams. Drawn only: they stand a hand's width proud of the stone.
+  const stub = [south - 0.4, north + 1.5];
+  for (const side of [-1, 1]) {
+    const [m0, m1] = span(side * 5.9, side * 7.1);
+    for (const z of [...PIERS, ...stub]) {
+      const half = PIERS.includes(z) ? 0.88 : 0.48;
+      for (const [y0, y1, tint] of [[0, 0.4, 0.92], [1.72, 1.96, 1.14], [GALLERY, GALLERY + 0.3, 0.92], [6.12, 6.36, 1.14]]) {
+        L.trimBox([m0, y0, z - half], [m1, y1, z + half], { ...ASHLAR, tint });
+      }
+    }
+    for (const z of PIERS) {
+      const [s0, s1] = span(side * 5.86, side * 6);
+      L.trimBox([s0, 0.4, z - 0.22], [s1, BEAMS - 0.6, z + 0.22], { tex: 'ashlar', tile: 2, tint: 1.1 });
+    }
+    for (const z of [-64, -76, -88]) banner(L, { axis: 'z', at: side * 5.86, c: z, top: 12, w: 1, out: -side });
+  }
+
+  // A plinth and a sill course along the inside of the aisle walls, broken at the doors.
+  for (const side of [-1, 1]) {
+    const [c0, c1] = span(side * 12.2, side * 12.13);
+    for (const [za, zb] of [[north, -74], [-72, south]]) {
+      L.trimBox([c0, 0, za], [c1, 0.36, zb], { ...ASHLAR, tint: 0.7 });
+      L.trimBox([c0, 1.06, za], [c1, 1.2, zb], { ...ASHLAR, tint: 1.08 });
+    }
+  }
+
+  // The north end from the lane behind: blind windows between buttresses, a rose above.
+  for (const x of [-8, 0, 8]) picture(L, 'gothicWindow', { axis: 'x', at: north - 1.03, c: x, y0: 0, w: 4, h: 8, out: -1 });
+  for (const x of [-12.4, -4, 4, 12.4]) L.box([x - 0.6, 0, north - 2.1], [x + 0.6, 9, north - 1], { ...ASHLAR, tint: 1.04 });
+  picture(L, 'rose', { axis: 'x', at: north - 1.04, c: 0, y0: 10, w: 5, h: 5, out: -1 });
+
+  // Carpet from the door to the altar steps; grave slabs let into the floor.
+  runner(L, 0, north + 6, south, 2);
+  for (const [x, z] of [[-9.2, -70.5], [-8.6, -86], [8.8, -57.5], [9.4, -69.5], [8.4, -81], [-3.4, -58], [3.6, -85.6]]) {
+    lay(L, 'ledger', [x - 0.55, z - 1.1], [x + 0.55, z + 1.1], 0.016, '-z');
+  }
+
+  // Benches either side of the middle. Some have gone for firewood.
+  for (let row = 0; row < 15; row++) {
+    const z = -60.5 - row * 1.45;
+    if (row !== 5 && row !== 6) pew(L, -5.2, -1.5, z);
+    if (row !== 11) pew(L, 1.5, row === 12 ? 3.6 : 5.2, z);
+  }
+
+  // Pulpit against the last pier on the east side, with its stair and sounding board.
+  octagon(L, [5.05, -82], 0.34, 0, 0.75, { ...ASHLAR, tint: 1.05 });
+  octagon(L, [5.05, -82], 0.88, 0.75, 1.6, { ...OAK, faces: { top: BOARD, bottom: SOOT } });
+  stairs(L, { min: [1.9, -82.4], max: [4.2, -81.6], low: 0, high: 1.6, rises: '+x', thick: 0.2, style: DARK_BOARD });
+  L.trim(octagonPlanes(5.05, -82, 0.95, 3.9, 4.05), OAK);
+  L.trimBox([5.4, 1.6, -82.04], [5.86, 3.9, -81.96], DARK_BOARD);
+
+  // The screen before the choir: panelled below, open above, a loft along its top.
+  const zs = -88;
+  for (const [x0, x1] of [[-6, -1.3], [1.3, 6]]) {
+    L.box([x0, 0, zs - 0.1], [x1, 1.2, zs + 0.1], OAK);
+    for (let i = 0; i <= 5; i++) {
+      const x = x0 + 0.06 + ((x1 - x0 - 0.12) * i) / 5;
+      L.box([x - 0.06, 1.2, zs - 0.1], [x + 0.06, 2.6, zs + 0.1], OAK);
+    }
+  }
+  L.box([-6, 2.6, zs - 0.45], [6, 3, zs + 0.45], { ...OAK, faces: { top: BOARD, bottom: CEILING } });
+  banner(L, { axis: 'x', at: zs + 0.45, c: -3.6, top: 2.6, w: 0.7, out: 1 });
+  banner(L, { axis: 'x', at: zs + 0.45, c: 3.6, top: 2.6, w: 0.7, out: 1 });
+
+  // Choir: stalls against the arcade walls, then the altar on its steps and the painted
+  // panels behind it.
+  for (const side of [-1, 1]) {
+    const [b0, b1] = span(side * 5.95, side * 5.8), [s0, s1] = span(side * 5.8, side * 5.3);
+    L.box([b0, 0, -89.9], [b1, 1.9, -88.5], OAK);
+    L.box([s0, 0, -89.9], [s1, 0.5, -88.5], { ...BOARD, faces: { north: OAK, south: OAK } });
+  }
+  altar(L, [-1.6, north + 0.9], [1.6, north + 1.9], 1.1, 0.6);
+  L.box([-3.1, 0.6, north], [3.1, 5.8, north + 0.25], { ...OAK, tint: 0.6, faces: { south: { tex: 'reredos', fit: true } } });
+
+  // Under the south gallery: the font, a table for offerings, the organ.
+  octagon(L, [-3.2, -54], 0.8, 0, 0.16, { ...ASHLAR, tint: 0.9 });
+  octagon(L, [-3.2, -54], 0.34, 0.16, 0.7, { ...ASHLAR, tint: 1.05 });
+  octagon(L, [-3.2, -54], 0.62, 0.7, 1.05, { ...ASHLAR, tint: 1.12 });
+  L.trim(octagonPlanes(-3.2, -54, 0.46, 1.05, 1.06), SOOT);
+  L.box([2.4, 0, south - 0.9], [5.8, 4.4, south], { ...OAK, tint: 0.6, faces: { north: { tex: 'organ', fit: true } } });
+  bench(L, [3.2, south - 1.9], [5, south - 1.5]);
+
+  // West aisle: a tomb under a window, a confessional, a press of books.
+  tomb(L, -11.5, -66.6, '-z');
+  L.box([-12.2, 0, -80.1], [-11, 2.5, -77.9], OAK);
+  L.trimBox([-12.2, 2.5, -80.2], [-10.92, 2.62, -77.8], { ...OAK, tint: 1.15 });
+  bookcase(L, { axis: 'z', at: -12.2, from: -84.4, to: -82.4, out: 1 });
+  picture(L, 'tapestry', { axis: 'z', at: -12.17, c: -70, y0: 1.3, w: 1.7, h: 2.55, out: 1 });
+  picture(L, 'tapestryNight', { axis: 'z', at: -12.17, c: -76, y0: 1.3, w: 1.7, h: 2.55, out: 1 });
+
+  // East aisle: two tombs, a side altar at its north end, stores by the tower door.
+  tomb(L, 11.5, -61, '-z');
+  tomb(L, 11.5, -79, '-z');
+  altar(L, [7.5, north + 0.1], [9.7, north + 0.8], 1);
+  picture(L, 'tapestryNight', { axis: 'x', at: north + 0.03, c: 8.6, y0: 1.5, w: 1.7, h: 2.55, out: 1 });
+  picture(L, 'tapestry', { axis: 'z', at: 12.17, c: -64, y0: 1.3, w: 1.7, h: 2.55, out: -1 });
+  bookcase(L, { axis: 'z', at: 12.2, from: -71, to: -69, out: -1 });
+  crate(L, 11.5, -53, 1.0, 0.15);
+  sacks(L, 11.4, -54.4, 0.3);
+  barrel(L, -7.6, -53.4, 0);
+
+  // Galleries: books along the outer walls, a table to read them at, stores.
+  for (const [side, bays] of [[-1, [-70, -76]], [1, [-58, -70, -76]]]) {
+    for (const z of bays) bookcase(L, { axis: 'z', at: side * 12.2, from: z - 2, to: z + 2, out: -side, y: GALLERY, h: 2 });
+  }
+  table(L, [10.2, -66.6], [11.2, -62], { h: 0.8, y: GALLERY });
+  bench(L, [9.5, -66], [9.9, -62.6], 0.45, GALLERY);
+  crate(L, -11.4, -65.5, 1.0, 0.2, GALLERY);
+  crate(L, -11.5, -64.3, 0.8, -0.3, GALLERY);
+  sacks(L, -11.4, -86, 0.2, GALLERY);
+  // The singers' benches on the south gallery.
+  bench(L, [-4.6, south - 1.2], [-1.2, south - 0.8], 0.45, GALLERY);
+  bench(L, [1.2, south - 1.2], [4.6, south - 0.8], 0.45, GALLERY);
+
+  candles(L, -1.9, -53.6, 0, 6);
+}
+
 export function buildCathedral(L) {
   front(L);
   tower(L, -1);
   tower(L, 1);
   body(L);
+  furnish(L);
 }
 
 export const CATHEDRAL_ZONES = [

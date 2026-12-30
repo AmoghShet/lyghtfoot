@@ -3,6 +3,7 @@ import { RetroRenderer } from './renderer.js';
 import { createTextures } from './textures.js';
 import { createWorldMaterial, createHeldMaterial, setLamps } from './materials.js';
 import { buildMeshes } from './meshes.js';
+import { onSheets } from './atlas.js';
 import { CollisionWorld } from './collision.js';
 import { TUNING } from './tuning.js';
 import { atmosphere, blendAtmosphere } from './atmosphere.js';
@@ -21,8 +22,6 @@ import { settings, changeLookSpeed, toggleInvert } from './settings.js';
 
 const SWORD_REACH = 2.6;   // metres from the eye that a stroke carries
 
-const EMISSIVE = new Set(['glassRed', 'rose', 'furnace', 'lampGlass', 'windowLit']);
-
 const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
 const enterLine = document.querySelector('#gate .enter');
@@ -34,8 +33,13 @@ const materials = new Map();
 function materialFor(key) {
   let material = materials.get(key);
   if (!material) {
-    if (!textures[key]) throw new Error(`No texture named "${key}"`);
-    material = createWorldMaterial(textures[key], EMISSIVE.has(key), textures[key].userData.cutout);
+    if (key.startsWith('sheet:')) {
+      const kind = key.slice(6);
+      material = createWorldMaterial(textures.sheets[kind], kind === 'glow', kind !== 'plain');
+    } else {
+      if (!textures[key] || textures.rects[key]) throw new Error(`No repeating texture named "${key}"`);
+      material = createWorldMaterial(textures[key], false, false);
+    }
     materials.set(key, material);
   }
   return material;
@@ -47,7 +51,7 @@ camera.rotation.order = 'YXZ';
 
 const street = buildWorld();
 scene.add(createSky(textures));
-for (const chunk of street.chunks) scene.add(buildMeshes(chunk, materialFor));
+for (const chunk of street.chunks) scene.add(buildMeshes(onSheets(chunk, textures.rects), materialFor));
 setLamps(street.lamps);
 scene.add(createHalos(street.halos, textures.halo));
 scene.add(createMotes());
@@ -59,7 +63,7 @@ const sword = new Sword(textures);
 const doors = new Doors(world, street.doors);
 const debris = new Debris(scene, createHeldMaterial(textures.plank));
 for (const door of street.doors) {
-  door.view = buildMeshes(door.mesh, materialFor);
+  door.view = buildMeshes(onSheets(door.mesh, textures.rects), materialFor);
   scene.add(door.view);
 }
 

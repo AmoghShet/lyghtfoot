@@ -1,4 +1,8 @@
-import { wall, slab, stairs, ramp, house, shed, paving, crate, lampPost, brazier, wallLantern, candles, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, slab, stairs, ramp, house, shed, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
+
+const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
+const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
 // The east quarter, between the plaza blocks (x = 14) and the east wall (x = 76).
 //
@@ -15,8 +19,8 @@ const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
 const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 6, t: 0.6 };
 const CHAPEL = { x0: 36, x1: 46, z0: -84, z1: -72, eave: 6, t: 0.6 };
 
-const MUD = { tex: 'basket', tile: 2, tint: [0.42, 0.47, 0.42] };
-const GRASS = [0.5, 0.6, 0.44];
+const MUD = { tex: 'earth', tile: 2, tint: [0.62, 0.66, 0.58] };
+const GRASS = 0.9;
 
 function canal(L) {
   const { x0, x1, z0, z1, floor } = CANAL;
@@ -43,7 +47,23 @@ function canal(L) {
 
   // Barges aground on the mud, and two banks of silt to launch from.
   const hull = { ...PLANK, tint: 0.5 };
-  for (const [x, z] of [[59, -14], [63, -47], [59.5, -62], [62.5, -90]]) L.box([x - 1.5, floor, z - 4], [x + 1.5, floor + 1.3, z + 4], hull);
+  [[59, -14], [63, -47], [59.5, -62], [62.5, -90]].forEach(([x, z], i) => {
+    const deck = floor + 1.3;
+    L.box([x - 1.5, floor, z - 4], [x + 1.5, deck, z + 4], { ...hull, faces: { top: { ...PLANK, tint: 0.62 } } });
+    L.box([x - 1.1, deck, z + 2.2], [x + 1.1, deck + 1.1, z + 3.7], DARK_BOARD);
+    if (i % 2 === 0) {
+      crate(L, x - 0.5, z - 2.4, 0.9, 0.2, deck);
+      barrel(L, x + 0.7, z - 0.6, deck);
+    } else {
+      sacks(L, x + 0.3, z - 2, 0.4, deck);
+      barrel(L, x - 0.7, z - 0.2, deck);
+    }
+  });
+  for (let z = -92; z < -4; z += 11) {
+    if (Math.abs(z + 40) < 3) continue;
+    bollard(L, x0 - 0.7, z);
+    bollard(L, x1 + 0.7, z + 5);
+  }
   ramp(L, { min: [x0, -34], max: [x1, -29], low: floor, high: floor + 1.6, rises: '+z', base: floor - 1 }, MUD);
   ramp(L, { min: [x0, -57], max: [x1, -52], low: floor, high: floor + 1.6, rises: '-z', base: floor - 1 }, MUD);
   wallLantern(L, x0, -1.2, -24, 1, 0, { radius: 9 });
@@ -66,7 +86,7 @@ function foundry(L) {
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -44, w: 1.6, y0: walk, y1: walk + 2.4 }] });
-  L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: BRICK, south: BRICK } });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: BRICK, south: BRICK } });
   paving(L, 'basket', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.6);
 
   // Walkway round the walls, with the inside stair up to it.
@@ -92,6 +112,21 @@ function foundry(L) {
   wallLantern(L, ix0, walk + 1.8, -42, 1, 0, { radius: 8, color: CANDLE_LIGHT });
   wallLantern(L, ix1, walk + 1.8, -52, -1, 0, { radius: 8, color: CANDLE_LIGHT });
   wallLantern(L, 38, 3.4, iz1, 0, -1, { radius: 8, color: CANDLE_LIGHT });
+  // The smiths' own things: tools on the walls, anvils, a bench, water to quench in,
+  // coal by the furnaces, chains from the girder.
+  for (const z of [-56, -51, -40]) picture(L, 'toolRack', { axis: 'z', at: ix0 + 0.03, c: z, y0: 1.3, w: 2, h: 1, out: 1 });
+  for (const z of [-56.5, -40]) picture(L, 'toolRack', { axis: 'z', at: ix1 - 0.03, c: z, y0: 1.3, w: 2, h: 1, out: -1 });
+  anvil(L, 36.6, -54.5);
+  anvil(L, 39.4, -52.6);
+  table(L, [27.4, -44.6], [28.4, -40.4], { h: 0.9, goods: ['goodsWares'] });
+  barrel(L, 37.6, -56.2, 0);
+  barrel(L, 46.4, -40.2, 0);
+  barrel(L, 47.2, -40.4, 0);
+  const coal = { tex: 'earth', tile: 2, tint: [0.2, 0.21, 0.2] };
+  L.box([35.4, 0, iz0], [38.6, 0.9, iz0 + 1.6], { ...DARK_BOARD, faces: { top: coal } });
+  sacks(L, 27.6, -47.4, 0.2);
+  for (const x of [33, 38, 44]) L.trimBox([x - 0.03, 4.4, -49.03], [x + 0.03, 7, -48.97], IRONWORK);
+  L.trimBox([37.8, 4.1, -49.2], [38.2, 4.4, -48.8], IRONWORK);
 
   // The flue.
   const f = FLUE;
@@ -107,7 +142,7 @@ function foundry(L) {
 
 function yard(L, rng) {
   // Coal heaps to run up and jump from.
-  const coal = { tex: 'basket', tile: 2, tint: [0.16, 0.17, 0.16] };
+  const coal = { tex: 'earth', tile: 2, tint: [0.2, 0.21, 0.2] };
   ramp(L, { min: [29, -31], max: [33.5, -25], low: 0, high: 2.4, rises: '+x', base: -1 }, coal);
   ramp(L, { min: [33.5, -31], max: [38, -25], low: 0, high: 2.4, rises: '-x', base: -1 }, coal);
   ramp(L, { min: [43, -22], max: [47, -17], low: 0, high: 2, rises: '+x', base: -1 }, coal);
@@ -115,6 +150,16 @@ function yard(L, rng) {
   // Crane: a post and a jib to run along.
   L.box([41.6, 0, -30.4], [42.4, 7, -29.6], { ...PLANK, tint: 0.5 });
   L.box([42.4, 6.4, -30.25], [50, 7, -29.75], { ...PLANK, tint: 0.5 });
+  L.trimBox([48.97, 2.4, -30.03], [49.03, 6.4, -29.97], ROPE);
+  L.trimBox([48.8, 1.9, -30.2], [49.2, 2.4, -29.8], IRONWORK);
+  cart(L, 31.5, -20.5, 0.9, 'sacks');
+  cart(L, 52, -24, -0.4, 'barrels');
+  barrel(L, 28, -13.8, 1.4);
+  barrel(L, 40.4, -21, 0);
+  barrel(L, 41.2, -20.6, 0);
+  sacks(L, 30, -33.5, 0.5);
+  washing(L, [14, -46], [19, -46], 6.4);
+  washing(L, [66, -64], [69, -64], 6);
   // Crates stepping up to the store's roof.
   crate(L, 44, -14, 1.0, 0);
   L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true });
@@ -157,11 +202,19 @@ function store(L) {
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -7, w: 1.4, y0: 3.9, y1: 5.6 }] });
-  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: SOOT, east: BRICK, west: BRICK } });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
   stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 } });
   crate(L, 38.6, -10.5, 1.0, 0.2);
+  for (const x of [38.3, 39.1, 39.9]) barrel(L, x, -2.1, 0);
+  barrel(L, 38.7, -2.2, 0.95);
+  sacks(L, 43.2, -11.6, 0.1);
+  sacks(L, 50.8, -9.5, 1.3);
+  sacks(L, 46.6, -3, 0.4, 3);
+  barrel(L, 50.6, -11.6, 3);
+  L.trimBox([41.97, 2.2, -4.03], [42.03, 6, -3.97], ROPE);
+  L.trimBox([41.8, 1.8, -4.2], [42.2, 2.2, -3.8], IRONWORK);
   crate(L, 46, -11.4, 1.0, 0.4, 3);
   L.box([49.4, 3, -5], [51.2, 4.2, -2.4], { tex: 'crate', fit: true });
   L.lamp(42, 4.4, -7, 9, CANDLE_LIGHT);
@@ -171,9 +224,12 @@ function store(L) {
 }
 
 function graveyard(L, rng) {
-  paving(L, 'basket', [19, -104], [56, -66], 2, GRASS);
+  paving(L, 'grass', [19, -104], [56, -66], 2, GRASS);
   // Low wall along the lane, with gaps.
-  for (const [xa, xb] of [[19, 30], [33, 44], [47, 56]]) L.box([xa, 0, -66.4], [xb, 1.2, -66], { ...ASHLAR, tint: 0.9 });
+  for (const [xa, xb] of [[19, 30], [33, 44], [47, 56]]) {
+    L.box([xa, 0, -66.4], [xb, 1.2, -66], { ...ASHLAR, tint: 0.9 });
+    railings(L, { axis: 'x', at: -66.2, from: xa, to: xb, y: 1.2, h: 1 });
+  }
   // Tombs: slabs and chests of different heights, in rough rows.
   for (let row = 0; row < 4; row++) {
     for (let i = 0; i < 6; i++) {
@@ -181,7 +237,9 @@ function graveyard(L, rng) {
       if (x > CHAPEL.x0 - 2.5 && x < CHAPEL.x1 + 2.5 && z > CHAPEL.z0 - 2.5 && z < CHAPEL.z1 + 2.5) continue;
       // Low enough to step over, or high enough to vault: nothing in between.
       const h = 0.3 + Math.floor(rng() * 3) * 0.45;
-      L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint: 0.85 + rng() * 0.2 });
+      L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint: 0.85 + rng() * 0.2, faces: { top: null } });
+      lay(L, h > 1 ? 'effigy' : 'ledger', [x - 0.5, z - 1.1], [x + 0.5, z + 1.1], h, '-z', 0.95);
+      if (h < 0.5) headstone(L, x, z - 1.5, 0.9 + rng() * 0.4, rng() < 0.5);
     }
   }
   // Two tomb houses, a step each toward the chapel roof.
@@ -191,9 +249,10 @@ function graveyard(L, rng) {
     L.quad('niche', [x - 0.65, 0, z + 3.03], [x + 0.65, 0, z + 3.03], [x + 0.65, 2.6, z + 3.03], [x - 0.65, 2.6, z + 3.03]);
   }
   // A grassed mound to run over.
-  const turf = { tex: 'basket', tile: 2, tint: GRASS };
+  const turf = { tex: 'grass', tile: 2, tint: GRASS };
   ramp(L, { min: [22, -92], max: [29, -86], low: 0, high: 2.2, rises: '+x', base: -1 }, turf);
   ramp(L, { min: [29, -92], max: [36, -86], low: 0, high: 2.2, rises: '-x', base: -1 }, turf);
+  for (const [x, z, h] of [[24.5, -75, 7], [47.5, -89, 8], [33, -101, 6.5], [52.5, -70, 7.5]]) deadTree(L, x, z, h);
   lampPost(L, 32, -68.5);
   lampPost(L, 53, -80);
   lampPost(L, 21, -100);
@@ -203,23 +262,27 @@ function graveyard(L, rng) {
 function chapel(L) {
   const { x0, x1, z0, z1, eave, t } = CHAPEL;
   const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
-  const lancet = (zs) => zs.map((z) => ({ at: z, w: 1.3, y0: 1.2, y1: 3.8 }));
+  const lancet = (zs) => zs.map((z) => ({ at: z, w: 1.3, y0: 1.2, y1: 3.8, arch: true }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
-    openings: [{ at: 41, w: 2, y0: 0, y1: 2.8, door: true }] });
+    openings: [{ at: 41, w: 2, y0: 0, y1: 2.8, door: true, arch: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { north: ASHLAR, top: null } } });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
-  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.25, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: ASHLAR, south: ASHLAR } });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.25, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: ASHLAR, south: ASHLAR } });
   // The stair along the north wall goes down to the tunnel from the crypt (crypt.js).
-  paving(L, 'slab', [x0 + t, -81.5], [x1 - t, z1 - t], 3, 0.6);
-  paving(L, 'slab', [x0 + t, z0 + t], [38, -81.5], 3, 0.6);
-  paving(L, 'slab', [44, z0 + t], [x1 - t, -81.5], 3, 0.6);
+  paving(L, 'slab', [x0 + t, -81.5], [x1 - t, z1 - t], 3, 0.6, 0.035);
+  paving(L, 'slab', [x0 + t, z0 + t], [38, -81.5], 3, 0.6, 0.035);
+  paving(L, 'slab', [44, z0 + t], [x1 - t, -81.5], 3, 0.6, 0.035);
   for (const z of [-80.5, -76]) L.box([x0 + t, 4, z - 0.25], [x1 - t, 4.5, z + 0.25], { ...PLANK, tint: 0.55 });
-  for (const z of [-76.5, -74]) {
-    L.box([x0 + 1.4, 0, z - 0.25], [x0 + 4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
-    L.box([x1 - 4, 0, z - 0.25], [x1 - 1.4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
+  for (const z of [-76.4, -74.6]) {
+    pew(L, x0 + 1.4, x0 + 4, z);
+    pew(L, x1 - 4, x1 - 1.4, z);
   }
-  L.box([40, 0, -80.6], [42, 1.1, -79.7], { ...ASHLAR, tint: 1.1 });
+  altar(L, [40, -80.6], [42, -79.7], 1.1);
+  picture(L, 'ledger', { axis: 'z', at: x0 + t + 0.03, c: -78, y0: 0.6, w: 1, h: 2, out: 1 });
+  picture(L, 'ledger', { axis: 'z', at: x1 - t - 0.03, c: -78, y0: 0.6, w: 1, h: 2, out: -1 });
+  banner(L, { axis: 'x', at: z1 - t, c: 38.4, top: 4.4, w: 0.8, out: -1 });
+  banner(L, { axis: 'x', at: z1 - t, c: 43.6, top: 4.4, w: 0.8, out: -1 });
   L.quad('glassRed', [40.2, 2, z0 + t + 0.04], [41.8, 2, z0 + t + 0.04], [41.8, 5.4, z0 + t + 0.04], [40.2, 5.4, z0 + t + 0.04]);
   candles(L, 38.6, -80.2, 0, 7);
   candles(L, 43.4, -80.2, 0, 7);

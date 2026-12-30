@@ -23,7 +23,7 @@ function faceName(n) {
 }
 
 // Baked light: tops brightest, undersides darkest, walls by compass direction.
-function shadeOf(n) {
+export function shadeOf(n) {
   const wall = 0.8 + 0.12 * Math.abs(n[0]) + (n[2] < 0 ? 0.08 * -n[2] : 0);
   return n[1] >= 0 ? wall + (1 - wall) * n[1] : wall + (0.5 - wall) * -n[1];
 }

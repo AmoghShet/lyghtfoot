@@ -45,7 +45,7 @@ function timberHouse(L, rng, side, zA, zB, floors) {
         ? (roll < 0.55 ? 'timberWindow' : roll < 0.8 ? 'timberBrace' : 'timberPlain')
         : (roll < 0.5 ? 'timberWindow' : roll < 0.8 ? 'timberBrace' : 'timberPlain');
       L.box([x0, f * FLOOR_H, z1 - bayW], [x1, (f + 1) * FLOOR_H, z1], {
-        tex: 'timberPlain', tile: FLOOR_H, tint: 0.85,
+        tex: 'timber', tile: FLOOR_H, tint: 0.85,
         faces: { [street]: { tex: front, fit: true, tint: f === 0 ? 0.86 : 1 }, bottom: SOOT, top: null },
       });
     }

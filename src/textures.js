@@ -1,104 +1,10 @@
 import * as THREE from 'three';
 import { mulberry32 } from './rng.js';
-
-const INK = [18, 22, 14];
-const BONE = [232, 228, 202];
-const STONE = [178, 182, 158];
-const JOINT = [74, 80, 66];
-const STONE_DARK = [112, 118, 100];
-const PLASTER = [172, 176, 152];
-const TIMBER = [36, 38, 28];
-const GROUND = [42, 48, 36];
-const COBBLE = [160, 166, 142];
-const BRICK = [66, 62, 54];
-const BASKET = [124, 120, 100];
-const WOOD = [98, 90, 68];
-const GLASS = [28, 34, 30];
-const SLATE = [56, 62, 54];
-const CRIMSONS = [[204, 24, 38], [152, 12, 26], [238, 62, 62], [112, 8, 20]];
-const EMBERS = [[232, 120, 42], [255, 178, 76], [190, 70, 24], [255, 214, 120]];
-
-const rgb = ([r, g, b], k = 1) =>
-  `rgb(${Math.min(255, r * k) | 0},${Math.min(255, g * k) | 0},${Math.min(255, b * k) | 0})`;
-const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
-const pick = (rng, list) => list[(rng() * list.length) | 0];
-
-function canvas(w, h) {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
-  return [c, g];
-}
-
-// One stone/brick/board: flat fill, blocky wash, light top-left edge, dark bottom-right
-// edge. The ink joint is left on the top and left sides only so neighbours tile.
-function block(g, x, y, w, h, gap, color, seed) {
-  const rng = mulberry32(seed);
-  const bx = x + gap, by = y + gap, bw = w - gap, bh = h - gap;
-  g.save();
-  g.beginPath();
-  g.rect(bx, by, bw, bh);
-  g.clip();
-  g.fillStyle = rgb(color);
-  g.fillRect(bx, by, bw, bh);
-  const blots = 2 + (((bw * bh) / 90) | 0);
-  for (let i = 0; i < blots; i++) {
-    const mw = (2 + rng() * bw * 0.6) | 0, mh = (1 + rng() * bh * 0.5) | 0;
-    g.fillStyle = rng() < 0.55 ? rgba(INK, 0.05 + rng() * 0.12) : rgba(BONE, 0.04 + rng() * 0.1);
-    g.fillRect((bx + rng() * bw - mw / 2) | 0, (by + rng() * bh - mh / 2) | 0, mw, mh);
-  }
-  g.fillStyle = rgba(BONE, 0.16);
-  g.fillRect(bx, by, bw, 1);
-  g.fillRect(bx, by, 1, bh);
-  g.fillStyle = rgba(INK, 0.28);
-  g.fillRect(bx, by + bh - 1, bw, 1);
-  g.fillRect(bx + bw - 1, by, 1, bh);
-  g.restore();
-}
-
-// Running-bond masonry over a W×H region at the origin, seamless in both axes.
-function bond(g, rng, W, H, courseH, minW, maxW, gap, color, vary, joint = INK) {
-  g.fillStyle = rgb(joint);
-  g.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += courseH) {
-    const widths = [];
-    let sum = 0;
-    while (sum < W) {
-      let w = (minW + rng() * (maxW - minW)) | 0;
-      if (W - sum - w < minW) w = W - sum;
-      widths.push(w);
-      sum += w;
-    }
-    let x = (rng() * W) | 0;
-    for (const w of widths) {
-      const k = 1 - vary / 2 + rng() * vary;
-      const seed = (rng() * 1e9) | 0;
-      block(g, x, y, w, courseH, gap, color.map((c) => c * k), seed);
-      block(g, x - W, y, w, courseH, gap, color.map((c) => c * k), seed);
-      x = (x + w) % W;
-    }
-  }
-}
-
-// Equilateral pointed arch: jambs from yBase up to ySpring, then two arcs to the apex.
-function pointedArch(g, x0, x1, yBase, ySpring) {
-  const w = x1 - x0;
-  g.beginPath();
-  g.moveTo(x0, yBase);
-  g.lineTo(x0, ySpring);
-  g.arc(x1, ySpring, w, Math.PI, (Math.PI * 4) / 3, false);
-  g.arc(x0, ySpring, w, (Math.PI * 5) / 3, Math.PI * 2, false);
-  g.lineTo(x1, yBase);
-  g.closePath();
-}
-
-function fillArch(g, x0, x1, yBase, ySpring, style) {
-  pointedArch(g, x0, x1, yBase, ySpring);
-  g.fillStyle = style;
-  g.fill();
-}
+import { INK, BONE, STONE, JOINT, STONE_DARK, PLASTER, TIMBER, GROUND, COBBLE, WOOD, GLASS, SLATE, CRIMSONS, EMBERS, BRICK, BASKET, rgb, rgba, pick, canvas, block, bond, pointedArch, fillArch } from './art/kit.js';
+import { facadePictures } from './art/facades.js';
+import { interiorSurfaces, interiorPictures } from './art/interiors.js';
+import { propPictures } from './art/props.js';
+import { packSheets } from './atlas.js';
 
 function slab(rng) {
   const [c, g] = canvas(128, 128);
@@ -216,50 +122,6 @@ function crate() {
   g.lineWidth = 1;
   g.strokeRect(0.5, 0.5, 31, 31);
   g.strokeRect(4.5, 4.5, 23, 23);
-  return c;
-}
-
-// A plank door with iron straps and a ring, for doors that can be broken down.
-function doorLeaf() {
-  const rng = mulberry32(4471);
-  const [c, g] = canvas(32, 48);
-  for (let i = 0; i < 4; i++) block(g, i * 8, -1, 8, 50, 1, WOOD.map((v) => v * (0.72 + rng() * 0.2)), 900 + i);
-  g.fillStyle = rgb(INK);
-  g.fillRect(0, 0, 1, 48);
-  g.fillRect(31, 0, 1, 48);
-  for (const y of [7, 36]) {
-    g.fillStyle = rgb(TIMBER, 1.5);
-    g.fillRect(0, y, 32, 4);
-    g.fillStyle = rgb(INK);
-    g.fillRect(0, y + 4, 32, 1);
-    g.fillStyle = rgb(STONE_DARK);
-    for (let x = 3; x < 32; x += 8) g.fillRect(x, y + 1, 2, 2);
-  }
-  g.strokeStyle = rgb(STONE_DARK);
-  g.lineWidth = 1;
-  g.strokeRect(24.5, 22.5, 4, 5);
-  return c;
-}
-
-// A small mullioned window in a stone surround; `lit` gives it lamplight behind the glass.
-function smallWindow(lit) {
-  const rng = mulberry32(lit ? 5527 : 5531);
-  const [c, g] = canvas(16, 24);
-  g.fillStyle = rgb(STONE_DARK);
-  g.fillRect(0, 0, 16, 24);
-  g.fillStyle = rgb(INK);
-  g.fillRect(1, 1, 14, 22);
-  const warm = [[236, 190, 108], [214, 160, 84], [250, 214, 140], [190, 132, 66]];
-  for (let y = 2; y < 22; y += 5) {
-    for (let x = 2; x < 14; x += 4) {
-      g.fillStyle = lit ? rgb(pick(rng, warm)) : rgb(GLASS, 0.8 + rng() * 0.5);
-      g.fillRect(x, y, 3, 4);
-    }
-  }
-  g.fillStyle = rgb(INK);
-  g.fillRect(7, 1, 2, 22);
-  g.fillStyle = rgb(STONE, 1.05);
-  g.fillRect(0, 22, 16, 2);
   return c;
 }
 
@@ -724,20 +586,18 @@ function flat() {
 
 function toTexture(source, repeat) {
   const t = new THREE.CanvasTexture(source);
-  const pixels = source.getContext('2d').getImageData(0, 0, source.width, source.height).data;
-  t.userData.cutout = false;
-  for (let i = 3; i < pixels.length; i += 4) {
-    if (pixels[i] < 128) {
-      t.userData.cutout = true;
-      break;
-    }
-  }
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
   t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
   return t;
 }
 
+// Pictures that give off their own light: drawn at full brightness whatever lamps are near.
+const GLOWING = new Set(['glassRed', 'rose', 'furnace', 'lampGlass', 'glowLancets', 'glowPanes']);
+
+// Every texture by name. Surfaces that repeat are textures of their own; pictures that
+// fit one surface are also packed onto shared sheets (`sheets`, with `rects` saying where
+// each went), which is how the world draws them.
 export function createTextures() {
   const rng = mulberry32(1887);
   const tiled = {
@@ -750,11 +610,17 @@ export function createTextures() {
     gothicWindow: gothicWindow(rng), gothicDoor: gothicDoor(rng), niche: niche(rng),
     gateArch: gateArch(rng), glassRed: glassRed(rng), rose: rose(rng), furnace: furnace(rng),
     lampGlass: lampGlass(), banner: banner(), wheel: wheel(), debris: debris(rng),
-    crate: crate(), halo: halo(), blade: blade(rng), doorLeaf: doorLeaf(),
-    windowDark: smallWindow(false), windowLit: smallWindow(true),
+    crate: crate(), halo: halo(), blade: blade(rng),
+    ...facadePictures(), ...interiorPictures(), ...propPictures(),
   };
+  // The plain timber bay also repeats, for the sides of timber houses.
+  Object.assign(tiled, { timber: fitted.timberPlain }, interiorSurfaces(mulberry32(2203)));
+
   const out = {};
   for (const [name, source] of Object.entries(tiled)) out[name] = toTexture(source, true);
   for (const [name, source] of Object.entries(fitted)) out[name] = toTexture(source, false);
+  const { sheets, rects } = packSheets(fitted, GLOWING);
+  out.rects = rects;
+  out.sheets = Object.fromEntries(Object.entries(sheets).map(([kind, sheet]) => [kind, toTexture(sheet, false)]));
   return out;
 }

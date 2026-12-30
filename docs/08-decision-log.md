@@ -57,3 +57,15 @@ Made without the designer present; each is easy to reverse.
 - **The east tower has a door onto the nave roof at 17.6 m.** This is a second way onto the roof, by a long kick climb. The original way (a jump round a tower from the plaza roofs) is untouched. If the roof should have only the one way, remove the doorway.
 - **Lamp light is blocked by walls and worked out per surface.** Reason: interiors would otherwise glow through their walls. The look of the old slice is unchanged where lamps were already in the open.
 - **The speed model was left alone.** The research proposes one (see open questions). It changes how the game feels, so it waits for a playtest.
+
+## The dressing pass (30 December 2026)
+
+The city expansion was rejected on sight as bland, empty and unlike the first slice. Decisions made in fixing it:
+
+- A space is finished when it is dressed to the first slice's standard, not when its layout and routes work. The standard is written down in `10-sandbox.md` under Dressing.
+- Fitted pictures are packed onto shared sheets. This was done so that adding about 45 pictures would not add draw calls; it lowered them.
+- Arches are solid. An arched opening is narrower at the top than the square one it replaced. Every scripted route still passes, including both tower climbs.
+- Furniture is solid. Benches, tables, tombs, barrels, booths and chimneys are obstacles and platforms like anything else. Two props were moved because they stood on a route's line; no route check was changed.
+- The organ is under the south gallery, not on it, so that it does not make the roof beams easier to reach.
+- Painted windows that glow are a separate lit picture laid over a dark window, so the stone round them still takes lamp light and fog.
+

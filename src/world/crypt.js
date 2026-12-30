@@ -1,4 +1,4 @@
-import { stairs, candles, wallLantern, ASHLAR, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { stairs, candles, wallLantern, picture, lay, ASHLAR, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
 
 // Under the street: a crypt beneath the north half of the nave, and a tunnel from it to
 // the burial chapel in the graveyard. Nothing above ground shows that the two are joined.
@@ -61,8 +61,14 @@ export function buildCrypt(L) {
     }
   }
   for (const [x, z] of [[-5.6, -91], [-5.6, -78.5], [4.6, -91], [4.6, -77]]) {
-    L.box([x, FLOOR, z - 1.1], [x + 1, FLOOR + 0.9, z + 1.1], { ...ASHLAR, tint: 0.95 });
+    L.box([x, FLOOR, z - 1.1], [x + 1, FLOOR + 0.9, z + 1.1], { ...ASHLAR, tint: 0.95, faces: { top: null } });
+    lay(L, 'effigy', [x, z - 1.1], [x + 1, z + 1.1], FLOOR + 0.9, '-z');
   }
+  // The older dead, stacked in the walls.
+  for (const z of [-95, -86.5, -74.5]) picture(L, 'ossuary', { axis: 'z', at: h.x0 + 0.03, c: z, y0: FLOOR + 0.4, w: 2, h: 2, out: 1 });
+  for (const z of [-94.5, -86, -74.5]) picture(L, 'ossuary', { axis: 'z', at: h.x1 - 0.03, c: z, y0: FLOOR + 0.4, w: 2, h: 2, out: -1 });
+  for (const x of [-3.5, 3.5]) picture(L, 'ossuary', { axis: 'x', at: h.z1 - 0.03, c: x, y0: FLOOR + 0.4, w: 2, h: 2, out: -1 });
+  for (const x of [12, 23, 34]) picture(L, 'ossuary', { axis: 'x', at: UP.z0 + 0.03, c: x, y0: FLOOR + 0.5, w: 1.4, h: 1.4, out: 1, tint: 0.8 });
   candles(L, 0, -92, FLOOR, 7);
   candles(L, 0, -76, FLOOR, 7);
   wallLantern(L, h.x0, FLOOR + 2, -84, 1, 0, { radius: 7, color: CANDLE_LIGHT });
