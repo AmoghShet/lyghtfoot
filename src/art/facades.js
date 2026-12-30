@@ -40,6 +40,15 @@ function mouldedArch(g, x0, x1, yBase, ySpring, rise, light) {
   }
 }
 
+// Dirt follows water: streaks down the wall under a sill or a ledge.
+function streaks(g, rng, x, w, y, reach) {
+  for (let i = 0; i < 5; i++) {
+    const sx = (x + rng() * w) | 0, len = (reach * (0.35 + rng() * 0.65)) | 0;
+    g.fillStyle = rgba(INK, 0.1 + rng() * 0.12);
+    g.fillRect(sx, y, 2 + ((rng() * 2) | 0), len);
+  }
+}
+
 // Small leaded panes over whatever region is clipped.
 function panes(g, rng, x, y, w, h, pw, ph, colours, k = 1) {
   for (let py = y; py < y + h; py += ph) {
@@ -109,6 +118,54 @@ function stoneBay(seed, ground) {
   course(g, STONE);
   if (ground) plinth(g, STONE_DARK);
   lancets(g, rng, false);
+  streaks(g, rng, LANCETS.x - 2, LANCETS.w + 4, LANCETS.y + LANCETS.h + 6, ground ? 8 : 20);
+  streaks(g, rng, 0, S, 11, 14);
+  return c;
+}
+
+// A window walled up and never reopened: its outline still shows.
+function stoneBlocked(seed) {
+  const rng = mulberry32(seed);
+  const [c, g] = canvas(S, S);
+  ashlarField(g, rng, S, S);
+  course(g, STONE);
+  const { x, y, w, h } = LANCETS;
+  mouldedArch(g, x, x + w, y + h - 2, y + 32, 30, rgb(STONE, 1.1));
+  const [infill, ig] = canvas(S, S);
+  ashlarField(ig, mulberry32(seed + 1), S, S);
+  g.save();
+  archedOpening(g, x + 6, x + w - 6, y + h - 2, y + 34, 24);
+  g.clip();
+  g.drawImage(infill, 9, 5);
+  g.fillStyle = rgba(INK, 0.22);
+  g.fillRect(0, 0, S, S);
+  g.restore();
+  g.fillStyle = rgb(STONE, 1.14);
+  g.fillRect(x - 4, y + h - 2, w + 8, 5);
+  g.fillStyle = rgb(INK);
+  g.fillRect(x - 4, y + h + 3, w + 8, 1);
+  streaks(g, rng, x - 2, w + 4, y + h + 4, 20);
+  return c;
+}
+
+// The opening in a gable through which goods are swung into the loft.
+function loftHatch() {
+  const [c, g] = canvas(36, 52);
+  g.fillStyle = rgb(INK);
+  g.fillRect(0, 0, 36, 52);
+  g.fillStyle = rgb(WOOD, 0.55);
+  g.fillRect(1, 1, 34, 50);
+  g.fillStyle = rgb([14, 16, 12]);
+  g.fillRect(5, 5, 26, 43);
+  g.fillStyle = rgb(WOOD, 0.8);
+  g.fillRect(1, 46, 34, 5);
+  g.fillStyle = rgb(INK);
+  g.fillRect(1, 45, 34, 1);
+  // A sack waiting on the sill, and the rope it came up on.
+  g.fillStyle = rgb([150, 142, 112]);
+  g.fillRect(10, 34, 13, 12);
+  g.fillStyle = rgb([92, 86, 62]);
+  g.fillRect(17, 5, 1, 29);
   return c;
 }
 
@@ -296,6 +353,10 @@ function brickBay(seed) {
   brickField(g, rng, S, S);
   course(g, STONE_DARK);
   casement(g, rng, false);
+  streaks(g, rng, CASEMENT.x - 4, CASEMENT.w + 8, CASEMENT.y + CASEMENT.h + 7, 22);
+  // Soot above the window, where the smoke comes out.
+  g.fillStyle = rgba(INK, 0.16);
+  g.fillRect(CASEMENT.x + 4, 12, CASEMENT.w - 8, CASEMENT.y - 24);
   wash(g, rng, 0, 0, S, S, 7, 1.5);
   return c;
 }
@@ -360,6 +421,7 @@ export function facadePictures() {
     stoneBay: stoneBay(6101, false), stoneBayG: stoneBay(6103, true),
     stoneSlit: stoneSlit(6107, false), stoneSlitG: stoneSlit(6109, true),
     stoneShop: stoneShop(6113), stoneBricked: stoneBricked(6121), stoneNiche: stoneNiche(6127),
+    stoneBlocked: stoneBlocked(6173), loftHatch: loftHatch(),
     stoneGate: gateway(6129, ashlarField, rgb(STONE, 1.1), STONE),
     brickBay: brickBay(6131), brickPlain: brickPlain(6133),
     brickArch: gateway(6143, brickField, rgb(BRICK, 1.7), STONE_DARK),

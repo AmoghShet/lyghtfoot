@@ -1,4 +1,5 @@
-import { wall, slab, stairs, ramp, houses, shed, scaffold, oriel, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
 
@@ -179,13 +180,14 @@ function yard(L, rng) {
 
   // Houses along Back Lane and the east wall, and the first store.
   houses(L, rng, [
-    [19, -48, 26, -36, 3, 'brick', 'z'], [19, -62, 26, -48, 2, 'stone', 'z'],
+    // (the two on Back Lane have the foundry against their backs)
+    [19, -48, 26, -36, 3, 'brick', 'x', { bare: ['east'] }], [19.3, -62, 26, -48, 2, 'stone', 'z', { bare: ['east'] }],
     [20, -13, 33, -1, 2, 'brick', 'x'],
     // wall row: their backs are against the city wall
-    [69, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'z', { bare: ['east'], jetty: ['west'] }],
+    [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
     [69, -46, 76, -34, 3, 'stone', 'flat', { bare: ['east'] }], [69, -58, 76, -46, 2, 'brick', 'z', { bare: ['east'] }],
-    [69, -70, 76, -58, 3, 'brick', 'flat', { bare: ['east'] }], [69, -82, 76, -70, 4, 'stone', 'flat', { bare: ['east'] }],
-    [69, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
+    [68.7, -70, 76, -58, 3, 'brick', 'flat', { bare: ['east'] }], [69, -82, 76, -70, 4, 'stone', 'flat', { bare: ['east'] }],
+    [69.35, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
   ]);
   scaffold(L, { axis: 'z', at: 69, from: -81.4, out: -1, stages: [4.4, 8.4, 12.4], depth: 1.4 });
   oriel(L, { axis: 'z', at: 69, c: -40, out: -1 });
@@ -195,7 +197,7 @@ function yard(L, rng) {
   shed(L, [33, -8], [35.5, -4]);
   shed(L, [67.4, -54], [69, -50]);
   shed(L, [17.6, -12], [20, -8]);
-  shed(L, [19, -64.4], [23, -62]);
+  shed(L, [19.3, -64.4], [23.3, -62]);
   lampPost(L, 16.5, 0);
   lampPost(L, 16.5, -42);
   lampPost(L, 54, -8);

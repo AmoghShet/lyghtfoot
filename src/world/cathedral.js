@@ -1,5 +1,5 @@
 import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, picture, lay, paving, octagon, octagonPlanes, crate, scaffold, shed, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
-import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, OAK, BOARD, DARK_BOARD } from './props.js';
+import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, booth, OAK, BOARD, DARK_BOARD } from './props.js';
 import { CATHEDRAL_Z } from './core.js';
 import { CRYPT_HOLES } from './crypt.js';
 
@@ -341,6 +341,8 @@ function outside(L) {
       if (i % 2 === 0) picture(L, 'niche', { axis: 'z', at: side * 14.23, c: z, y0: 0.6, w: 1.1, h: 2.2, out: side });
       const [g0, g1] = span(side * 13, side * 13.8);
       L.trimBox([g0, 9.05, z + 2.9], [g1, 9.25, z + 3.1], { ...ASHLAR, tint: 0.8 });
+      // A pinnacle on every buttress except the two that are steps to the aisle roof.
+      if (z !== -64 && z !== -82) L.pyramid([side * 13.6, z], 0.6, 7.8, 3.2, ASHLAR);
     });
     // Clerestory: a strip up the wall over every pier, a corbel course under the eave.
     const [c0, c1] = span(side * 7, side * 7.14);
@@ -348,6 +350,10 @@ function outside(L) {
     L.trimBox([c0, eave - 0.4, north], [c1, eave - 0.1, south], { ...ASHLAR, tint: 1.16 });
     wallLantern(L, side * 13, 4.6, -74.7, side, 0, { radius: 8 });
   }
+  // Traders' booths in the bays of the west aisle that have no window to climb through.
+  booth(L, [-15.2, -57], [-13, -53], 'west', 'goodsWares', 2.9);
+  booth(L, [-15.2, -63], [-13, -59], 'west', 'goodsFood', 2.9);
+
   // The masons' corner, north-east: their lodge, cut stone, and a scaffold on the aisle.
   shed(L, [13, -95], [15.6, -91], 3.2);
   for (const [x, z, s] of [[16.6, -93.6, 0.9], [16.4, -92.2, 0.7], [17.5, -93.2, 0.8]]) L.box([x - s / 2, 0, z - s / 2], [x + s / 2, s, z + s / 2], { tex: 'ashlar', tile: 2, tint: 1.1 });

@@ -181,6 +181,21 @@ The outer wall is still what keeps the player in the city. The research on real 
 | Culvert | Canal bed, west wall | Up through the foundry floor | The foundry's drain |
 | Dry well | The well in the cloister | Cathedral crypt | Down only: the shaft is 4.3 m and cannot be jumped out of |
 
+**Streets, from the town research**
+
+`research/gothic-town-reference.md` gives three things plain rows lack: an irregular steep skyline, a cluttered band at the foot of the walls, and squares with something standing in them. What was built from it:
+
+| Finding | In the city |
+|---|---|
+| Irregular skyline and building line | Roofs pitched at about 44 degrees (were 33); some houses turned gable-on to the lane; fronts set 0.2 to 0.4 m forward of or behind their neighbours |
+| Hatch stacks | A loft hatch and a hoist beam in every gable that faces a street |
+| Wear follows water | Streaks under sills and string courses, soot over brick windows, a walled-up window on some fronts |
+| The street-edge band | Shop bays have a counter out under a lean-to roof; walled-up doorways keep their steps; cellar lights have a sloping iron grating; casks stand by gates. All solid |
+| An occupied square | The market hall and booths were already there; a market cross stands at the square's corner |
+| The cathedral's flanks | Pinnacles on every buttress that is not a step to the aisle roof; traders' booths in the two bays of the west aisle that have no window |
+
+The research also says to keep doors, windows and storeys at their real sizes (doors under 2 m, storeys of 2.6 to 3.7 m). That was not followed: the plaza's 4 m storey is the scale that was asked for.
+
 **Rules added**
 
 - A gate is a solid that a sword cannot break. It is held by a wooden bar on its far side; the bar is a door like any other. From the near side the gate is in the way of the stroke, so the bar cannot be reached. This uses the rule doors already had: a stroke does not pass through something solid.

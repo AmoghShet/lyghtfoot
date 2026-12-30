@@ -1,4 +1,5 @@
-import { wall, slab, stairs, slopePlanes, house, houses, shed, scaffold, oriel, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { house, houses, oriel } from './houses.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
@@ -23,20 +24,21 @@ const WALK = 3.5;
 function rows(L, rng) {
   houses(L, rng, [
     // east row, backing onto Back Lane
-    [-27, -9, -19, -1, 3, 'stone', 'flat'], [-27, -16, -19, -9, 2, 'brick', 'z'],
-    [-27, -29.5, -19, -20, 3, 'stone', 'flat'], [-27, -39, -19, -29.5, 2, 'brick', 'z'], [-27, -47, -19, -39, 3, 'dark', 'flat'],
+    // (their fronts do not line up: each stands a little forward of or behind its neighbour)
+    [-27, -9, -18.7, -1, 3, 'stone', 'flat'], [-27, -16, -19.3, -9, 2, 'brick', 'z'],
+    [-27, -29.5, -18.6, -20, 3, 'stone', 'flat'], [-27, -39, -19, -29.5, 2, 'brick', 'z'], [-27, -47, -19.4, -39, 3, 'dark', 'flat'],
     // west row
-    [-66, -9, -58, -1, 4, 'stone', 'flat'], [-66, -22, -58, -9, 3, 'brick', 'z'],
-    [-66, -39, -58, -26, 4, 'stone', 'flat'], [-66, -47, -58, -39, 3, 'dark', 'z'],
+    [-66.3, -9, -58, -1, 4, 'stone', 'flat'], [-65.7, -22, -58, -9, 3, 'brick', 'z'],
+    [-66.2, -39, -58, -26, 4, 'stone', 'flat'], [-65.8, -47, -58, -39, 3, 'dark', 'x'],
     // south row
-    [-58, -9, -48, -1, 2, 'plaster', 'x', { jetty: ['north'] }], [-48, -9, -38, -1, 3, 'brick', 'x'], [-34, -9, -27, -1, 2, 'plaster', 'x', { jetty: ['north'] }],
+    [-58, -9, -48, -1, 2, 'plaster', 'x', { jetty: ['north'] }], [-48, -9.3, -38, -0.6, 3, 'brick', 'x'], [-34, -9, -27, -1, 2, 'plaster', 'x', { jetty: ['north'] }],
     // north row
-    [-58, -47, -46, -39, 2, 'brick', 'x'], [-42, -47, -34, -39, 4, 'stone', 'flat'], [-34, -47, -27, -39, 3, 'plaster', 'x', { jetty: ['south'] }],
+    [-58, -47.4, -46, -39, 2, 'brick', 'x'], [-42, -46.6, -34, -39, 4, 'stone', 'flat'], [-34, -47, -27, -39, 3, 'plaster', 'x', { jetty: ['south'] }],
     // wall row: their backs are against the city wall
-    [-76, -20, -70, -10, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -30, -70, -20, 2, 'plaster', 'z', { bare: ['west'], jetty: ['east'] }],
-    [-76, -40, -70, -30, 3, 'stone', 'flat', { bare: ['west'] }], [-76, -50, -70, -40, 4, 'stone', 'flat', { bare: ['west'] }],
-    [-76, -62, -70, -50, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -72, -70, -62, 2, 'brick', 'z', { bare: ['west'] }],
-    [-76, -82, -70, -72, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -92, -70, -82, 3, 'stone', 'flat', { bare: ['west'] }],
+    [-76, -20, -69.7, -10, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -30, -70, -20, 2, 'plaster', 'x', { bare: ['west'], jetty: ['east'] }],
+    [-76, -40, -70.3, -30, 3, 'stone', 'flat', { bare: ['west'] }], [-76, -50, -69.6, -40, 4, 'stone', 'flat', { bare: ['west'] }],
+    [-76, -62, -70.2, -50, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -72, -70, -62, 2, 'brick', 'z', { bare: ['west'] }],
+    [-76, -82, -69.75, -72, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -92, -70.35, -82, 3, 'stone', 'flat', { bare: ['west'] }],
   ]);
 
   // Rooms bridging the two passages into the square.
@@ -76,8 +78,8 @@ function rows(L, rng) {
   oriel(L, { axis: 'z', at: -58, c: -5, out: 1 });
   oriel(L, { axis: 'x', at: -39, c: -38, out: 1 });
   oriel(L, { axis: 'x', at: -1, c: -23, out: 1 });
-  oriel(L, { axis: 'x', at: -47, c: -23, out: -1, tint: 0.82 });
-  oriel(L, { axis: 'z', at: -70, c: -45, out: 1 });
+  oriel(L, { axis: 'x', at: -47, c: -23.4, out: -1, tint: 0.82 });
+  oriel(L, { axis: 'z', at: -69.6, c: -45, out: 1 });
 
   // The kennel: a line of flags down the middle of each lane, for the water.
   paving(L, 'slab', [-68.4, -56], [-67.6, 4], 3, 0.6, 0.024);
@@ -156,7 +158,12 @@ function marketHall(L) {
   banner(L, { axis: 'x', at: z1, c: xm, top: eave + 3.6, w: 1.1, out: 1 });
   banner(L, { axis: 'x', at: z0, c: xm, top: eave + 3.6, w: 1.1, out: -1 });
   well(L, -30.5, -34.5);
-  cart(L, -31.5, -13.5, 2.2, 'barrels');
+  cart(L, -37.2, -11.2, 1.9, 'barrels');
+  // The market cross at the corner of the square: three steps and a shaft.
+  [[1.4, 0, 0.25, 0.92], [1.1, 0.25, 0.5, 1], [0.8, 0.5, 0.75, 1.06]].forEach(([r, y0, y1, tint]) => octagon(L, [-32.6, -11.4], r, y0, y1, { ...ASHLAR, tint }));
+  octagon(L, [-32.6, -11.4], 0.28, 0.75, 4.2, { tex: 'ashlar', tile: 2.4 });
+  octagon(L, [-32.6, -11.4], 0.5, 4.2, 4.5, { ...ASHLAR, tint: 1.1 });
+  L.pyramid([-32.6, -11.4], 0.34, 4.5, 0.9, ASHLAR);
   barrel(L, -52.8, -31.2, 0);
   barrel(L, -52.9, -16.6, 0);
   barrel(L, -52.2, -16.9, 0);
@@ -191,11 +198,11 @@ function cloister(L, rng) {
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
-  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'] });
+  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false });
   // The west range stands a little taller than a run-up reaches without extra speed.
-  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z' });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z' });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z' });
+  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false });
   L.box([w1, 4, -75], [-20, 8, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the

@@ -82,4 +82,6 @@ Feedback after the dressing pass: the cathedral inside was right, but the rest w
 - Flying buttresses were left off the cathedral. A flyer that can be run up would make the roof easy.
 - The first flight of scaffold on the cathedral's north-east aisle reaches the aisle roof, which could already be reached from a gallery window. It does not reach the nave roof.
 - A check for surfaces lying in one plane was added after a tower floor flickered against the ground. It found 105 such places; the city now has none that can be seen.
+- The town research recommends true-size doors, windows and storeys as the cue that stops boxes reading as models. The city keeps the plaza's larger scale instead, because that scale is the one that was approved by eye; the research's other findings (skyline, street-edge band, wear, occupied squares) were built.
+- House-building code moved out of `kit.js` into `houses.js`, so that houses can use props.
 

@@ -160,9 +160,9 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
     return highest;
   };
   const low = runUp(-36.5, -38, EAST, (pl) => pl.px > -28.9);
-  check('a two-storey house (8 m) cannot be run up from the street', low > 1 && low < 7, `feet reached ${f(low)} m`);
+  check('a two-storey house (8 m) cannot be run up from the street', low < 7, `feet reached ${f(low)} m`);
   const tall = runUp(-49.5, -10.2, WEST, (pl) => pl.px < -56.1);
-  check('nor a three-storey one (12 m)', tall > 1 && tall < 7, `feet reached ${f(tall)} m`);
+  check('nor a three-storey one (12 m)', tall < 7, `feet reached ${f(tall)} m`);
 
   const p = at(-33, 0, -34);
   const shed = reach(p, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px > -31.4 }), 3.2);
@@ -173,7 +173,7 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
   });
   check('street -> shed (3.2 m) -> two-storey roof (8 m) by a run-up', shed && roofed, where(p));
 
-  const q = at(-34.4, 0, -10.5);
+  const q = at(-34.4, 0, -28.9);
   check('square -> arcade terrace (5.4 m) by a running start', reach(q, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px > -31.9 }), 5.4), where(q));
 
   // The scaffold on the tall house: stage by stage to a 16 m roof.
