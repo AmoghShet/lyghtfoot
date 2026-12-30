@@ -131,6 +131,8 @@ function turret(L, f, c) {
 // The lower walk where a lane runs under it: carried on deep arches, as town walls
 // often were. The recesses hold whatever the watch and the neighbours keep there.
 function arcade(L, f, centres) {
+  // The ground stops at the wall's face; under the arches the wall lays its own floor.
+  f.box(L, [centres[0] - 3, centres[centres.length - 1] + 3], [0, 1.8], [-1, 0], { ...SLAB, tint: 0.7, show: ['top'] });
   wall(L, { axis: f.axis, at: f.d(0.9), from: centres[0] - 3, to: centres[centres.length - 1] + 3, y0: 0, y1: GATE_TOP, thick: 1.8,
     style: { ...ASHLAR, tint: 0.92, faces: { top: { ...SLAB, tint: 0.85 } } },
     openings: centres.map((a) => ({ at: a, w: 4.4, y0: 0, y1: 9.6, arch: true })) });
@@ -155,6 +157,17 @@ function arcade(L, f, centres) {
       banner(L, { axis: f.axis, at: f.d(1.8), c: a, top: 7, w: 1.2, out: -f.out });
     }
   });
+}
+
+// Merlons along the open edge of the lower walk, the size and spacing of the gatehouse's:
+// a metre wide, a metre apart, at every even metre. `gaps` are stretches of the edge
+// with none: where a tower stands on it, and where a stair or a roof comes up to it,
+// since a merlon there would put the walk out of reach of whoever climbs that way.
+function battlement(L, f, [a0, a1], gaps = []) {
+  for (let a = Math.ceil((a0 + 0.5) / 2) * 2; a <= a1 - 0.5; a += 2) {
+    if (gaps.some(([g0, g1]) => a + 0.5 > g0 && a - 0.5 < g1)) continue;
+    f.box(L, [a - 0.5, a + 0.5], [0, 0.5], [GATE_TOP, GATE_TOP + 0.8], ASHLAR);
+  }
 }
 
 // A run of curtain with a stair inside its thickness: from a gated doorway on the lower
@@ -251,6 +264,15 @@ export function buildPerimeter(L) {
       picture(L, 'stoneSlit', { axis: f.axis, at: f.d(3.97), c: a, y0: 15, w: 3.4, h: 3.4, out: -f.out, tint: 0.74 });
     }
   }
+  // The parapet: on every side, from corner tower to corner tower. The gatehouse has
+  // its own, in the same rhythm.
+  const HEAD = [7.9, 10.4];   // where the north flight comes up
+  const towerGaps = (f) => towers.filter(([g]) => g === f).map(([, c]) => [c - WALL_TOWER.half, c + WALL_TOWER.half]);
+  battlement(L, W, [north + TOWER, south - TOWER], towerGaps(W));
+  battlement(L, E, [north + TOWER, south - TOWER], towerGaps(E));
+  battlement(L, N, [west + TOWER, east - TOWER], [...towerGaps(N), HEAD]);
+  battlement(L, S, [west + TOWER, -BLOCK_BACK], [...towerGaps(S), [-16.4, -BLOCK_BACK]]);   // the guardroom's roof
+  battlement(L, S, [BLOCK_BACK, east - TOWER], towerGaps(S));
   for (const [f, c] of towers) wallTower(L, f, c);
   for (const [f, c] of turrets) turret(L, f, c);
   for (const [f, centres] of arcades) arcade(L, f, centres);

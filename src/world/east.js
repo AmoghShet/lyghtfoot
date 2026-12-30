@@ -1,4 +1,4 @@
-import { wall, octagon, octagonPlanes, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, octagon, octagonPlanes, slab, stairs, prop, brace, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
 import { east, canalFrame, foundryFrame, draw, grown, GROWTH } from './plan.js';
 import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
@@ -38,9 +38,10 @@ function canal(L) {
   // The west quay wall, with the mouth of the foundry's culvert in it. The culvert is
   // drawn with the foundry; this is where it comes out, in the canal's own plan.
   const m0 = canalFrame.zBack(foundryFrame.z(CULVERT.z0)), m1 = canalFrame.zBack(foundryFrame.z(CULVERT.z1));
-  L.box([x0 - 0.5, floor, z0], [x0, 0, m0], { ...quay, show: ['east'] });
-  L.box([x0 - 0.5, floor, m1], [x0, 0, z1], { ...quay, show: ['east'] });
+  L.box([x0 - 0.5, floor, z0], [x0, 0, m0], { ...quay, show: ['east', 'south'] });
+  L.box([x0 - 0.5, floor, m1], [x0, 0, z1], { ...quay, show: ['east', 'north'] });
   L.box([x0 - 0.5, -1, m0], [x0, 0, m1], { ...quay, show: ['east', 'bottom'] });
+  L.box([x0 - 0.5, floor - 1, m0], [x0, floor, m1], { ...SLAB, tint: 0.5, show: ['top'] });
   L.box([x1, floor, z0], [x1 + 0.5, 0, z1], { ...quay, show: ['west'] });
   L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
   L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
@@ -120,11 +121,20 @@ function foundry(L) {
   const ix0 = x0 + t, ix1 = x1 - t, iz0 = z0 + t, iz1 = z1 - t;
   const grating = { ...PLANK, tint: 0.5, faces: { bottom: SOOT } };
   slab(L, [ix0, iz0], [ix1, iz1], walk - 0.3, walk, grating, [[ix0 + 1.6, iz0 + 1.6, ix1 - 1.6, iz1 - 1.6]]);
-  stairs(L, { min: [30, iz1 - 3.2], max: [38, iz1 - 1.6], low: 0, high: walk, rises: '+x', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['north', 'south'] });
+  stairs(L, { min: [30, iz1 - 3.2], max: [38, iz1 - 1.6], low: 0, high: walk, rises: '+x', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['north', 'south'], on: 0 });
   L.box([38, walk - 0.3, iz1 - 3.2], [39.6, walk, iz1 - 1.6], grating);
   // Outside stair on the east wall, up to the walkway door.
   L.box([x1, walk - 0.3, -46], [x1 + 1.6, walk, -42], grating);
-  stairs(L, { min: [x1, -54], max: [x1 + 1.6, -46], low: 0, high: walk, rises: '+z', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['east'] });
+  stairs(L, { min: [x1, -54], max: [x1 + 1.6, -46], low: 0, high: walk, rises: '+z', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['east'], on: 0 });
+  // What carries them: posts under the landings' free corners, and brackets off the
+  // walls under the walkway, between the furnaces and clear of the doors.
+  const carry = { ...PLANK, tint: 0.4 }, deck = walk - 0.3;
+  prop(L, x1 + 1.53, -42.07, 0, deck, [[0, -1], [-1, 0]], carry);
+  prop(L, 39.53, iz1 - 3.13, 0, deck, [[-1, 0], [0, 1]], carry);
+  for (const x of [28, 38, 49]) brace(L, [x, deck - 1.3, iz0], [x, deck, iz0 + 1.3], carry);
+  for (const x of [28, 32, 36, 40, 44, 48]) brace(L, [x, deck - 1.3, iz1], [x, deck, iz1 - 1.3], carry);
+  for (const z of [-58, -54, -50, -46, -42, -38]) brace(L, [ix0, deck - 1.3, z], [ix0 + 1.3, deck, z], carry);
+  for (const z of [-56, -52, -48, -40]) brace(L, [ix1, deck - 1.3, z], [ix1 - 1.3, deck, z], carry);
 
   // Girder, furnaces, vats.
   L.box([ix0, 7, -49.3], [ix1, 7.6, -48.7], IRONWORK);
@@ -279,7 +289,7 @@ function store(L) {
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
-  stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 }, open: ['north'] });
+  stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 }, open: ['north'], on: 0 });
   crate(L, 38.6, -10.5, 1.0, 0.2);
   for (const x of [38.3, 39.1, 39.9]) barrel(L, x, -2.1, 0);
   barrel(L, 38.7, -2.2, 0.95);

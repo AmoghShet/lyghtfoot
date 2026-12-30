@@ -130,15 +130,20 @@ function raiseWall(L, { axis, at, from, to, y0, y1, thick, style, openings = [] 
   // Work upward in bands between the heights where any opening starts or stops; in each
   // band the wall is whatever lies between the openings that pass through it.
   const levels = [...new Set([y0, y1, ...cuts.flatMap((c) => [c.y0, c.y1])])].sort((p, q) => p - q);
+  // A wall's top is often left undrawn because nothing looks down on it. Below the top
+  // the same face is the sill of whatever opening lies over it, and is seen.
+  const sills = style && style.faces && style.faces.top === null;
+  const under = sills ? { ...style, faces: { ...style.faces, top: {} } } : style;
   let pending = null;
   const flush = () => {
     if (!pending) return;
+    const drawn = pending.y1 < y1 - 1e-6 ? under : style;
     let cursor = from;
     for (const cut of pending.cuts) {
-      if (cut.a0 - cursor > 1e-6) L.box(...along(axis, cursor, cut.a0, b0, b1, pending.y0, pending.y1), style);
+      if (cut.a0 - cursor > 1e-6) L.box(...along(axis, cursor, cut.a0, b0, b1, pending.y0, pending.y1), drawn);
       cursor = Math.max(cursor, cut.a1);
     }
-    if (to - cursor > 1e-6) L.box(...along(axis, cursor, to, b0, b1, pending.y0, pending.y1), style);
+    if (to - cursor > 1e-6) L.box(...along(axis, cursor, to, b0, b1, pending.y0, pending.y1), drawn);
     pending = null;
   };
   for (let i = 0; i < levels.length - 1; i++) {
@@ -198,6 +203,33 @@ export function slopePlanes({ min: [x0, z0], max: [x1, z1], low, high, rises, th
   return planes;
 }
 
+// What carries a timber stair, landing or walkway: posts, and braces raking up from them
+// or from a wall. Drawn only, like the poles of a scaffold.
+const PROP = 0.14;
+export function post(L, x, z, y0, y1, style) {
+  L.trimBox([x - PROP / 2, y0, z - PROP / 2], [x + PROP / 2, y1, z + PROP / 2], style);
+}
+
+// A raking timber from one point to another. It runs along x or along z, whichever the
+// two points differ in.
+export function brace(L, [xa, ya, za], [xb, yb, zb], style) {
+  const alongX = Math.abs(xb - xa) > Math.abs(zb - za), h = 0.05;
+  const [la, lb] = alongX ? [xa, xb] : [za, zb];
+  const upward = lb > la === yb > ya;
+  L.trim(slopePlanes({
+    min: alongX ? [Math.min(xa, xb), za - h] : [xa - h, Math.min(za, zb)],
+    max: alongX ? [Math.max(xa, xb), za + h] : [xa + h, Math.max(za, zb)],
+    low: Math.min(ya, yb) - PROP, high: Math.max(ya, yb), rises: `${upward ? '+' : '-'}${alongX ? 'x' : 'z'}`, thick: PROP,
+  }), style);
+}
+
+// A post under a deck whose underside is at `y1`, with a knee brace toward each of
+// `toward` ([dx, dz] unit steps along x or z).
+export function prop(L, x, z, y0, y1, toward, style) {
+  post(L, x, z, y0, y1, style);
+  for (const [dx, dz] of toward) brace(L, [x, y1 - 0.75, z], [x + dx * 0.75, y1, z + dz * 0.75], style);
+}
+
 // A flight of stairs. It is walked on as one smooth incline (so nothing catches a foot),
 // and drawn the way it would be built. `min`/`max` are its footprint; it climbs from
 // `low` to `high` in the direction `rises`.
@@ -207,9 +239,12 @@ export function slopePlanes({ min: [x0, z0], max: [x1, z1], low, high, rises, th
 //   open   the sides with no wall beside them ('north', 'south', 'east', 'west'). A
 //          timber flight has a handrail on posts there, drawn only; a stone one has a
 //          low parapet, which is solid
+//   on     for a timber flight open underneath: the height of the floor below it. Its
+//          stringer on each open side then stands on posts, braced, no more than 2.4 m
+//          apart. Without it the flight hangs between whatever its two ends rest on
 // Risers are as near 0.19 m as divides the climb evenly.
 const RISER = 0.19, RAIL = 0.95, PARAPET = 0.8;
-export function stairs(L, { min, max, low, high, rises, thick, base, style, open = [] }) {
+export function stairs(L, { min, max, low, high, rises, thick, base, style, open = [], on }) {
   L.solid(slopePlanes({ min, max, low, high, rises, thick, base }), null);
   const alongX = rises[1] === 'x', up = rises[0] === '+';
   const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]];
@@ -244,6 +279,21 @@ export function stairs(L, { min, max, low, high, rises, thick, base, style, open
     const edge = { north: alongX && b0, south: alongX && b1, west: !alongX && b0, east: !alongX && b1 }[side];
     if (edge === false || edge === undefined) throw new Error(`A flight rising ${rises} has no ${side} side`);
     const inward = edge === b0 ? 1 : -1;
+    if (timber && thick !== undefined && on !== undefined) {
+      const length = a1 - a0, count = Math.ceil(length / 2.4), c = edge + inward * PROP / 2;
+      const point = (a, y) => (alongX ? [a, y, c] : [c, y, a]);
+      // The stringer's underside, `down` metres along the flight from its head.
+      const under = (down) => high - (down / length) * climb - 0.2;
+      for (let k = 0; k < count; k++) {
+        const down = 0.12 + (k * length) / count, a = up ? a1 - down : a0 + down;
+        if (under(down) - on < 0.9) continue;
+        L.trimBox(...box(a - PROP / 2, a + PROP / 2, c - PROP / 2, c + PROP / 2, on, under(down)), dark);
+        for (const step of k === 0 ? [0.7] : [0.7, -0.7]) {
+          if (down + step > length) continue;
+          brace(L, point(a, under(down) - 0.85), point(up ? a - step : a + step, under(down + step)), dark);
+        }
+      }
+    }
     if (timber) {
       const [ra, rb] = [edge, edge + inward * 0.06].sort((p, q) => p - q);
       L.trim(strip(ra, rb, RAIL, 0.07), dark);
@@ -264,7 +314,7 @@ export function stairs(L, { min, max, low, high, rises, thick, base, style, open
 
 // A long climb broken into `count` flights with a landing after each but the last, as
 // stairs are built: nobody lays forty steps in a row. The footprint is the whole stair's.
-export function flights(L, { min, max, low, high, rises, count, landing = 1.3, thick, base, style, open = [] }) {
+export function flights(L, { min, max, low, high, rises, count, landing = 1.3, thick, base, style, open = [], on }) {
   const alongX = rises[1] === 'x', up = rises[0] === '+';
   const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]];
   const [b0, b1] = alongX ? [min[1], max[1]] : [min[0], max[0]];
@@ -273,7 +323,7 @@ export function flights(L, { min, max, low, high, rises, count, landing = 1.3, t
   const part = (pa, pb) => (alongX ? { min: [pa, b0], max: [pb, b1] } : { min: [b0, pa], max: [b1, pb] });
   for (let i = 0; i < count; i++) {
     const from = up ? a0 + i * (run + landing) : a1 - i * (run + landing) - run, y = low + i * rise;
-    stairs(L, { ...part(from, from + run), low: y, high: y + rise, rises, thick, base, style, open });
+    stairs(L, { ...part(from, from + run), low: y, high: y + rise, rises, thick, base, style, open, on });
     if (i === count - 1) continue;
     const l0 = up ? from + run : from - landing, top = y + rise;
     const { min: lmin, max: lmax } = part(l0, l0 + landing);

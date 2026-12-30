@@ -290,7 +290,7 @@ function refectory(L) {
   const timber = { ...PLANK, tint: 0.55 };
   for (const x of [-50, -45, -40, -35]) L.box([x - 0.3, 5.4, z0 + t], [x + 0.3, 6, z1 - t], timber);
   L.box([x0 + t, 2.6, z0 + t], [-51, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
-  stairs(L, { min: [-51, z0 + t], max: [-46, z0 + t + 1.4], low: 0, high: 3, rises: '-x', thick: 0.25, style: timber, open: ['south'] });
+  stairs(L, { min: [-51, z0 + t], max: [-46, z0 + t + 1.4], low: 0, high: 3, rises: '-x', thick: 0.25, style: timber, open: ['south'], on: 0 });
   for (const z of [-61.2, -57]) {
     table(L, [-48, z - 0.5], [-36, z + 0.5], { goods: ['goodsFood', 'goodsWares', 'goodsFood', 'goodsFood'] });
     bench(L, [-47.6, z - 1.15], [-36.4, z - 0.8]);

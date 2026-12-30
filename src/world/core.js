@@ -169,7 +169,11 @@ export function buildCore(L, rng) {
   }
   L.quad('gateArch', [-2, 0, 8.02], [2, 0, 8.02], [2, 7, 8.02], [-2, 7, 8.02]);
   L.quad('gateArch', [2, 0, 3.98], [-2, 0, 3.98], [-2, 7, 3.98], [2, 7, 3.98]);
-  for (let x = -6; x <= 6; x += 2) L.box([x - 0.5, GATE_TOP, 4], [x + 0.5, GATE_TOP + 0.8, 4.5], ASHLAR);
+  // Merlons along the side the city sees. None stands where a plaza ledge runs into the
+  // gatehouse: the ledge is a way up, and a merlon there would put the top out of reach.
+  for (let x = -12; x <= 12; x += 2) {
+    if (Math.abs(x) !== 8) L.box([x - 0.5, GATE_TOP, 4], [x + 0.5, GATE_TOP + 0.8, 4.5], ASHLAR);
+  }
   for (let x = -3; x <= 3; x += 2) L.box([x - 0.5, GATE_TOP, 7.5], [x + 0.5, GATE_TOP + 0.8, 8], ASHLAR);
   wallBanner(-2.75, 8.05, 7.4, 0.9);
   wallBanner(2.75, 8.05, 7.4, 0.9);

@@ -125,7 +125,9 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
 }
 
 section(() => {
-  // Something is underfoot everywhere: a probe dropped every half metre always lands.
+  // Something is underfoot everywhere. A probe is dropped every half metre from above
+  // the roofs, and again from just above the street wherever that is open air: the
+  // second is what finds a floor missing under an arch or a walk.
   const probe = newTrace();
   const open = [];
   const { min, max } = level.bounds;
@@ -134,9 +136,74 @@ section(() => {
       if (z > 34 || (z > 8 && Math.abs(x) > 14)) continue; // outside the walls round the timber street
       world.trace(x, 70, z, x, -20, z, 0.05, 0.05, 0.05, probe);
       if (probe.fraction === 1) open.push(`${x},${z}`);
+      world.trace(x, 0.4, z, x, 0.4, z, 0.05, 0.05, 0.05, probe);
+      if (probe.startSolid) continue;
+      world.trace(x, 0.4, z, x, -20, z, 0.05, 0.05, 0.05, probe);
+      if (probe.fraction === 1) open.push(`${x},${z} at street level`);
     }
   }
-  check('there is ground under every part of the city', open.length === 0, open.length ? `${open.length} open spots, first at ${open[0]}` : '');
+  check('there is ground under every part of the city, right up to its walls', open.length === 0, open.length ? `${open.length} open spots, first at ${open[0]}` : '');
+});
+
+section(() => {
+  // Whatever can be seen is drawn. From every place a person can stand at street level,
+  // on a 3 m grid, looks go out in all directions; whatever solid a look lands on must
+  // have a drawn face there, unless it is a solid that is meant never to be drawn (the
+  // ramp under a flight of steps, which are drawn in its place).
+  const CELL = 2, drawnIn = new Map();
+  for (const chunk of level.chunks) {
+    for (const [, g] of chunk.groups) {
+      for (let i = 0; i < g.idx.length; i += 3) {
+        const [a, b, c] = [g.idx[i], g.idx[i + 1], g.idx[i + 2]].map((k) => [g.pos[k * 3], g.pos[k * 3 + 1], g.pos[k * 3 + 2]]);
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+        if (l < 1e-9) continue;
+        const tri = { a, b, c, n: n.map((k) => k / l) };
+        const lo = [0, 1, 2].map((k) => Math.floor((Math.min(a[k], b[k], c[k]) - 0.15) / CELL)), hi = [0, 1, 2].map((k) => Math.floor((Math.max(a[k], b[k], c[k]) + 0.15) / CELL));
+        for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+          const key = `${x},${y},${z}`;
+          if (!drawnIn.has(key)) drawnIn.set(key, []);
+          drawnIn.get(key).push(tri);
+        }
+      }
+    }
+  }
+  const less = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], dot3 = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const drawn = (p, n) => (drawnIn.get(`${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)},${Math.floor(p[2] / CELL)}`) ?? []).some((t) => dot3(t.n, n) > 0.6
+    && Math.abs(dot3(less(p, t.a), t.n)) < 0.12
+    && [[t.a, t.b], [t.b, t.c], [t.c, t.a]].every(([s, q]) => dot3(cross(less(q, s), less(p, s)), t.n) > -0.05 * Math.hypot(...less(q, s))));
+  const neverDrawn = (p, n) => {
+    const q = p.map((v, i) => v - n[i] * 0.03);
+    return level.brushes.some((b) => b.unseen && q.every((v, i) => v > b.min[i] - 1e-3 && v < b.max[i] + 1e-3)
+      && b.planes.every((pl) => pl.nx * q[0] + pl.ny * q[1] + pl.nz * q[2] - pl.d < 0.02));
+  };
+  const look = newTrace(), rng = mulberry32(7), { min, max } = level.bounds, bare = [];
+  let eyes = 0;
+  for (let x = min[0] + 11; x < max[0] - 10; x += 3) {
+    for (let z = min[2] + 11; z < 3; z += 3) {
+      world.trace(x, 1.4, z, x, 1.4, z, 0.3, 0.9, 0.3, look);
+      if (look.startSolid) continue;
+      world.trace(x, 1.4, z, x, -30, z, 0.3, 0.9, 0.3, look);
+      if (look.fraction === 1) continue;
+      const eye = [x, 1.4 - 31.4 * look.fraction + 0.7, z];
+      eyes++;
+      for (let r = 0; r < 110; r++) {
+        const yaw = rng() * Math.PI * 2, dy = rng() * 1.5 - 0.95, k = Math.sqrt(Math.max(0, 1 - dy * dy));
+        const d = [Math.sin(yaw) * k, dy, Math.cos(yaw) * k];
+        for (let s = 0; s < 36; s += 6) {
+          const p = eye.map((v, i) => v + d[i] * s), q = eye.map((v, i) => v + d[i] * (s + 6));
+          world.trace(p[0], p[1], p[2], q[0], q[1], q[2], 0.004, 0.004, 0.004, look);
+          if (look.startSolid) break;
+          if (look.fraction === 1) continue;
+          const hit = p.map((v, i) => v + (q[i] - v) * look.fraction), n = [look.nx, look.ny, look.nz];
+          if (!drawn(hit, n) && !neverDrawn(hit, n)) bare.push(`${hit.map(f)} seen from ${eye.map(f)}`);
+          break;
+        }
+      }
+    }
+  }
+  check('whatever can be seen from the street is drawn', eyes > 1500 && bare.length === 0, `${eyes} places, ${eyes * 110} looks${bare.length ? `; ${bare.length} landed on nothing drawn, first at ${bare[0]}` : ''}`);
 });
 
 section(() => {
@@ -414,8 +481,8 @@ section(() => {
   things.restore();
   const again = through(false);
   check('a restart puts it back', again.slowest < 1, `slowest ${f(again.slowest)} m/s`);
-  // Run through: at T.ramSpeed and over, a thing in the way breaks without a stroke, and
-  // that costs speed. The runner comes in sliding, 3 m out, at the speed given.
+  // Slid through: at T.ramSpeed and over, a thing in a slide's way breaks without a stroke,
+  // and that costs speed. The runner comes in sliding, 3 m out, at the speed given.
   const rammed = (speed) => {
     const p = stand((bench.min[0] + bench.max[0]) / 2, 0, bench.max[2] + 3);
     p.vz = -speed;
@@ -432,10 +499,20 @@ section(() => {
     return { p, before, after, broke };
   };
   const fast = rammed(19), sliding = rammed(12.5);
-  check('at 15 m/s and over, a thing in the way is run through, at the cost of some speed',
+  check('sliding at 15 m/s and over, a thing in the way is gone through, at the cost of some speed',
     fast.broke === 1 && fast.before >= T.ramSpeed && fast.after < fast.before * 0.9 && fast.after > fast.before * 0.7,
     `${f(fast.before)} m/s before, ${f(fast.after)} m/s after`);
   check('at the speed of an ordinary slide it is not', sliding.broke === 0 && sliding.before < T.ramSpeed, `${f(sliding.before)} m/s before, ${sliding.broke} broken`);
+  // Only a slide does it: the same speed on foot or in the air breaks nothing.
+  const upright = stand((bench.min[0] + bench.max[0]) / 2, 0, bench.max[2] + T.hullHalf + 0.05);
+  upright.vz = -19;
+  const onFoot = things.ram(upright, T.tick).length;
+  upright.state = 'air';
+  const inAir = things.ram(upright, T.tick).length;
+  upright.state = 'slide';
+  const inSlide = things.ram(upright, T.tick).length;
+  things.restore();
+  check('and only a slide does it: on foot or in the air, at any speed, the thing stands', onFoot === 0 && inAir === 0 && inSlide === 1, `${onFoot} on foot, ${inAir} in the air, ${inSlide} sliding`);
   // Whatever stands on a thing that breaks comes down with it.
   const stacked = wood.filter((thing) => thing.carries.length > 0);
   // (Tried from each side of each such thing until one can be reached.)

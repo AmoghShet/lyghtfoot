@@ -1,4 +1,4 @@
-import { wall, stairs, picture, wallLantern, crate, BRICK, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, stairs, post, picture, wallLantern, crate, BRICK, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, sacks } from './props.js';
 import { ALLEY_END } from './core.js';
 
@@ -37,6 +37,9 @@ export function buildStack(L) {
       L.box([ix0, low + rise - 0.3, la], [ix1, low + rise, lb], { ...boards, faces: { bottom: SOOT } });
     }
   }
+  // A row of posts up the middle, from the floor to the deck: the flights' inner
+  // stringers and the landings hang on them.
+  for (const z of [north + 0.07, (north + south) / 2, south - 0.07]) post(L, mid, z, sill, deck - 0.3, { ...boards, tint: 0.42 });
   // The top: a deck with the last flight coming up through it, inside a parapet.
   const lead = { ...SLAB, tint: 0.7, faces: { bottom: SOOT } };
   const hole = south - 4.9;

@@ -171,3 +171,11 @@ Asked for: "some sense of speed slightly": a few speed lines at the ends of the 
 - **Streaks are added to the motes, not swapped for them:** a mote standing still is still a dot.
 - Both are in the picture before it is dithered, so they are part of the look and not laid over it.
 
+## After playing it again (31 December 2026)
+
+- **Holes.** Three kinds, all fixed. The arches under the north and south wall walk had no floor: the street's ground stopped at the wall's face and the recess behind it was 1.75 m of nothing. The culvert's mouth through the canal wall had no sides and no sill. And the top of a wall under a window (a sill) was left undrawn wherever the wall's own top was. The old check dropped probes only from above the roofs, which the walk hid; there are now two checks, one for ground from street level right up to the walls and one that whatever can be seen from the street is drawn.
+- **Speed breaks things only in a slide**, as asked. On foot or in the air a thing in the way stays in the way.
+- **The speed lines are removed**, as asked. **The streaks on the motes** begin at 13 m/s (it was 9.5), are less than half as long and half as bright, and run from each mote back toward the eye; they first ran the other way, as the trail of where the mote had been, and that read as going the wrong way.
+- **Open timber stairs are carried**: posts and braces under the flights, posts under landings, brackets under the foundry's walkway, a row of posts up the middle of the stack.
+- **The wall walk has its parapet all the way round**, in the gatehouse's size and rhythm. Asked for as "most of the wall": the gaps are the towers, the head of the north flight, the guardroom roof and the two plaza ledges. The last two are ways up; a merlon at either put the walk out of reach and failed the route's check, so they are open the way a parapet opens at a stair.
+

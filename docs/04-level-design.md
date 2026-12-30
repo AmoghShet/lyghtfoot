@@ -20,7 +20,7 @@ Rules added while building the sandbox:
 - **Lanes meant for climbing are 3 to 4 m wide.**
 - **Nothing between 0.35 and 0.45 m high on a running line:** too tall to step over, too low to vault.
 - **Every door breaks.** Anything that must stay shut does not look like a door.
-- **Loose wood and cloth break too:** benches, tables, pews, crates, barrels, carts, market booths, sacks. Whatever is standing on one comes down with it. Stone, iron, buildings, scaffolds, stairs and fitted joinery do not break. A thing put in a running line can be cut down in stride, or run through at 15 m/s and over for a price; a thing put as a step can be lost by cutting it.
+- **Loose wood and cloth break too:** benches, tables, pews, crates, barrels, carts, market booths, sacks. Whatever is standing on one comes down with it. Stone, iron, buildings, scaffolds, stairs and fitted joinery do not break. A thing put in a running line can be cut down in stride, or slid through at 15 m/s and over for a price; a thing put as a step can be lost by cutting it.
 - **Light does not guide.** Lamps stand mid-block, never at a fork.
 - **Doorways are 2 m wide** where the player may arrive at speed; a doorway half-way up a shaft is 3.2 m tall and sits over flush wall.
 - **Small wall fittings are drawn only**, like other fine trim.

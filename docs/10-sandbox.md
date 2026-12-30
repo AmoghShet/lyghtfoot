@@ -193,7 +193,7 @@ A runner steps over anything up to 0.35 m and vaults anything from 0.45 m to 1.4
 
 | Part | What it is |
 |---|---|
-| Lower walk | 11 m up, 4 m wide, open to the city. Where a lane runs under it (north and south) it stands on deep arches; the recesses hold stores, a watch hut and a walled-up postern. Reached by the corner tower stairs and by an open flight up the north wall from the lane behind the cathedral. |
+| Lower walk | 11 m up, 4 m wide, open to the city behind a parapet of merlons: a metre wide, a metre apart, 0.8 m high, the same as the gatehouse's, all the way round. There are none where a tower stands on the edge, at the head of the north flight, over the guardroom roof, or where the plaza's two ledges run into the gatehouse: those are ways up, and a merlon there puts the walk out of reach. Where a lane runs under the walk (north and south) it stands on deep arches with a flagged floor; the recesses hold stores, a watch hut and a walled-up postern. Reached by the corner tower stairs and by an open flight up the north wall from the lane behind the cathedral. |
 | Curtain | 22 m. Masonry with its scaffold holes showing; raised at some later date, in paler stone, from 15 m. |
 | Gallery | A roofed walk along the top of the curtain, closed to the outside by its own wall. One circuit of the city at 22 m. Nothing easy leads to it. |
 | Wall towers (4) | Astride the walk and the curtain. The lower walk passes through under two arches; above them the tower is one shaft, 3.4 by 3.2 m, climbed by kicking from wall to wall up to the gallery floor. |
@@ -271,7 +271,7 @@ The sword breaks doors, and anything loose and made of wood or cloth: benches, t
 
 - **What a stroke reaches** is a box, not a line: 2.8 m ahead of the swordsman, 1 m to either side, from below the feet to above the head, whichever way they are looking up or down. Everything breakable in it breaks, nearest first, unless something solid stands between.
 - **The blade cuts for about a fifth of a second**, starting almost as soon as the swing does, so a thing can be cut down in stride and no speed is lost. At a run the swing can be started with the thing anywhere from 0.4 m to 4.8 m ahead; out of a slide, from 0.8 m to 6 m. A press in the second half of a swing starts another when it ends. Left alone, a low thing is vaulted, which costs a moment.
-- **At 15 m/s and over, things break without a stroke.** Whoever is moving that fast goes through a breakable thing in their way, and it costs them between an eighth and a sixth of their speed, more for a bigger thing. No run or slide on the level is that fast (a slide gives 12.5 m/s), so it takes a slope or a drop, and after one or two things the speed is below 15 again. Cutting the thing down first costs nothing.
+- **Sliding at 15 m/s and over, things break without a stroke.** Whoever slides that fast goes through a breakable thing in their way, and it costs them between an eighth and a sixth of their speed, more for a bigger thing. Only a slide does it, not a run or a jump. A slide from a run gives 12.5 m/s, so it takes a slope or a drop, and after one or two things the speed is below 15 again. Cutting the thing down first costs nothing.
 - **What stands on a broken thing comes down with it:** a crate on a crate, a cask on casks.
 - **What does not break:** stone, iron, buildings, scaffolds, sheds, stairs, bookcases, the fittings of the cathedral, the black carriage in the plaza.
 - **A step can be lost.** Crate stacks and booth roofs are ways up. Cut one and it is gone until a restart, which puts everything back.
@@ -283,7 +283,8 @@ The sword breaks doors, and anything loose and made of wood or cloth: benches, t
 Stairs are walked on as one smooth incline, so that nothing catches a foot. They are drawn as they would be built (`stairs()` and `flights()` in `src/world/kit.js`):
 
 - Risers are 0.19 m, or as near as divides the climb evenly.
-- **A timber flight** is treads between two stringers, open underneath, with a handrail on posts down any side that has no wall. The rail is drawn only.
+- **A timber flight** is treads between two stringers, open underneath, with a handrail on posts down any side that has no wall. Where there is floor beneath it, the stringer on each open side stands on braced posts no more than 2.4 m apart. Rail, posts and braces are drawn only, like the poles of a scaffold.
+- **What hangs off a wall is carried:** the landings of the foundry's stairs stand on posts, its walkway on brackets off the walls, and the flights in the stack hang on a row of posts up the middle.
 - **A stone flight** is steps on a raking slab, or solid blocks down to the ground, with a low parapet down any open side. The parapet is solid.
 - **A long climb** is several flights with a landing between each. The flight up the north wall is three, with a parapet.
 - The winding stairs in the corner towers have a parapet round the well.
@@ -318,12 +319,13 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 `npm test` builds the whole city and:
 
 - drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
-- checks there is ground under every half metre of the city;
+- checks there is ground under every half metre of the city, from above the roofs and again from street level right up to the walls (which is what finds a floor missing under an arch);
+- looks out in 110 directions from each of 2,076 places at street level, and checks that whatever solid a look lands on has a drawn face there;
 - checks that the fog never changes colour abruptly between neighbouring metres out of doors;
 - checks that nothing in the street is too tall to step over yet too low to vault;
 - makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;
 - walks from the roof beside the stack through its door and up the stair inside to the top;
-- runs at a bench, once vaulting it and once cutting it down in stride, and checks the second costs no speed; slides into it at 17.6 m/s and checks it breaks and costs speed, and at 12.5 m/s and checks it does not; checks that what stands on a broken thing comes down, that a restart puts things back, and that stone does not break;
+- runs at a bench, once vaulting it and once cutting it down in stride, and checks the second costs no speed; slides into it at 17.6 m/s and checks it breaks and costs speed, and at 12.5 m/s and checks it does not, and that the same speed on foot or in the air breaks nothing; checks that what stands on a broken thing comes down, that a restart puts things back, and that stone does not break;
 - runs 75 minutes of random play from 25 starting points, with everything standing and with every door and breakable thing broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.

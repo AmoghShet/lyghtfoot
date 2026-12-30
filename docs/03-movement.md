@@ -109,14 +109,13 @@ Hopping does not add speed; well-timed hops only keep it. Speed is added by the 
 - A dip on landing, scaled to the fall.
 - The view widens with speed above run speed.
 - A blow landing kicks the view down and shudders it, more for a bigger thing broken.
-- Above 9.5 m/s the motes in the air draw out into short streaks along the way the eye is moving, up to about half a metre long at 18 m/s.
-- Above 9.5 m/s toward where the player is looking, a few one-pixel lines show by the edges of the picture, sliding outward: faint at a slide's 12.5 m/s, plain by 18 m/s. They are drawn in the low-resolution picture, before it is dithered.
+- Above 13 m/s (faster than any slide on the level) the motes in the air draw out into faint short streaks, each reaching from the mote back toward the eye: about 5 cm at 15 m/s, 35 cm at 22 m/s. There are no speed lines on the picture.
 
 ## Analog input
 
 With a stick, forward and back count as held (for a run-up, a pull-up, or ending a wall run) only when the stick is pushed past 30% of its travel. Below that the stick still moves the player, slowly, but triggers nothing. Keys are always all or nothing.
 
-## Running through things
+## Sliding through things
 
-At 15 m/s and over (`ramSpeed`), a body goes through anything the sword could break, without a stroke. Each thing costs a share of speed: 8% plus 6% for each unit of the thing's weight (about 0.85 for a bench or a barrel, 1 for a crate or a door, 1.1 for a table, 1.5 for a booth): between an eighth and a sixth in all. No run or slide on the level reaches 15 m/s, and running speed above 9 m/s is gone within a few steps on the ground, so in practice this happens in a slide or in the air after a slope or a drop. Things underfoot are stood on, not run through.
+Sliding at 15 m/s and over (`ramSpeed`), a body goes through anything the sword could break, without a stroke. Only a slide does it: on foot or in the air a thing in the way is a thing in the way, at any speed. Each thing costs a share of speed: 8% plus 6% for each unit of the thing's weight (about 0.85 for a bench or a barrel, 1 for a crate or a door, 1.1 for a table, 1.5 for a booth): between an eighth and a sixth in all. A slide from a run gives 12.5 m/s, so it takes a slope or a drop into the slide to get there. Things underneath are slid over, not through.
 

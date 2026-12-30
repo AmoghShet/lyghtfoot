@@ -58,7 +58,7 @@ A static web page. No build step, no server code, one dependency (three.js, load
 - `test/movement.test.js` drives the physics on small test worlds: each move, the reach limits, no passing through thin walls, slopes, wall-to-wall chains.
 - `test/level.test.js` runs scripted routes through the real level, and ten minutes of random input to confirm the player can never get stuck inside geometry or leave the level.
 
-- `test/world.test.js` drives scripted players along the city's routes (doors, stairs, towers, the flue, the canal, rhythm lines) checks that there is ground under every half metre of the city, and runs 60 minutes of random play from 20 starting points, doors shut and open.
+- `test/world.test.js` drives scripted players along the city's routes (doors, stairs, towers, the flue, the canal, rhythm lines) checks that there is ground under every half metre of the city right up to its walls and that whatever can be seen from the street is drawn, and runs 60 minutes of random play from 20 starting points, doors shut and open.
 - `test/engine.test.js` covers doors, lamp light through walls and doorways, and the collision grid against a plain scan.
 - `test/input.test.js` covers controller reading and that every prompt exists for every device.
 

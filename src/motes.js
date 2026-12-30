@@ -35,10 +35,10 @@ void main() {
 }
 `;
 
-// At speed each mote draws out into a short line: from where it is to where it was a
-// moment ago as the eye saw it, which is further along the way the eye is going.
-// `tail` is 0 at the mote and 1 at the far end of its streak; `uStreak` is that whole
-// streak, in metres.
+// At speed each mote draws out into a short line that reaches from it back toward the
+// eye, against the way the eye is going. (Drawn the other way, as the trail of where the
+// mote had just been, it reads as running away from the eye.) `tail` is 0 at the mote and
+// 1 at the far end of its streak; `uStreak` is that whole streak, in metres.
 const STREAK_VERT = /* glsl */ `
 ${PLACE}
 attribute float tail;
@@ -54,12 +54,12 @@ const STREAK_FRAG = /* glsl */ `
 uniform vec3 uFogTint;
 varying float vTail;
 void main() {
-  gl_FragColor = vec4(vec3(0.84, 0.85, 0.76) * uFogTint, 0.6 * (1.0 - vTail));
+  gl_FragColor = vec4(vec3(0.84, 0.85, 0.76) * uFogTint, 0.32 * (1.0 - vTail));
 }
 `;
 
-const STREAK_FROM = 9.5, STREAK_FULL = 18;   // m/s: where streaks begin, and where they are longest
-const STREAK_SECONDS = 0.035;                // the longest streak is this much of the eye's travel
+const STREAK_FROM = 13, STREAK_FULL = 22;    // m/s: where streaks begin (above any slide on the level), and where they are longest
+const STREAK_SECONDS = 0.016;                // the longest streak is this much of the eye's travel
 
 // Returns the motes, and `streak(vx, vy, vz)` to tell them how fast the eye is moving.
 export function createMotes() {
@@ -94,7 +94,7 @@ export function createMotes() {
   const streak = (vx, vy, vz) => {
     const speed = Math.hypot(vx, vy, vz);
     const share = Math.min(1, Math.max(0, (speed - STREAK_FROM) / (STREAK_FULL - STREAK_FROM)));
-    uniforms.uStreak.value.set(vx, vy, vz).multiplyScalar(STREAK_SECONDS * share);
+    uniforms.uStreak.value.set(vx, vy, vz).multiplyScalar(-STREAK_SECONDS * share);
     streaks.visible = share > 0;
   };
   return { motes, streak };

@@ -73,13 +73,14 @@ export class Breakables {
     for (const above of thing.carries) this.take(above, broken);
   }
 
-  // Someone moving at ramming speed (T.ramSpeed) goes through whatever breakable thing
-  // they are about to run into, and loses a share of their speed for each one: more for
-  // a heavier thing. `body` is their PlayerController, about to take a step of `dt`
-  // seconds. Things under their feet are stood on, not run through. Returns what broke.
+  // Someone sliding at ramming speed (T.ramSpeed) goes through whatever breakable thing
+  // they are about to slide into, and loses a share of their speed for each one: more
+  // for a heavier thing. Only a slide does it: running or in the air, a thing in the way
+  // is a thing in the way. `body` is their PlayerController, about to take a step of
+  // `dt` seconds. Things under them are slid over, not through. Returns what broke.
   ram(body, dt) {
     const speed = Math.hypot(body.vx, body.vz);
-    if (speed < T.ramSpeed || body.state === 'mantle' || body.state === 'climb') return [];
+    if (speed < T.ramSpeed || body.state !== 'slide') return [];
     const reach = speed * dt + 0.06, ax = (body.vx / speed) * reach, az = (body.vz / speed) * reach;
     const x0 = body.px + Math.min(0, ax) - T.hullHalf, x1 = body.px + Math.max(0, ax) + T.hullHalf;
     const z0 = body.pz + Math.min(0, az) - T.hullHalf, z1 = body.pz + Math.max(0, az) + T.hullHalf;

@@ -171,6 +171,7 @@ export class LevelBuilder {
 
   solid(planes, style) {
     const brush = createBrush(this.put(planes));
+    brush.unseen = !style;
     (this.making ? this.making.brushes : this.brushes).push(brush);
     if (style) for (const face of brush.faces) this.drawFace(face, style, this.making ? this.making.surfaces : this.surfaces);
     return brush;
