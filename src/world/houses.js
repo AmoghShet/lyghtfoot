@@ -61,14 +61,14 @@ function streetEdge(L, rng, tex, { axis, at, out }, c, bw) {
   } else if (tex === 'stoneBricked') {
     box(c - 1.2, c + 1.2, 0, 0.75, 0, 0.18, stone);
     box(c - 0.95, c + 0.95, 0, 0.38, 0.18, 0.36, stone);
-  } else if (tex === 'stoneSlitG' && roll < 0.75) {
+  } else if (tex === 'stoneSlitG' && roll < 0.35) {
     const [lo, hi] = along(axis, c - 0.7, c + 0.7, Math.min(at, at + out * 1.0), Math.max(at, at + out * 1.0), 0, 1);
     L.solid(slopePlanes({ min: [lo[0], lo[2]], max: [hi[0], hi[2]], low: 0.1, high: 0.35, rises: toWall, base: 0 }),
       { tex: 'ironGate', fit: true, tint: 0.8, faces: { north: stone, south: stone, east: stone, west: stone, bottom: null } });
-  } else if ((tex === 'stoneGate' || tex === 'brickArch' || tex === 'brickPlain') && roll < 0.55) {
+  } else if ((tex === 'stoneGate' || tex === 'brickArch' || tex === 'brickPlain') && roll < 0.3) {
     const [x, z] = at2(c - bw / 2 + 0.6, 0.5);
     barrel(L, x, z, 0);
-    if (roll < 0.3) {
+    if (roll < 0.12) {
       const [kx, kz] = at2(c - bw / 2 + 1.35, 0.42);
       barrel(L, kx, kz, 0, 0.26, 0.62);
     }
@@ -114,7 +114,14 @@ const SIDES = (x0, z0, x1, z1) => ({
 //   edge     false for a house with nothing standing at the foot of its walls
 // Brick and dark stone houses with a ridge have stepped gables: stairs from eave to
 // ridge for anyone already on the roof.
-export function house(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true }) {
+// A house is built whole at the size the plan gives it: more bays on a longer front, the
+// same doors, windows and wall thickness.
+export function house(L, rng, spec) {
+  const min = L.map(spec.min[0], spec.min[1]), max = L.map(spec.max[0], spec.max[1]);
+  L.native(() => raise(L, rng, { ...spec, min, max }));
+}
+
+function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true }) {
   const k = KINDS[kind];
   const eave = eaveOf(kind, storeys);
   const open = Object.keys(SIDES(0, 0, 0, 0)).filter((name) => !bare.includes(name));
@@ -215,6 +222,7 @@ function crowSteps(L, [x0, z0], [x1, z1], eave, ridge, axis, style) {
 // An oriel: a bay window built out from an upper storey on corbels. Its top is a perch
 // for anyone who can get to it; the wall under it cannot be run up.
 export function oriel(L, { axis, at, c, out, y0 = 4.4, tint = 1 }) {
+  L.place(axis === 'x' ? c : at, axis === 'x' ? at : c, () => {
   const w = 2.6, depth = 0.8, h = 3.2;
   const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
   const face = axis === 'x' ? (out > 0 ? 'south' : 'north') : (out > 0 ? 'east' : 'west');
@@ -223,5 +231,6 @@ export function oriel(L, { axis, at, c, out, y0 = 4.4, tint = 1 }) {
   for (const a of [c - w / 2 + 0.3, c + w / 2 - 0.3]) {
     L.trimBox(...along(axis, a - 0.15, a + 0.15, Math.min(at, at + out * 0.5), Math.max(at, at + out * 0.5), y0 - 0.5, y0), { ...ASHLAR, tint: tint * 0.9 });
   }
+  });
 }
 

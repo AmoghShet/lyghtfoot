@@ -119,3 +119,16 @@ Asked for: one, after the playtest showed flat streets cannot ask for more than 
 - The fog at the top of the stack is the walls' clear air.
 - An expert may find other ways to the door (the foundry roof is 10 m up and 9 m away). None was looked for.
 
+## Room to run, a roof for the chute, stairs as stairs (30 December 2026)
+
+From playing it: the chute "feels a little random"; some stairs "feel lobbed on"; and everything is "too cluttered... we built it to one scale and then increased the heights without actually increasing the map size".
+
+- **The quarters were scaled up in plan by 1.35**, not thinned and not re-laid by hand. A straight scale cannot pull two joined things apart, so every row, yard and street keeps its shape. The first slice and the cathedral were left exactly as built. `GROWTH` is one number.
+- **Considered and not done:** widening streets one at a time (the rows round the market form closed rings, so each cut needs surgery); moving each block away from the centre by its own middle (things standing against walls drift off them); only removing things (it does not answer the cause given).
+- **Furniture keeps its size.** Every prop puts itself at the scaled spot and builds at its own size; a wall scales its line and thickness but not its doors; a house is rebuilt at the new size.
+- **Consequences accepted:** a 40 m green behind the cathedral, dressed simply; two tunnels re-routed; the hoist leap to the cathedral roof lost; the sacristy's long approach lost.
+- **The coal chute is gone.** In its place the house north of the stack has a catslide roof down to a flat-roofed coal hole, and the stack's door faces it. Same physics, nothing built for the purpose.
+- **Stairs are drawn as built:** true risers, stringers and rails in timber, slabs and parapets in stone, landings in long climbs.
+- **Less in the streets:** fewer booths, gratings, casks and tombs.
+- The tests keep their coordinates in the plan as first drawn and read the world through `test/planview.js`.
+

@@ -11,12 +11,15 @@ const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
 // A church bench running along x; whoever sits on it faces north.
 export function pew(L, x0, x1, z) {
+  L.place((x0 + x1) / 2, z, () => {
   L.box([x0, 0, z - 0.45], [x1, 0.45, z], { ...BOARD, faces: { north: OAK, east: OAK, west: OAK } });
   L.box([x0, 0, z], [x1, 1.0, z + 0.12], OAK);
+  });
 }
 
 // A long table: a top on board trestles. `goods` lays wares along it.
 export function table(L, [x0, z0], [x1, z1], { h = 0.8, goods = [], y = 0 } = {}) {
+  L.place((x0 + x1) / 2, (z0 + z1) / 2, () => {
   const long = x1 - x0 >= z1 - z0;
   h += y;
   L.box([x0, h - 0.1, z0], [x1, h, z1], { ...BOARD, faces: { bottom: SOOT } });
@@ -32,52 +35,66 @@ export function table(L, [x0, z0], [x1, z1], { h = 0.8, goods = [], y = 0 } = {}
     if (long) lay(L, tex, [a - w, z0 + 0.05], [a + w, z1 - 0.05], h + 0.01, '-z');
     else lay(L, tex, [x0 + 0.05, a - w], [x1 - 0.05, a + w], h + 0.01, '+x');
   });
+  });
 }
 
 export function bench(L, [x0, z0], [x1, z1], h = 0.45, y = 0) {
+  L.place((x0 + x1) / 2, (z0 + z1) / 2, () => {
   L.box([x0, y, z0], [x1, y + h, z1], BOARD);
+  });
 }
 
 // Shelves against a wall, of books unless `tex` says otherwise; `out` is the way they face.
 export function bookcase(L, { axis, at, from, to, out, y = 0, h = 2.2, depth = 0.4, tex = 'books' }) {
+  L.place(axis === 'x' ? (from + to) / 2 : at, axis === 'x' ? at : (from + to) / 2, () => {
   const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
   const face = axis === 'x' ? (out > 0 ? 'south' : 'north') : (out > 0 ? 'east' : 'west');
   const min = axis === 'x' ? [from, y, b0] : [b0, y, from], max = axis === 'x' ? [to, y + h, b1] : [b1, y + h, to];
   L.box(min, max, { ...OAK, faces: { [face]: { tex, tile: 2, tint: 1 }, top: BOARD } });
+  });
 }
 
 // A stone chest tomb with a carved figure on the lid. `head` is where the head lies.
 export function tomb(L, x, z, head = '-z', h = 0.9) {
+  L.place(x, z, () => {
   const alongZ = head[1] === 'z';
   const hx = alongZ ? 0.55 : 1.15, hz = alongZ ? 1.15 : 0.55;
   L.box([x - hx - 0.08, 0, z - hz - 0.08], [x + hx + 0.08, 0.14, z + hz + 0.08], { ...ASHLAR, tint: 0.9 });
   L.box([x - hx, 0.14, z - hz], [x + hx, h, z + hz], { tex: 'ashlar', tile: 2, tint: 1.06, faces: { top: null } });
   lay(L, 'effigy', [x - hx, z - hz], [x + hx, z + hz], h, head, 1.05);
+  });
 }
 
 // An altar: a stone table with a cloth down its south front.
 export function altar(L, [x0, z0], [x1, z1], h = 1.1, y = 0) {
+  L.place((x0 + x1) / 2, (z0 + z1) / 2, () => {
   L.box([x0, y, z0], [x1, y + h, z1], { ...ASHLAR, tint: 1.12, faces: { top: { tex: 'flat', tile: 1, tint: [0.78, 0.76, 0.66] } } });
   picture(L, 'altarCloth', { axis: 'x', at: z1 + 0.02, c: (x0 + x1) / 2, y0: y + 0.08, w: x1 - x0 - 0.1, h: h - 0.08, out: 1 });
   for (const x of [x0 + 0.35, x1 - 0.35]) {
     L.trimBox([x - 0.04, y + h, (z0 + z1) / 2 - 0.04], [x + 0.04, y + h + 0.5, (z0 + z1) / 2 + 0.04], { tex: 'flat', tile: 1, tint: [0.6, 0.55, 0.36] });
   }
+  });
 }
 
 export function barrel(L, x, z, y = 0, r = 0.36, h = 0.95) {
+  L.place(x, z, () => {
   octagon(L, [x, z], r, y, y + h, { tex: 'barrelSide', fit: true, faces: { top: { tex: 'barrelTop', fit: true } } });
+  });
 }
 
 // A heap of sacks.
 export function sacks(L, x, z, yaw = 0, y = 0) {
+  L.place(x, z, () => {
   const style = { tex: 'sack', fit: true };
   // Each sack is a step high: a runner goes over the pile, not into it.
   L.turnedBox([x, z], [0.55, 0.36], y, y + 0.34, yaw, style);
   L.turnedBox([x + 0.05, z + 0.02], [0.4, 0.3], y + 0.34, y + 0.68, yaw + 0.5, style);
+  });
 }
 
 // A two-wheeled handcart, its shafts resting on the ground.
 export function cart(L, x, z, yaw, load) {
+  L.place(x, z, () => {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const at = (lx, y, lz) => [x + lx * c + lz * s, y, z - lx * s + lz * c];
   const part = ([lx0, y0, lz0], [lx1, y1, lz1]) => {
@@ -98,6 +115,7 @@ export function cart(L, x, z, yaw, load) {
     const [sx, , sz] = at(0, 0, -0.2);
     sacks(L, sx, sz, yaw, 0.72);
   }
+  });
 }
 
 // A market booth: a counter under a pitched cloth roof on four posts, a board wall
@@ -105,6 +123,7 @@ export function cart(L, x, z, yaw, load) {
 // be landed on and run across. `open` is the side customers stand at; `top` is the
 // height of the roof's middle.
 export function booth(L, [x0, z0], [x1, z1], open, goods, top = 2.7) {
+  L.place((x0 + x1) / 2, (z0 + z1) / 2, () => {
   const low = top - 0.3, high = top + 0.3, d = 0.55, t = 0.1;
   const sides = {
     east: { rises: '-x', back: [[x0, 0, z0], [x0 + t, high - 0.2, z1]], counter: [[x1 - d, z0 + 0.1], [x1, z1 - 0.1]], up: '-x', flap: { axis: 'z', at: x1, c: (z0 + z1) / 2, w: z1 - z0, out: 1 }, front: [[x1 - 0.1, z0], [x1 - 0.1, z1 - 0.1]] },
@@ -123,6 +142,7 @@ export function booth(L, [x0, z0], [x1, z1], open, goods, top = 2.7) {
   // The cloth hangs a little below the roof on the open side.
   const f = sides.flap;
   L.quad('awning', ...flapCorners(f, low - 0.5, low - 0.1), [0, 0, f.w, 0.4]);
+  });
 }
 
 function flapCorners({ axis, at, c, w, out }, y0, y1) {
@@ -134,6 +154,7 @@ function flapCorners({ axis, at, c, w, out }, y0, y1) {
 
 // A well: a stone drum with a windlass over it.
 export function well(L, x, z) {
+  L.place(x, z, () => {
   octagon(L, [x, z], 0.95, 0, 0.9, { ...ASHLAR, tint: 1.05 });
   octagon(L, [x, z], 1.2, 0, 0.14, { ...ASHLAR, tint: 0.9 });
   L.trim(octagonPlanes(x, z, 0.62, 0.9, 0.91), SOOT);
@@ -141,20 +162,25 @@ export function well(L, x, z) {
   L.trimBox([x - 0.95, 2.36, z - 0.06], [x + 0.95, 2.5, z + 0.06], DARK_BOARD);
   L.trimBox([x - 0.02, 1.3, z - 0.02], [x + 0.02, 2.36, z + 0.02], ROPE);
   L.trimBox([x - 0.14, 1.0, z - 0.14], [x + 0.14, 1.3, z + 0.14], DARK_BOARD);
+  });
 }
 
 // A bare tree: a trunk to run into, branches drawn above it.
 export function deadTree(L, x, z, h = 7) {
+  L.place(x, z, () => {
   octagon(L, [x, z], 0.24, 0, h * 0.3, { ...PLANK, tint: 0.34 });
   const w = h * 0.4;
   L.quad('deadTree', [x - w, 0, z], [x + w, 0, z], [x + w, h, z], [x - w, h, z], undefined, 0.9);
   L.quad('deadTree', [x, 0, z + w], [x, 0, z - w], [x, h, z - w], [x, h, z + w], undefined, 0.8);
+  });
 }
 
 // An upright gravestone facing north and south.
 export function headstone(L, x, z, h = 1.0, old = false) {
+  L.place(x, z, () => {
   const face = { tex: old ? 'headstoneOld' : 'headstone', fit: true };
   L.box([x - 0.34, 0, z - 0.09], [x + 0.34, h, z + 0.09], { tex: 'ashlar', tile: 2, tint: 0.9, faces: { north: face, south: face } });
+  });
 }
 
 // Washing hung on a line between two points on the same east-west or north-south line.
@@ -180,15 +206,19 @@ export function railings(L, { axis, at, from, to, y = 0, h = 1.25 }) {
 
 // A mooring post.
 export function bollard(L, x, z, y = 0) {
+  L.place(x, z, () => {
   octagon(L, [x, z], 0.2, y, y + 0.75, { ...ASHLAR, tint: 0.7 });
   L.trim(octagonPlanes(x, z, 0.26, y + 0.6, y + 0.7), IRONWORK);
+  });
 }
 
 // An anvil on its stump.
 export function anvil(L, x, z) {
+  L.place(x, z, () => {
   octagon(L, [x, z], 0.3, 0, 0.55, { ...PLANK, tint: 0.45 });
   L.box([x - 0.42, 0.55, z - 0.14], [x + 0.3, 0.85, z + 0.14], { tex: 'flat', tile: 1, tint: [0.16, 0.17, 0.16] });
   L.trimBox([x + 0.3, 0.72, z - 0.07], [x + 0.55, 0.85, z + 0.07], { tex: 'flat', tile: 1, tint: BLACK });
+  });
 }
 
 // A banner hung flat against a wall, three times as long as it is wide.

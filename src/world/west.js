@@ -1,4 +1,5 @@
 import { wall, slab, stairs, slopePlanes, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { west, inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
@@ -106,7 +107,7 @@ function rows(L, rng) {
   lampPost(L, -50, 1.5);
   lampPost(L, -62, -50.5);
   lampPost(L, -36, -50.5);
-  wallLantern(L, -70, 3.2, -45, 1, 0);
+  wallLantern(L, -69.6, 3.2, -45, 1, 0);
   wallLantern(L, -66, 3.2, -14, -1, 0);
   wallLantern(L, -40, 3.2, -47, 0, -1);
 }
@@ -146,7 +147,7 @@ function marketHall(L) {
     table(L, [x - 0.5, z - 1.6], [x + 0.5, z + 1.6], { h: 0.9, goods: [wares[i % 2], wares[(i + 1) % 2]] });
   });
   // Booths down the west side of the square, one running jump apart.
-  [-35, -27.6, -20.2, -12.8].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
+  [-33, -15].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
   booth(L, [-33.8, -32.4], [-31, -30.6], 'south', 'goodsFood');
   // Pier mouldings, and the guild's colours on the gables.
   for (const x of [x0, x1 - 1]) {
@@ -166,10 +167,8 @@ function marketHall(L) {
   L.pyramid([-32.6, -11.4], 0.34, 4.5, 0.9, ASHLAR);
   barrel(L, -52.8, -31.2, 0);
   barrel(L, -52.9, -16.6, 0);
-  barrel(L, -52.2, -16.9, 0);
   sacks(L, -52.8, -24, 0.4);
   sacks(L, -37, -22, 1.2);
-  crate(L, -51.5, -38.3, 1.0, 0.2);
   crate(L, -31, -24.8, 1.0, 0.4);
   brazier(L, -52, -22);
   brazier(L, -33, -20);
@@ -188,7 +187,8 @@ function cloister(L, rng) {
   const g = GARTH;
   const w0 = g.x0 - WALK, w1 = g.x1 + WALK, n0 = g.z0 - WALK, s1 = g.z1 + WALK;
   // Grass, round the well in the middle (under.js).
-  const wx0 = WELL.x - WELL.rim, wx1 = WELL.x + WELL.rim, wz0 = WELL.z - WELL.rim, wz1 = WELL.z + WELL.rim;
+  const rim = WELL.rim / GROWTH, [wellX, wellZ] = WELL.plan;
+  const wx0 = wellX - rim, wx1 = wellX + rim, wz0 = wellZ - rim, wz1 = wellZ + rim;
   paving(L, 'grass', [g.x0, g.z0], [wx0, g.z1], 2);
   paving(L, 'grass', [wx1, g.z0], [g.x1, g.z1], 2);
   paving(L, 'grass', [wx0, g.z0], [wx1, wz0], 2);
@@ -222,7 +222,7 @@ function cloister(L, rng) {
   }
   // Well in the middle of the grass.
   const xc = (g.x0 + g.x1) / 2, zc = (g.z0 + g.z1) / 2;
-  if (xc !== WELL.x || zc !== WELL.z) throw new Error('The dry well is not in the middle of the cloister');
+  if (xc !== wellX || zc !== wellZ) throw new Error('The dry well is not in the middle of the cloister');
   // Paths to the well, a bare tree, benches in the walk, and the dead under the wall.
   paving(L, 'slab', [xc - 0.8, g.z0], [xc + 0.8, wz0], 3, 0.8, 0.03);
   paving(L, 'slab', [xc - 0.8, wz1], [xc + 0.8, g.z1], 3, 0.8, 0.03);
@@ -270,7 +270,7 @@ function refectory(L) {
   const timber = { ...PLANK, tint: 0.55 };
   for (const x of [-50, -45, -40, -35]) L.box([x - 0.3, 5.4, z0 + t], [x + 0.3, 6, z1 - t], timber);
   L.box([x0 + t, 2.6, z0 + t], [-51, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
-  stairs(L, { min: [-51, z0 + t], max: [-46, z0 + t + 1.4], low: 0, high: 3, rises: '-x', thick: 0.25, style: timber });
+  stairs(L, { min: [-51, z0 + t], max: [-46, z0 + t + 1.4], low: 0, high: 3, rises: '-x', thick: 0.25, style: timber, open: ['south'] });
   for (const z of [-61.2, -57]) {
     table(L, [-48, z - 0.5], [-36, z + 0.5], { goods: ['goodsFood', 'goodsWares', 'goodsFood', 'goodsFood'] });
     bench(L, [-47.6, z - 1.15], [-36.4, z - 0.8]);
@@ -300,12 +300,14 @@ function refectory(L) {
 }
 
 export function buildWest(L, rng) {
-  rows(L, rng);
-  marketHall(L);
-  cloister(L, rng);
-  refectory(L);
+  inQuarter(L, west, () => {
+    rows(L, rng);
+    marketHall(L);
+    cloister(L, rng);
+    refectory(L);
+  });
 }
 
 export const WEST_ZONES = [
-  { min: [REFECTORY.x0, -8, REFECTORY.z0], max: [REFECTORY.x1, REFECTORY.eave, REFECTORY.z1], name: 'hall' },
+  { ...grown(west, [REFECTORY.x0, -8, REFECTORY.z0], [REFECTORY.x1, REFECTORY.eave, REFECTORY.z1]), name: 'hall' },
 ];

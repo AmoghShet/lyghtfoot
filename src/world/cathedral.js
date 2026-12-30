@@ -1,5 +1,6 @@
 import { wall, slab, stairs, slopePlanes, span, candles, brazier, wallLantern, picture, lay, paving, octagon, octagonPlanes, crate, scaffold, shed, ASHLAR, BACKDROP, SLATE, SLAB, PLANK, SOOT, IRONWORK, CANDLE_LIGHT, FLAME_HALO } from './kit.js';
-import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, booth, OAK, BOARD, DARK_BOARD } from './props.js';
+import { west as WEST, east as EAST } from './plan.js';
+import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, booth, deadTree, OAK, BOARD, DARK_BOARD } from './props.js';
 import { CATHEDRAL_Z } from './core.js';
 import { CRYPT_HOLES } from './crypt.js';
 
@@ -165,10 +166,10 @@ function body(L) {
     const [a0, a1] = span(side * 7, side * 12.2);
     const [s0, s1] = span(side * 10.6, side * 12.2);
     const flight = side < 0
-      ? { min: [s0, -62.6], max: [s1, -54], rises: '-z', hole: [s0, -62.6, s1, -57] }
-      : { min: [s0, -94], max: [s1, -85.4], rises: '+z', hole: [s0, -91, s1, -85.4] };
+      ? { min: [s0, -62.6], max: [s1, -54], rises: '-z', hole: [s0, -62.6, s1, -57], open: ['east'] }
+      : { min: [s0, -94], max: [s1, -85.4], rises: '+z', hole: [s0, -91, s1, -85.4], open: ['west'] };
     slab(L, [a0, north], [a1, south], GALLERY - 0.4, GALLERY, { ...PLANK, tint: 0.7, faces: { bottom: CEILING } }, [flight.hole]);
-    stairs(L, { min: flight.min, max: flight.max, low: 0, high: GALLERY, rises: flight.rises, thick: 0.3, style: { ...ASHLAR, tint: 0.9 } });
+    stairs(L, { min: flight.min, max: flight.max, low: 0, high: GALLERY, rises: flight.rises, thick: 0.3, style: { ...ASHLAR, tint: 0.9 }, open: flight.open });
 
     // Aisle roof: a lean-to against the clerestory, walkable outside.
     L.solid(slopePlanes({ min: [a0 - (side < 0 ? 0.8 : 0), north], max: [a1 + (side > 0 ? 0.8 : 0), south], low: AISLE_EAVE, high: 10.5, rises: side < 0 ? '+x' : '-x', thick: 0.4 }),
@@ -366,12 +367,22 @@ function outside(L) {
   shed(L, [13, -95], [15.6, -91], 3.2);
   for (const [x, z, s] of [[16.6, -93.6, 0.9], [16.4, -92.2, 0.7], [17.5, -93.2, 0.8]]) L.box([x - s / 2, 0, z - s / 2], [x + s / 2, s, z + s / 2], { tex: 'ashlar', tile: 2, tint: 1.1 });
   scaffold(L, { axis: 'z', at: 13, from: -86.4, out: 1, stages: [4.4], depth: 1.5 });
-  // A cross in the lane behind the choir.
-  L.box([-23.3, 0, -102.3], [-20.7, 0.35, -99.7], { ...ASHLAR, tint: 0.95 });
-  L.box([-22.8, 0.35, -101.8], [-21.2, 0.7, -100.2], ASHLAR);
-  L.box([-22.3, 0.7, -101.3], [-21.7, 5.2, -100.7], { tex: 'ashlar', tile: 2.4 });
-  L.box([-23, 4, -101.2], [-21, 4.5, -100.8], { tex: 'ashlar', tile: 2.4, tint: 1.08 });
-  L.pyramid([-22, -101], 0.3, 5.2, 0.8, ASHLAR);
+  // The green behind the choir: grass from the cathedral to the lane under the north
+  // wall, a path up the middle to the flight onto the wall, a cross where the path
+  // widens, and a few trees. Open ground, with room to run.
+  const [gx0, gx1, gz0, gz1] = [WEST.x(-20) + 0.6, EAST.x(19) - 0.6, WEST.z(-106) + 5, NAVE.north - 3.5];
+  paving(L, 'grass', [gx0, gz0], [-1.2, gz1], 2, 0.9, 0.03);
+  paving(L, 'grass', [1.2, gz0], [gx1, gz1], 2, 0.9, 0.03);
+  paving(L, 'slab', [-1.2, gz0], [1.2, gz1], 3, 0.75, 0.03);
+  const cz = (gz0 + gz1) / 2 - 3;
+  L.box([-1.3, 0, cz - 1.3], [1.3, 0.35, cz + 1.3], { ...ASHLAR, tint: 0.95 });
+  L.box([-0.8, 0.35, cz - 0.8], [0.8, 0.7, cz + 0.8], ASHLAR);
+  L.box([-0.3, 0.7, cz - 0.3], [0.3, 5.2, cz + 0.3], { tex: 'ashlar', tile: 2.4 });
+  L.box([-1, 4, cz - 0.2], [1, 4.5, cz + 0.2], { tex: 'ashlar', tile: 2.4, tint: 1.08 });
+  L.pyramid([0, cz], 0.3, 5.2, 0.8, ASHLAR);
+  for (const [x, z, h] of [[gx0 + 5, gz0 + 6, 8], [gx1 - 6, gz0 + 12, 7], [gx0 + 8, gz1 - 9, 6.5], [gx1 - 4, gz1 - 5, 7.5], [-9, cz + 4, 7]]) deadTree(L, x, z, h);
+  bench(L, [-4.6, cz - 0.3], [-2.6, cz + 0.3]);
+  bench(L, [2.6, cz - 0.3], [4.6, cz + 0.3]);
 }
 
 export function buildCathedral(L) {

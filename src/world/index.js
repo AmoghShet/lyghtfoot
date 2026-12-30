@@ -4,7 +4,8 @@ import { buildCore, PLAZA_X, CATHEDRAL_Z } from './core.js';
 import { buildCathedral, CATHEDRAL_ZONES } from './cathedral.js';
 import { buildPerimeter, CITY } from './perimeter.js';
 import { buildWest, WEST_ZONES } from './west.js';
-import { buildEast, EAST_ZONES, CANAL } from './east.js';
+import { buildEast, EAST_ZONES, CANAL_BED as CANAL } from './east.js';
+import { west as WEST, east as EAST, grown } from './plan.js';
 import { COBBLE, slab } from './kit.js';
 import { buildCrypt, CRYPT_ZONES, CRYPT_HOLES } from './crypt.js';
 import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
@@ -50,17 +51,17 @@ export function buildWorld() {
     { min: [CITY.west - 10, 10.5, CITY.north - 10], max: [CITY.east + 10, 60, CITY.north], name: 'heights' },
     { min: [CITY.west - 10, 10.5, CITY.south], max: [-14, 60, CITY.south + 10], name: 'heights' },
     { min: [14, 10.5, CITY.south], max: [CITY.east + 10, 60, CITY.south + 10], name: 'heights' },
-    // East of the plaza: the canal and its quays, the lanes round the cathedral, the
-    // graveyard, and the foundry's yard.
-    { min: [50, -8, CITY.north - 4], max: [69, 40, CITY.south + 4], name: 'canal' },
-    { min: [-20, -8, CITY.north - 4], max: [19, 40, -97], name: 'close' },
-    { min: [-20, -8, -97], max: [-13, 40, CATHEDRAL_Z], name: 'close' },
-    { min: [13, -8, -97], max: [19, 40, CATHEDRAL_Z], name: 'close' },
-    { min: [14, -8, CITY.north - 4], max: [CITY.east, 40, -64], name: 'grave' },
-    { min: [14, -8, -64], max: [CITY.east, 40, CITY.south + 4], name: 'yard' },
+    // East of the plaza: the canal and its quays, the lanes round the cathedral and the
+    // green behind it, the graveyard, and the foundry's yard.
+    { ...grown(EAST, [50, -8, -110], [69, 40, 8]), name: 'canal' },
+    { min: [WEST.x(-20), -8, CITY.north - 4], max: [EAST.x(19), 40, -97], name: 'close' },
+    { min: [WEST.x(-20), -8, -97], max: [-13, 40, CATHEDRAL_Z], name: 'close' },
+    { min: [13, -8, -97], max: [EAST.x(19), 40, CATHEDRAL_Z], name: 'close' },
+    { min: [14, -8, CITY.north - 4], max: [CITY.east, 40, EAST.z(-64)], name: 'grave' },
+    { min: [14, -8, EAST.z(-64)], max: [CITY.east, 40, CITY.south + 4], name: 'yard' },
     // West of it: the cloister, the market square, and the lanes round them.
-    { min: [-62, -8, -99], max: [-20, 40, -54], name: 'cloister' },
-    { min: [-58, -8, -39], max: [-27, 40, -9], name: 'market' },
+    { ...grown(WEST, [-62, -8, -99], [-20, 40, -54]), name: 'cloister' },
+    { ...grown(WEST, [-58, -8, -39], [-27, 40, -9]), name: 'market' },
     { min: [CITY.west, -8, CITY.north - 4], max: [-14, 40, CITY.south + 4], name: 'lanes' },
   ];
   const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];

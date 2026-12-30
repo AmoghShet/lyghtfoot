@@ -1,4 +1,5 @@
 import { wall, octagon, octagonPlanes, slab, stairs, ramp, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { east, inQuarter, grown } from './plan.js';
 import { houses, oriel } from './houses.js';
 import { CULVERT } from './under.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, bookcase, BOARD, DARK_BOARD } from './props.js';
@@ -15,6 +16,8 @@ const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 //
 // The canal is the one wide gap in the city: 10 m across and 3.5 m deep, crossed by two
 // bridges and a pipe, or by dropping in and pulling up the far wall.
+// The house whose back roof runs on down toward the stack (stack.js).
+export const BACK_HOUSE = [19, -48, 26, -36];
 export const CANAL = { x0: 56, x1: 66, z0: -100, z1: -2, floor: -3.5 };
 const FOUNDRY = { x0: 26, x1: 50, z0: -62, z1: -36, eave: 10, ridge: 17.8, t: 0.8, walk: 5 };
 const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
@@ -22,7 +25,7 @@ const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
 // against its north wall are the slow way onto it. A pull-up needs somewhere to stand
 // half a metre in from the edge, and on this roof that is 0.33 m above the eaves: so
 // the eaves are at 6.1 m to put the foothold at 6.43.
-const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 5.7, t: 0.6 };
+const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 5.8, t: 0.6 };
 const CHAPEL = { x0: 36, x1: 46, z0: -84, z1: -72, eave: 6, t: 0.6 };
 
 const MUD = { tex: 'earth', tile: 2, tint: [0.62, 0.66, 0.58] };
@@ -106,11 +109,11 @@ function foundry(L) {
   const ix0 = x0 + t, ix1 = x1 - t, iz0 = z0 + t, iz1 = z1 - t;
   const grating = { ...PLANK, tint: 0.5, faces: { bottom: SOOT } };
   slab(L, [ix0, iz0], [ix1, iz1], walk - 0.3, walk, grating, [[ix0 + 1.6, iz0 + 1.6, ix1 - 1.6, iz1 - 1.6]]);
-  stairs(L, { min: [30, iz1 - 3.2], max: [38, iz1 - 1.6], low: 0, high: walk, rises: '+x', thick: 0.3, style: { ...PLANK, tint: 0.55 } });
+  stairs(L, { min: [30, iz1 - 3.2], max: [38, iz1 - 1.6], low: 0, high: walk, rises: '+x', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['north', 'south'] });
   L.box([38, walk - 0.3, iz1 - 3.2], [39.6, walk, iz1 - 1.6], grating);
   // Outside stair on the east wall, up to the walkway door.
   L.box([x1, walk - 0.3, -46], [x1 + 1.6, walk, -42], grating);
-  stairs(L, { min: [x1, -54], max: [x1 + 1.6, -46], low: 0, high: walk, rises: '+z', thick: 0.3, style: { ...PLANK, tint: 0.55 } });
+  stairs(L, { min: [x1, -54], max: [x1 + 1.6, -46], low: 0, high: walk, rises: '+z', thick: 0.3, style: { ...PLANK, tint: 0.55 }, open: ['east'] });
 
   // Girder, furnaces, vats.
   L.box([ix0, 7, -49.3], [ix1, 7.6, -48.7], IRONWORK);
@@ -179,9 +182,11 @@ function foundry(L) {
   barrel(L, 27.6, -37.6, walk);
   crate(L, 48.4, -37.6, 1.0, 0.3, walk);
 
-  // The flue.
+  // The flue. It is climbed by kicks between its walls, so it keeps its size wherever the
+  // plan is scaled, standing where its doorway meets the foundry's.
   const f = FLUE;
   const stack = { ...BRICK, tint: 0.75 };
+  L.place(f.x0, -60, () => {
   wall(L, { axis: 'z', at: f.x0 + f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack,
     openings: [{ at: -60, w: 1.6, y0: 0, y1: 3 }, { at: -60, w: 1.6, y0: eave, y1: eave + 3.8 }] });
   wall(L, { axis: 'z', at: f.x1 - f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack });
@@ -189,6 +194,7 @@ function foundry(L) {
   wall(L, { axis: 'x', at: f.z1 - f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
   L.lamp(52, 1.2, -60, 6, EMBER_LIGHT);
   for (const y of [8, 15, 21]) wallLantern(L, 52, y, f.z1 - f.t, 0, -1, { radius: 6, color: EMBER_LIGHT });
+  });
 }
 
 function yard(L, rng) {
@@ -223,7 +229,7 @@ function yard(L, rng) {
   // Houses along Back Lane and the east wall, and the first store.
   houses(L, rng, [
     // (the two on Back Lane have the foundry against their backs)
-    [19, -48, 26, -36, 3, 'brick', 'x', { bare: ['east'] }], [19.3, -62, 26, -48, 2, 'stone', 'z', { bare: ['east'] }],
+    [...BACK_HOUSE, 3, 'brick', 'x', { bare: ['east'], stacks: false }], [19.3, -62, 26, -48, 2, 'stone', 'z', { bare: ['east'] }],
     [20, -13, 33, -1, 2, 'brick', 'x'],
     // wall row: their backs are against the city wall
     [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
@@ -245,7 +251,6 @@ function yard(L, rng) {
   lampPost(L, 54, -8);
   lampPost(L, 67.5, -50);
   lampPost(L, 40, 1.5);
-  wallLantern(L, 26, 3.2, -34, 0, 1);
   wallLantern(L, 35, 3.2, -8, 1, 0);
 }
 
@@ -263,7 +268,7 @@ function store(L) {
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
-  stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 } });
+  stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 }, open: ['north'] });
   crate(L, 38.6, -10.5, 1.0, 0.2);
   for (const x of [38.3, 39.1, 39.9]) barrel(L, x, -2.1, 0);
   barrel(L, 38.7, -2.2, 0.95);
@@ -309,22 +314,27 @@ function graveyard(L, rng) {
     L.box([xa, 0, -66.4], [xb, 1.2, -66], { ...ASHLAR, tint: 0.9 });
     railings(L, { axis: 'x', at: -66.2, from: xa, to: xb, y: 1.2, h: 1 });
   }
-  // Tombs: slabs and chests of different heights, in rough rows.
-  for (let row = 0; row < 4; row++) {
-    for (let i = 0; i < 6; i++) {
-      const x = 22 + i * 5.6 + (rng() - 0.5) * 1.6, z = -70 - row * 8.2 + (rng() - 0.5) * 1.6;
+  // Tombs: slabs and chests of different heights, in rough rows with room to run between.
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 5; i++) {
+      const x = 23 + i * 7 + (rng() - 0.5) * 1.6, z = -71 - row * 11 + (rng() - 0.5) * 1.6;
       if (x > CHAPEL.x0 - 2.5 && x < CHAPEL.x1 + 2.5 && z > CHAPEL.z0 - 2.5 && z < CHAPEL.z1 + 2.5) continue;
       // Low enough to step over, or high enough to vault: nothing in between.
       const h = 0.3 + Math.floor(rng() * 3) * 0.45;
-      L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint: 0.85 + rng() * 0.2, faces: { top: null } });
-      lay(L, h > 1 ? 'effigy' : 'ledger', [x - 0.5, z - 1.1], [x + 0.5, z + 1.1], h, '-z', 0.95);
-      if (h < 0.5) headstone(L, x, z - 1.5, 0.9 + rng() * 0.4, rng() < 0.5);
+      const tint = 0.85 + rng() * 0.2, old = rng() < 0.5, stone = 0.9 + rng() * 0.4;
+      L.place(x, z, () => {
+        L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint, faces: { top: null } });
+        lay(L, h > 1 ? 'effigy' : 'ledger', [x - 0.5, z - 1.1], [x + 0.5, z + 1.1], h, '-z', 0.95);
+        if (h < 0.5) headstone(L, x, z - 1.5, stone, old);
+      });
     }
   }
   // A knight's tomb against the chapel's west wall, between its windows: the step up to
   // the chapel roof, taken at a run.
-  L.box([33.2, 0, -78.5], [35.4, 1.2, -77.5], { ...ASHLAR, tint: 0.98, faces: { top: null } });
-  lay(L, 'effigy', [33.2, -78.5], [35.4, -77.5], 1.2, '-x', 0.95);
+  L.place(CHAPEL.x0, -78, () => {
+    L.box([33.2, 0, -78.5], [35.4, 1.2, -77.5], { ...ASHLAR, tint: 0.98, faces: { top: null } });
+    lay(L, 'effigy', [33.2, -78.5], [35.4, -77.5], 1.2, '-x', 0.95);
+  });
   // Two tomb houses.
   for (const [x, z] of [[27, -99], [50, -96]]) {
     L.box([x - 2.2, 0, z - 3], [x + 2.2, 3.4, z + 3], { ...ASHLAR, tint: 0.9 });
@@ -372,17 +382,23 @@ function chapel(L) {
 }
 
 export function buildEast(L, rng) {
-  canal(L);
-  foundry(L);
-  yard(L, rng);
-  store(L);
-  graveyard(L, rng);
-  chapel(L);
+  inQuarter(L, east, () => {
+    canal(L);
+    foundry(L);
+    yard(L, rng);
+    store(L);
+    graveyard(L, rng);
+    chapel(L);
+  });
 }
 
+// The flue keeps its size (see foundry()): its place in the world is its plan moved whole.
+export const FLUE_AT = [east.x(FLUE.x0) - FLUE.x0, east.z(-60) + 60];
+export const FLUE_PLAN = [FLUE.x0, FLUE.z0, FLUE.x1, FLUE.z1];
 export const EAST_ZONES = [
-  { min: [FOUNDRY.x0, -8, FOUNDRY.z0], max: [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1], name: 'forge' },
-  { min: [FLUE.x0, -8, FLUE.z0], max: [FLUE.x1, FLUE.top, FLUE.z1], name: 'forge' },
-  { min: [STORE.x0, -8, STORE.z0], max: [STORE.x1, STORE.eave, STORE.z1], name: 'hall' },
-  { min: [CHAPEL.x0, -8, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
+  { ...grown(east, [FOUNDRY.x0, -8, FOUNDRY.z0], [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1]), name: 'forge' },
+  { min: [FLUE.x0 + FLUE_AT[0], -8, FLUE.z0 + FLUE_AT[1]], max: [FLUE.x1 + FLUE_AT[0], FLUE.top, FLUE.z1 + FLUE_AT[1]], name: 'forge' },
+  { ...grown(east, [STORE.x0, -8, STORE.z0], [STORE.x1, STORE.eave, STORE.z1]), name: 'hall' },
+  { ...grown(east, [CHAPEL.x0, -8, CHAPEL.z0], [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1]), name: 'hall' },
 ];
+export const CANAL_BED = { x0: east.x(CANAL.x0), x1: east.x(CANAL.x1), z0: east.z(CANAL.z0), z1: east.z(CANAL.z1) };

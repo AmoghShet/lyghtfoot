@@ -1,4 +1,5 @@
 import { stairs, candles, wallLantern, picture, lay, ASHLAR, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { east } from './plan.js';
 import { WELL } from './under.js';
 
 // Under the street: a crypt beneath the north half of the nave, and a tunnel from it to
@@ -14,7 +15,11 @@ const FLOOR = -4.3;
 const CEILING = -1.3;
 const T = 0.4;                         // wall thickness
 const DOWN = { x0: -9.6, x1: -8, z0: -95.5, z1: -89.5 };   // stair from the aisle
-const UP = { x0: 38, x1: 44, z0: -83.4, z1: -81.8 };       // stair into the chapel
+const MOUTH = { z0: -83.4, z1: -81.8 };                    // where the tunnel leaves the crypt
+// The stair into the chapel keeps its size and stands against the chapel's north wall,
+// wherever the plan has put the chapel; the tunnel turns north to reach it.
+const UP = { x0: east.x(38), x1: east.x(38) + 6, z0: east.z(-83.4), z1: east.z(-83.4) + 1.6 };
+const TURN = { x0: UP.x0 - 3.8, x1: UP.x0 - 2.2 };
 const HALL = { x0: -6, x1: 6, z0: -97.5, z1: -72 };
 
 // Holes the stairs need in the ground above, each widened by the walls beside the stair.
@@ -55,8 +60,8 @@ export function buildCrypt(L) {
   L.box([h.x0 - T, FLOOR, DOWN.z0], [h.x0, -1, WELL.z - WELL.half], ROCK);
   L.box([h.x0 - T, FLOOR, WELL.z + WELL.half], [h.x0, -1, h.z1], ROCK);
   L.box([h.x0 - T, WELL.head, WELL.z - WELL.half], [h.x0, -1, WELL.z + WELL.half], ROCK);
-  L.box([h.x1, FLOOR, h.z0], [h.x1 + T, -1, UP.z0], ROCK);
-  L.box([h.x1, FLOOR, UP.z1], [h.x1 + T, -1, h.z1], ROCK);
+  L.box([h.x1, FLOOR, h.z0], [h.x1 + T, -1, MOUTH.z0], ROCK);
+  L.box([h.x1, FLOOR, MOUTH.z1], [h.x1 + T, -1, h.z1], ROCK);
   L.box([h.x0 - T, FLOOR, h.z1], [h.x1 + T, -1, h.z1 + T], ROCK);
   for (const x of [-2.4, 1.6]) {
     for (let z = -94; z <= -74; z += 4) {
@@ -72,23 +77,35 @@ export function buildCrypt(L) {
   for (const z of [-95, -86.5, -74.5]) picture(L, 'ossuary', { axis: 'z', at: h.x0 + 0.03, c: z, y0: FLOOR + 0.4, w: 2, h: 2, out: 1 });
   for (const z of [-94.5, -86, -74.5]) picture(L, 'ossuary', { axis: 'z', at: h.x1 - 0.03, c: z, y0: FLOOR + 0.4, w: 2, h: 2, out: -1 });
   for (const x of [-3.5, 3.5]) picture(L, 'ossuary', { axis: 'x', at: h.z1 - 0.03, c: x, y0: FLOOR + 0.4, w: 2, h: 2, out: -1 });
-  for (const x of [12, 23, 34]) picture(L, 'ossuary', { axis: 'x', at: UP.z0 + 0.03, c: x, y0: FLOOR + 0.5, w: 1.4, h: 1.4, out: 1, tint: 0.8 });
+  for (const x of [12, 23, 34]) picture(L, 'ossuary', { axis: 'x', at: MOUTH.z0 + 0.03, c: x, y0: FLOOR + 0.5, w: 1.4, h: 1.4, out: 1, tint: 0.8 });
   candles(L, 0, -92, FLOOR, 7);
   candles(L, 0, -76, FLOOR, 7);
   wallLantern(L, h.x0, FLOOR + 2, -84, 1, 0, { radius: 7, color: CANDLE_LIGHT });
 
-  // The tunnel east, and the stair up into the chapel.
-  space(L, [h.x1, UP.z0], [UP.x0, UP.z1]);
-  L.box([h.x1 + T, FLOOR, UP.z0 - T], [UP.x0, -1, UP.z0], ROCK);
-  L.box([h.x1 + T, FLOOR, UP.z1], [UP.x0, -1, UP.z1 + T], ROCK);
-  wallLantern(L, 17, FLOOR + 2, UP.z0, 0, 1, { radius: 6, color: CANDLE_LIGHT });
-  wallLantern(L, 29, FLOOR + 2, UP.z1, 0, -1, { radius: 6, color: CANDLE_LIGHT });
+  // The tunnel: east under the lane, north under the graveyard, and east again to the
+  // foot of the stair up into the chapel.
+  space(L, [h.x1, MOUTH.z0], [TURN.x1, MOUTH.z1]);
+  L.box([h.x1 + T, FLOOR, MOUTH.z0 - T], [TURN.x0, -1, MOUTH.z0], ROCK);
+  L.box([h.x1 + T, FLOOR, MOUTH.z1], [TURN.x1 + T, -1, MOUTH.z1 + T], ROCK);
+  space(L, [TURN.x0, UP.z0], [TURN.x1, MOUTH.z0]);
+  L.box([TURN.x0 - T, FLOOR, UP.z0 - T], [TURN.x0, -1, MOUTH.z0], ROCK);
+  L.box([TURN.x1, FLOOR, UP.z1], [TURN.x1 + T, -1, MOUTH.z1], ROCK);
+  L.box([TURN.x0, FLOOR, UP.z0 - T], [UP.x0, -1, UP.z0], ROCK);
+  space(L, [TURN.x1, UP.z0], [UP.x0, UP.z1]);
+  L.box([TURN.x1, FLOOR, UP.z1], [UP.x0, -1, UP.z1 + T], ROCK);
+  wallLantern(L, 17, FLOOR + 2, MOUTH.z0, 0, 1, { radius: 6, color: CANDLE_LIGHT });
+  wallLantern(L, 32, FLOOR + 2, MOUTH.z1, 0, -1, { radius: 6, color: CANDLE_LIGHT });
+  wallLantern(L, TURN.x0, FLOOR + 2, (MOUTH.z0 + UP.z1) / 2, 1, 0, { radius: 6, color: CANDLE_LIGHT });
   stairs(L, { min: [UP.x0, UP.z0], max: [UP.x1, UP.z1], low: FLOOR, high: 0, rises: '+x', base: FLOOR - 1, style: { ...ASHLAR, tint: 0.8 } });
   L.box([UP.x0, FLOOR - 1, UP.z0 - 0.3], [UP.x1, 0, UP.z0], ROCK);
   L.box([UP.x0, FLOOR - 1, UP.z1], [UP.x1, 0, UP.z1 + 0.3], ROCK);
   L.box([UP.x0 - 0.3, CEILING, UP.z0], [UP.x0, 0, UP.z1], { ...ROCK, show: ['east'] });
 }
 
+// Where the tunnel goes, for the tests that walk it.
+export const TUNNEL = { mouth: (MOUTH.z0 + MOUTH.z1) / 2, turn: (TURN.x0 + TURN.x1) / 2, stair: UP };
+
 export const CRYPT_ZONES = [
-  { min: [DOWN.x0 - 1, -8, HALL.z0 - 1], max: [UP.x1, -1.2, HALL.z1 + 1], name: 'crypt' },
+  { min: [DOWN.x0 - 1, -8, HALL.z0 - 1], max: [TURN.x1 + 1, -1.2, HALL.z1 + 1], name: 'crypt' },
+  { min: [TURN.x0 - 1, -8, UP.z0 - 1], max: [UP.x1, -1.2, MOUTH.z1 + 1], name: 'crypt' },
 ];

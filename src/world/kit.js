@@ -39,12 +39,14 @@ export function along(axis, a0, a1, b0, b1, y0, y1) {
 // is +1 or -1, the way it faces; `c` is the picture's centre along the wall, `y0` its
 // foot, `w` and `h` its size. It is shaded as a wall facing that way would be.
 export function picture(L, tex, { axis, at, c, y0, w, h, out, tint = 1 }) {
+  L.place(axis === 'x' ? c : at, axis === 'x' ? at : c, () => {
   const turn = axis === 'x' ? 1 : -1;
   const l = c - (out * turn * w) / 2, r = c + (out * turn * w) / 2;
   const p = (a, y) => (axis === 'x' ? [a, y, at] : [at, y, a]);
   const shade = shadeOf(axis === 'x' ? [0, 0, out] : [out, 0, 0]);
   const rgb = typeof tint === 'number' ? [tint, tint, tint] : tint;
   L.quad(tex, p(l, y0), p(r, y0), p(r, y0 + h), p(l, y0 + h), undefined, rgb.map((v) => v * shade));
+  });
 }
 
 // A flat picture lying face up. `up` is the way the top of the picture points: '+x',
@@ -93,7 +95,26 @@ function archHead(L, axis, at, thick, cut, style) {
 //             heights. `door` puts a breakable door in the opening; `arch` gives it
 //             a pointed head.
 // The pieces left around the openings are solids like any other.
-export function wall(L, { axis, at, from, to, y0, y1, thick, style, openings = [] }) {
+// Where the plan is scaled, a wall's line, its ends and its thickness scale with it, so
+// that walls still meet at their corners. Its openings do not: a door stays a door's
+// width, and openings that touch (the two leaves of a double door) stay together.
+export function wall(L, spec) {
+  const run = (a) => (spec.axis === 'x' ? L.map(a, spec.at)[0] : L.map(spec.at, a)[1]);
+  const at = spec.axis === 'x' ? L.map(spec.from, spec.at)[1] : L.map(spec.at, spec.from)[0];
+  const sorted = [...(spec.openings ?? [])].sort((p, q) => p.at - q.at);
+  const openings = [];
+  for (let i = 0; i < sorted.length;) {
+    let j = i;
+    while (j + 1 < sorted.length && Math.abs(sorted[j].at + sorted[j].w / 2 - (sorted[j + 1].at - sorted[j + 1].w / 2)) < 1e-6) j++;
+    const mid = (sorted[i].at - sorted[i].w / 2 + sorted[j].at + sorted[j].w / 2) / 2, moved = run(mid);
+    for (let k = i; k <= j; k++) openings.push({ ...sorted[k], at: moved + sorted[k].at - mid });
+    i = j + 1;
+  }
+  const moved = { ...spec, at, from: run(spec.from), to: run(spec.to), thick: spec.thick * L.scale, openings };
+  L.native(() => raiseWall(L, moved));
+}
+
+function raiseWall(L, { axis, at, from, to, y0, y1, thick, style, openings = [] }) {
   const b0 = at - thick / 2, b1 = at + thick / 2;
   const cuts = openings.map((o) => ({ ...o, a0: o.at - o.w / 2, a1: o.at + o.w / 2 })).sort((p, q) => p.a0 - q.a0);
   for (const cut of cuts) {
@@ -177,27 +198,96 @@ export function slopePlanes({ min: [x0, z0], max: [x1, z1], low, high, rises, th
   return planes;
 }
 
-// A flight of stairs: collided with as one smooth incline, drawn as steps. `min`/`max`
-// are its footprint; it climbs from `low` to `high` in the direction `rises`. Open
-// underneath when `thick` is given, otherwise filled down to `base`.
-export function stairs(L, { min, max, low, high, rises, thick, base, style }) {
+// A flight of stairs. It is walked on as one smooth incline (so nothing catches a foot),
+// and drawn the way it would be built. `min`/`max` are its footprint; it climbs from
+// `low` to `high` in the direction `rises`.
+//   base   a flight of solid masonry: each step a block standing on `base`
+//   thick  a flight that is open underneath, `thick` deep. In timber it is treads
+//          between two stringers; in stone it is steps on a raking slab
+//   open   the sides with no wall beside them ('north', 'south', 'east', 'west'). A
+//          timber flight has a handrail on posts there, drawn only; a stone one has a
+//          low parapet, which is solid
+// Risers are as near 0.19 m as divides the climb evenly.
+const RISER = 0.19, RAIL = 0.95, PARAPET = 0.8;
+export function stairs(L, { min, max, low, high, rises, thick, base, style, open = [] }) {
   L.solid(slopePlanes({ min, max, low, high, rises, thick, base }), null);
-  const axis = rises[1] === 'x' ? 0 : 2;
-  const sign = rises[0] === '+' ? 1 : -1;
-  const run = axis === 0 ? max[0] - min[0] : max[1] - min[1];
-  const steps = Math.max(1, Math.round((high - low) / 0.24));
-  const tread = run / steps, riser = (high - low) / steps;
+  const alongX = rises[1] === 'x', up = rises[0] === '+';
+  const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]];
+  const [b0, b1] = alongX ? [min[1], max[1]] : [min[0], max[0]];
+  // A box given by its extent along the climb, across it, and in height.
+  const box = (aa, ab, ba, bb, ya, yb) => (alongX ? [[aa, ya, ba], [ab, yb, bb]] : [[ba, ya, aa], [bb, yb, ab]]);
+  // A strip across part of the flight's width, parallel to the incline and `lift` above it.
+  // `short` holds it back that far from each end of the flight.
+  const strip = (ba, bb, lift, deep, short = 0) => {
+    const drop = (short * (high - low)) / (a1 - a0);
+    return slopePlanes({
+      min: alongX ? [a0 + short, ba] : [ba, a0 + short], max: alongX ? [a1 - short, bb] : [bb, a1 - short],
+      low: low + lift + drop, high: high + lift - drop, rises, thick: deep,
+    });
+  };
+  const climb = high - low, steps = Math.max(1, Math.round(climb / RISER));
+  const tread = (a1 - a0) / steps, riser = climb / steps;
+  const timber = style.tex === 'plank';
+  const dark = { ...style, tint: (typeof style.tint === 'number' ? style.tint : 1) * 0.72 };
+  const inset = timber && thick !== undefined ? 0.07 : 0;
   for (let i = 0; i < steps; i++) {
-    const a0 = sign > 0 ? (axis === 0 ? min[0] : min[1]) + i * tread : (axis === 0 ? max[0] : max[1]) - (i + 1) * tread;
-    const top = low + (i + 0.5) * riser;
-    const bottom = thick !== undefined ? top - riser - thick : base;
-    const lo = axis === 0 ? [a0, bottom, min[1]] : [min[0], bottom, a0];
-    const hi = axis === 0 ? [a0 + tread, top, max[1]] : [max[0], top, a0 + tread];
-    L.trimBox(lo, hi, style);
+    const s0 = up ? a0 + i * tread : a1 - (i + 1) * tread, top = low + (i + 0.5) * riser;
+    if (timber && thick !== undefined) L.trimBox(...box(s0 - 0.015, s0 + tread + 0.015, b0 + inset, b1 - inset, top - 0.05, top), style);
+    else L.trimBox(...box(s0, s0 + tread, b0, b1, thick !== undefined ? top - riser : base, top), style);
+  }
+  if (timber && thick !== undefined) {
+    for (const [ba, bb] of [[b0, b0 + inset], [b1 - inset, b1]]) L.trim(strip(ba, bb, 0.1, 0.34), dark);
+  } else if (thick !== undefined) {
+    L.trim(strip(b0 + 0.03, b1 - 0.03, -riser / 2, Math.max(0.12, thick - riser / 2), 0.03), dark);
+  }
+  for (const side of open) {
+    const edge = { north: alongX && b0, south: alongX && b1, west: !alongX && b0, east: !alongX && b1 }[side];
+    if (edge === false || edge === undefined) throw new Error(`A flight rising ${rises} has no ${side} side`);
+    const inward = edge === b0 ? 1 : -1;
+    if (timber) {
+      const [ra, rb] = [edge, edge + inward * 0.06].sort((p, q) => p - q);
+      L.trim(strip(ra, rb, RAIL, 0.07), dark);
+      const posts = Math.max(2, Math.round((a1 - a0) / 1.3) + 1);
+      for (let k = 0; k < posts; k++) {
+        const a = a0 + 0.05 + ((a1 - a0 - 0.1) * k) / (posts - 1);
+        const y = low + ((up ? a - a0 : a1 - a) / (a1 - a0)) * climb;
+        const w = k === 0 || k === posts - 1 ? 0.05 : 0.025;
+        L.trimBox(...box(a - w, a + w, Math.min(edge, edge + inward * 2 * w), Math.max(edge, edge + inward * 2 * w), y - 0.1, y + RAIL + (w > 0.03 ? 0.08 : 0)), dark);
+      }
+    } else {
+      // It stands a finger's width proud of the steps, so that its face and theirs are not one plane.
+      const [pa, pb] = [edge - inward * 0.02, edge + inward * 0.2].sort((p, q) => p - q);
+      L.solid(strip(pa, pb, PARAPET, PARAPET + 0.2, 0.02), { ...style, tint: (typeof style.tint === 'number' ? style.tint : 1) * 1.06 });
+    }
   }
 }
 
-// A plain incline, drawn as it is collided with.
+// A long climb broken into `count` flights with a landing after each but the last, as
+// stairs are built: nobody lays forty steps in a row. The footprint is the whole stair's.
+export function flights(L, { min, max, low, high, rises, count, landing = 1.3, thick, base, style, open = [] }) {
+  const alongX = rises[1] === 'x', up = rises[0] === '+';
+  const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]];
+  const [b0, b1] = alongX ? [min[1], max[1]] : [min[0], max[0]];
+  const run = (a1 - a0 - landing * (count - 1)) / count, rise = (high - low) / count;
+  if (run <= 0) throw new Error('The landings leave no room for the flights');
+  const part = (pa, pb) => (alongX ? { min: [pa, b0], max: [pb, b1] } : { min: [b0, pa], max: [b1, pb] });
+  for (let i = 0; i < count; i++) {
+    const from = up ? a0 + i * (run + landing) : a1 - i * (run + landing) - run, y = low + i * rise;
+    stairs(L, { ...part(from, from + run), low: y, high: y + rise, rises, thick, base, style, open });
+    if (i === count - 1) continue;
+    const l0 = up ? from + run : from - landing, top = y + rise;
+    const { min: lmin, max: lmax } = part(l0, l0 + landing);
+    L.box([lmin[0], thick !== undefined ? top - thick : base, lmin[1]], [lmax[0], top, lmax[1]], style);
+    for (const side of open) {
+      if (style.tex === 'plank') continue;
+      const edge = { north: b0, south: b1, west: b0, east: b1 }[side], inward = edge === b0 ? 1 : -1;
+      const [pa, pb] = [edge - inward * 0.02, edge + inward * 0.2].sort((p, q) => p - q);
+      const { min: pmin, max: pmax } = alongX ? { min: [l0, pa], max: [l0 + landing, pb] } : { min: [pa, l0], max: [pb, l0 + landing] };
+      L.box([pmin[0], top, pmin[1]], [pmax[0], top + PARAPET, pmax[1]], { ...style, tint: (typeof style.tint === 'number' ? style.tint : 1) * 1.06 });
+    }
+  }
+}
+
 export function ramp(L, spec, style) {
   return L.solid(slopePlanes(spec), style);
 }
@@ -209,10 +299,10 @@ export function ramp(L, spec, style) {
 // Returns the height reached.
 export function windingStairs(L, { min: [x0, z0], max: [x1, z1], y0, y1, width, rise, start = 0, style }) {
   const corners = [
-    { landing: [[x0, z1 - width], [x0 + width, z1]], flight: { min: [x0 + width, z1 - width], max: [x1 - width, z1], rises: '+x' } },
-    { landing: [[x1 - width, z1 - width], [x1, z1]], flight: { min: [x1 - width, z0 + width], max: [x1, z1 - width], rises: '-z' } },
-    { landing: [[x1 - width, z0], [x1, z0 + width]], flight: { min: [x0 + width, z0], max: [x1 - width, z0 + width], rises: '-x' } },
-    { landing: [[x0, z0], [x0 + width, z0 + width]], flight: { min: [x0, z0 + width], max: [x0 + width, z1 - width], rises: '+z' } },
+    { landing: [[x0, z1 - width], [x0 + width, z1]], flight: { min: [x0 + width, z1 - width], max: [x1 - width, z1], rises: '+x', open: ['north'] } },
+    { landing: [[x1 - width, z1 - width], [x1, z1]], flight: { min: [x1 - width, z0 + width], max: [x1, z1 - width], rises: '-z', open: ['west'] } },
+    { landing: [[x1 - width, z0], [x1, z0 + width]], flight: { min: [x0 + width, z0], max: [x1 - width, z0 + width], rises: '-x', open: ['south'] } },
+    { landing: [[x0, z0], [x0 + width, z0 + width]], flight: { min: [x0, z0 + width], max: [x0 + width, z1 - width], rises: '+z', open: ['east'] } },
   ];
   let y = y0, i = start;
   while (y < y1 - 1e-6) {
@@ -230,6 +320,7 @@ export function windingStairs(L, { min: [x0, z0], max: [x1, z1], y0, y1, width, 
 
 // A street lamp on a post. The fitting casts no shadow of its own.
 export function lampPost(L, x, z, y = 0) {
+  L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.16, y, z - 0.16], [x + 0.16, y + 0.35, z + 0.16], IRONWORK);
     L.box([x - 0.06, y + 0.35, z - 0.06], [x + 0.06, y + 3.3, z + 0.06], IRONWORK);
@@ -239,9 +330,11 @@ export function lampPost(L, x, z, y = 0) {
   L.trimBox([x - 0.3, y + 3.02, z - 0.03], [x + 0.3, y + 3.08, z + 0.03], IRONWORK);
   L.lamp(x, y + 3.6, z, 10, LAMP_LIGHT);
   L.halo(x, y + 3.58, z, 2.6, LAMP_HALO);
+  });
 }
 
 export function brazier(L, x, z, y = 0) {
+  L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.22, y, z - 0.22], [x + 0.22, y + 0.12, z + 0.22], IRONWORK);
     L.box([x - 0.05, y + 0.12, z - 0.05], [x + 0.05, y + 1.05, z + 0.05], IRONWORK);
@@ -249,20 +342,24 @@ export function brazier(L, x, z, y = 0) {
   });
   L.lamp(x, y + 1.6, z, 7, FLAME_LIGHT);
   L.halo(x, y + 1.42, z, 1.1, FLAME_HALO);
+  });
 }
 
 // A lantern hung on a wall bracket; (nx, nz) points out of the wall. Drawn only: a
 // fitting this small would just catch a player moving along the wall.
 export function wallLantern(L, x, y, z, nx, nz, { radius = 8, color = LAMP_LIGHT } = {}) {
+  L.place(x, z, () => {
   const lx = x + nx * 0.45, lz = z + nz * 0.45;
   L.trimBox([Math.min(x, lx) - 0.03, y + 0.3, Math.min(z, lz) - 0.03], [Math.max(x, lx) + 0.03, y + 0.36, Math.max(z, lz) + 0.03], IRONWORK);
   L.trimBox([lx - 0.14, y - 0.2, lz - 0.14], [lx + 0.14, y + 0.3, lz + 0.14], { tex: 'lampGlass', fit: true });
   L.lamp(lx, y + 0.05, lz, radius, color);
   L.halo(lx, y + 0.05, lz, radius * 0.24, LAMP_HALO);
+  });
 }
 
 // A cluster of candles on a stand: a small warm light for indoors.
 export function candles(L, x, z, y = 0, radius = 6) {
+  L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.12, y, z - 0.12], [x + 0.12, y + 0.08, z + 0.12], IRONWORK);
     L.box([x - 0.03, y + 0.08, z - 0.03], [x + 0.03, y + 1.3, z + 0.03], IRONWORK);
@@ -270,10 +367,13 @@ export function candles(L, x, z, y = 0, radius = 6) {
   });
   L.lamp(x, y + 1.7, z, radius, CANDLE_LIGHT);
   L.halo(x, y + 1.55, z, 0.8, FLAME_HALO);
+  });
 }
 
 export function crate(L, x, z, size, yaw, y = 0) {
+  L.place(x, z, () => {
   L.turnedBox([x, z], [size / 2, size / 2], y, y + size, yaw, { tex: 'crate', fit: true });
+  });
 }
 
 // The planes of an eight-sided post or drum.
@@ -294,14 +394,20 @@ export function octagon(L, [cx, cz], r, y0, y1, style) {
 // A flat picture laid on the ground: paving, grass. Not collided with; the ground under
 // it is. The texture repeats every `tile` metres.
 export function paving(L, tex, [x0, z0], [x1, z1], tile, tint = 1, y = 0.02) {
-  L.quad(tex, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0 / tile, -z1 / tile, x1 / tile, -z0 / tile], tint);
+  const [a0, c0] = L.map(x0, z0), [a1, c1] = L.map(x1, z1);
+  L.native(() => L.quad(tex, [a0, y, c1], [a1, y, c1], [a1, y, c0], [a0, y, c0], [a0 / tile, -c1 / tile, a1 / tile, -c0 / tile], tint));
 }
 
 // Scaffolding against a wall, boarded in, rising in stages along it: each stage is a
 // flush-faced step to pull up onto, as the scaffolds in the plaza are. `stages` are the
 // heights, lowest first; each is `bay` long; `out` is the way the scaffold stands off
 // the wall.
-export function scaffold(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.6 }) {
+export function scaffold(L, spec) {
+  const [mx, mz] = spec.axis === 'x' ? L.map(spec.from, spec.at) : L.map(spec.at, spec.from);
+  L.native(() => erect(L, { ...spec, at: spec.axis === 'x' ? mz : mx, from: spec.axis === 'x' ? mx : mz }));
+}
+
+function erect(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.6 }) {
   const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
   stages.forEach((top, i) => {
     const a0 = from + i * bay, a1 = a0 + bay;

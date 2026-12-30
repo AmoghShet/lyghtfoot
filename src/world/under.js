@@ -1,4 +1,5 @@
 import { stairs, wallLantern, picture, ASHLAR, SLAB, PLANK, CANDLE_LIGHT } from './kit.js';
+import { west, east, inQuarter } from './plan.js';
 
 // Two more ways under the street, neither of them marked above ground.
 //
@@ -8,10 +9,13 @@ import { stairs, wallLantern, picture, ASHLAR, SLAB, PLANK, CANDLE_LIGHT } from 
 //                 passage that runs east into the cathedral crypt. It is too deep to
 //                 climb back out of
 export const CULVERT = { x0: 40.75, x1: 46, x2: 55.5, z0: -52, z1: -50.5, floor: -3.5 };
-export const WELL = { x: -43, z: -77, half: 0.7, rim: 1.1, floor: -4.3, head: -1.8, east: -6.4 };
+// The well keeps its size and stands where the plan puts the middle of the cloister. Its
+// passage runs east under the cloister, turns south under the lane beside the cathedral,
+// and east again into the crypt at `z`.
+export const WELL = { plan: [-43, -77], x: west.x(-43), top: west.z(-77), z: -77, turn: -17, half: 0.7, rim: 1.1, floor: -4.3, head: -1.8, east: -6.4 };
 export const UNDER_HOLES = {
-  foundry: [CULVERT.x0, CULVERT.z0, CULVERT.x1, CULVERT.z1],
-  cloister: [WELL.x - WELL.half, WELL.z - WELL.half, WELL.x + WELL.half, WELL.z + WELL.half],
+  foundry: [east.x(CULVERT.x0), east.z(CULVERT.z0), east.x(CULVERT.x1), east.z(CULVERT.z1)],
+  cloister: [WELL.x - WELL.half, WELL.top - WELL.half, WELL.x + WELL.half, WELL.top + WELL.half],
 };
 
 const ROCK = { ...ASHLAR, tint: 0.62, faces: { top: null } };
@@ -36,7 +40,7 @@ function culvert(L) {
 }
 
 function dryWell(L) {
-  const { x, z, half, rim, floor, head, east } = WELL;
+  const { x, top: z, z: south, turn, half, rim, floor, head, east: end } = WELL;
   // The well head: a square of stone round the shaft, a windlass over it, its rope cut.
   const stone = { ...ASHLAR, tint: 1.05 };
   L.box([x - rim, 0, z - rim], [x + rim, 0.9, z - half], stone);
@@ -46,26 +50,41 @@ function dryWell(L) {
   for (const sx of [-0.92, 0.92]) L.trimBox([x + sx - 0.07, 0.9, z - 0.07], [x + sx + 0.07, 2.5, z + 0.07], TIMBER);
   L.trimBox([x - 1, 2.36, z - 0.06], [x + 1, 2.5, z + 0.06], TIMBER);
   L.trimBox([x - 0.02, 1.9, z - 0.02], [x + 0.02, 2.36, z + 0.02], ROPE);
-
-  // The shaft, and the passage east from its foot.
+  // The shaft.
   L.box([x - half - 0.3, floor - 1, z - half - 0.3], [x - half, 0, z + half + 0.3], ROCK);
   L.box([x - half, floor - 1, z - half - 0.3], [x + half, 0, z - half], ROCK);
   L.box([x - half, floor - 1, z + half], [x + half, 0, z + half + 0.3], ROCK);
   L.box([x + half, head, z - half - 0.3], [x + half + 0.3, 0, z + half + 0.3], ROCK);
-  L.box([x - half, floor - 1, z - half], [east, floor, z + half], FLAGS);
-  L.box([x + half + 0.3, head, z - half], [east, head + 0.2, z + half], VAULT);
-  L.box([x + half, floor - 1, z - half - 0.3], [east, -1, z - half], ROCK);
-  L.box([x + half, floor - 1, z + half], [east, -1, z + half + 0.3], ROCK);
-  wallLantern(L, -32, floor + 1.7, z - half, 0, 1, { radius: 6, color: CANDLE_LIGHT });
-  wallLantern(L, -17, floor + 1.7, z + half, 0, -1, { radius: 6, color: CANDLE_LIGHT });
+  // The passage, in three legs: its floor, its vault, and a wall wherever it does not open
+  // into the next leg.
+  const run = ([x0, z0], [x1, z1], roofFrom = x0) => {
+    L.box([x0, floor - 1, z0], [x1, floor, z1], FLAGS);
+    L.box([roofFrom, head, z0], [x1, head + 0.2, z1], VAULT);
+  };
+  const rock = ([x0, z0], [x1, z1]) => L.box([x0, floor - 1, z0], [x1, -1, z1], ROCK);
+  const w = 0.3;
+  run([x - half, z - half], [turn + half, z + half], x + half + 0.3);
+  rock([x + half, z - half - w], [turn + half + w, z - half]);
+  rock([x + half, z + half], [turn - half, z + half + w]);
+  run([turn - half, z + half], [turn + half, south - half]);
+  rock([turn + half, z - half], [turn + half + w, south - half]);
+  rock([turn - half - w, z + half], [turn - half, south + half + w]);
+  run([turn - half, south - half], [end, south + half]);
+  rock([turn + half, south - half - w], [end, south - half]);
+  rock([turn - half, south + half], [end, south + half + w]);
+  wallLantern(L, (x + turn) / 2, floor + 1.7, z - half, 0, 1, { radius: 6, color: CANDLE_LIGHT });
+  wallLantern(L, turn + half, floor + 1.7, (z + south) / 2, -1, 0, { radius: 6, color: CANDLE_LIGHT });
+  wallLantern(L, -11, floor + 1.7, south + half, 0, -1, { radius: 6, color: CANDLE_LIGHT });
 }
 
 export function buildUnder(L) {
-  culvert(L);
+  inQuarter(L, east, () => culvert(L));
   dryWell(L);
 }
 
 export const UNDER_ZONES = [
-  { min: [WELL.x - 1, -8, WELL.z - 1.2], max: [WELL.east + 0.5, -1.2, WELL.z + 1.2], name: 'crypt' },
-  { min: [CULVERT.x0 - 0.5, -8, CULVERT.z0 - 0.5], max: [CULVERT.x2 + 0.6, -1.2, CULVERT.z1 + 0.5], name: 'crypt' },
+  { min: [WELL.x - 1, -8, WELL.top - 1.2], max: [WELL.turn + 1.2, -1.2, WELL.top + 1.2], name: 'crypt' },
+  { min: [WELL.turn - 1.2, -8, WELL.top - 1.2], max: [WELL.turn + 1.2, -1.2, WELL.z + 1.2], name: 'crypt' },
+  { min: [WELL.turn - 1.2, -8, WELL.z - 1.2], max: [WELL.east + 0.5, -1.2, WELL.z + 1.2], name: 'crypt' },
+  { min: [east.x(CULVERT.x0) - 0.7, -8, east.z(CULVERT.z0) - 0.7], max: [east.x(CULVERT.x2) + 0.8, -1.2, east.z(CULVERT.z1) + 0.7], name: 'crypt' },
 ];

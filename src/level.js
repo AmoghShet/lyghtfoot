@@ -107,8 +107,11 @@ function longest(surface) {
 //   show  draw only these faces;  hide  draw all but these
 //   faces per-face overrides by name; null leaves that face undrawn
 // A null style makes a solid that is collided with but never drawn.
+const FLAT = { s: 1, ox: 0, oz: 0 };
+
 export class LevelBuilder {
   constructor() {
+    this.frame = FLAT;
     this.brushes = [];
     this.surfaces = [];
     this.lamps = [];
@@ -117,8 +120,60 @@ export class LevelBuilder {
     this.ray = newTrace();
   }
 
+  // ---- where the plan puts things ----
+  // Everything is described in plan coordinates and lands in the world through the
+  // current frame: as described (the default), scaled about a point, or moved whole.
+  get scale() {
+    return this.frame.s;
+  }
+
+  map(x, z) {
+    return [this.frame.s * x + this.frame.ox, this.frame.s * z + this.frame.oz];
+  }
+
+  within(frame, fn) {
+    const was = this.frame;
+    this.frame = frame;
+    try {
+      return fn();
+    } finally {
+      this.frame = was;
+    }
+  }
+
+  // The plan drawn inside `fn` is `s` times larger, measured from (ax, az). Heights are not.
+  scaled(s, ax, az, fn) {
+    return this.within({ s, ox: ax * (1 - s), oz: az * (1 - s) }, fn);
+  }
+
+  // Something that keeps its own size wherever the plan is scaled: it goes, whole, to
+  // where the plan now puts (x, z).
+  place(x, z, fn) {
+    const [X, Z] = this.map(x, z);
+    return this.within({ s: 1, ox: X - x, oz: Z - z }, fn);
+  }
+
+  // Inside `fn` coordinates are already where they should be.
+  native(fn) {
+    return this.within(FLAT, fn);
+  }
+
+  put(planes) {
+    const { s, ox, oz } = this.frame;
+    if (s === 1 && ox === 0 && oz === 0) return planes;
+    return planes.map(({ n, d }) => {
+      const m = [n[0] / s, n[1], n[2] / s], l = Math.hypot(...m);
+      return { n: m.map((c) => c / l), d: (d + m[0] * ox + m[2] * oz) / l };
+    });
+  }
+
+  point(p) {
+    const [x, z] = this.map(p[0], p[2]);
+    return [x, p[1], z];
+  }
+
   solid(planes, style) {
-    const brush = createBrush(planes);
+    const brush = createBrush(this.put(planes));
     this.brushes.push(brush);
     if (style) for (const face of brush.faces) this.drawFace(face, style, this.surfaces);
     return brush;
@@ -127,13 +182,13 @@ export class LevelBuilder {
   // Drawn but never collided with. Only for trim too fine to stand on or grab, which
   // would otherwise snag a player moving past it.
   trim(planes, style) {
-    for (const face of createBrush(planes).faces) this.drawFace(face, style, this.surfaces);
+    for (const face of createBrush(this.put(planes)).faces) this.drawFace(face, style, this.surfaces);
   }
 
   // A solid that can be taken out of the world while the game runs. It is drawn on its
   // own so it can be hidden, and it never blocks lamp light: light shows around a door.
   door(min, max, style) {
-    const door = { brush: createBrush(boxPlanes(min, max)), surfaces: [], tex: style.tex, releases: [] };
+    const door = { brush: createBrush(this.put(boxPlanes(min, max))), surfaces: [], tex: style.tex, releases: [] };
     for (const face of door.brush.faces) this.drawFace(face, style, door.surfaces);
     this.doors.push(door);
     return door;
@@ -144,7 +199,7 @@ export class LevelBuilder {
   // it. From the near side the gate itself is what a stroke meets, so the bar cannot be
   // reached. `open` draws what is seen once the gate stands open.
   gate(min, max, style, bar, open) {
-    const gate = { brush: createBrush(boxPlanes(min, max)), surfaces: [], opened: [] };
+    const gate = { brush: createBrush(this.put(boxPlanes(min, max))), surfaces: [], opened: [] };
     for (const face of gate.brush.faces) this.drawFace(face, style, gate.surfaces);
     if (open) {
       const all = this.surfaces;
@@ -166,17 +221,20 @@ export class LevelBuilder {
 
   // A flat picture standing clear of any solid: glass, banners, marks on the ground.
   // p0..p3 run bottom-left, bottom-right, top-right, top-left as seen from its lit side.
-  quad(tex, p0, p1, p2, p3, [u0, v0, u1, v1] = [0, 0, 1, 1], tint = 1) {
+  quad(tex, a, b, c, e, [u0, v0, u1, v1] = [0, 0, 1, 1], tint = 1) {
+    const [p0, p1, p2, p3] = [a, b, c, e].map((p) => this.point(p));
     const n = cross(sub(p1, p0), sub(p3, p0));
     const l = Math.hypot(...n);
     this.surfaces.push({ tex, verts: [p0, p1, p2, p3], uvs: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], tint: rgbOf(tint), n: n.map((c) => c / l) });
   }
 
-  lamp(x, y, z, radius, color) {
+  lamp(px, y, pz, radius, color) {
+    const [x, z] = this.map(px, pz);
     this.lamps.push({ x, y, z, radius, color });
   }
 
-  halo(x, y, z, size, color) {
+  halo(px, y, pz, size, color) {
+    const [x, z] = this.map(px, pz);
     this.halos.push({ x, y, z, size, color });
   }
 

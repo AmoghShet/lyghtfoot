@@ -34,4 +34,7 @@ Things not yet decided or not yet built.
 
 Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).
 
-- **Is the coal chute's jump too tight?** The jump at its foot has to come within about a fifth of a second. It is the hardest thing in the city on purpose, but only playing it will say whether it reads as hard or as unfair. Making the chute 1 m longer would widen it.
+- **Is 1.35 the right growth?** Lanes are now 5.5 to 8 m. `GROWTH` in `src/world/plan.js` is the one number; the wall, the tunnels and the tests follow it. Larger means more walking between things.
+- **What goes on the green?** It is 40 m of grass with a cross and five trees. It could stay open ground or take something that belongs behind a cathedral.
+- **Should something replace the hoist's leap?** The gallery no longer reaches the cathedral roof; the towers inside the cathedral still do.
+- **The east and west rows against the wall did not get longer than the plan made them.** Wide gaps may now show at the ends of rows; none has been looked for street by street.

@@ -1,6 +1,7 @@
-import { wall, stairs, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, stairs, flights as longStair, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, banner, sacks, bench } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
+import { west as WEST, east as EAST } from './plan.js';
 
 // The city wall, built as a wall is.
 //
@@ -16,7 +17,8 @@ import { BLOCK_BACK, GATE_TOP } from './core.js';
 //                gallery. Each is shut at the foot by an iron gate barred from within:
 //                whoever has come round by the gallery can cut the bar, and after that
 //                the stair is open to anyone
-export const CITY = { west: -76, east: 76, north: -106, south: 4 };
+// The wall stands where the plan puts the outer edge of the quarters.
+export const CITY = { west: WEST.x(-76), east: EAST.x(76), north: WEST.z(-106), south: 4 };
 const WALK = 4;
 const CURTAIN = 4;
 const UPPER = 22;          // top of the curtain: floor of the gallery
@@ -192,11 +194,19 @@ function muralStair(L, f, a0) {
 export function buildPerimeter(L) {
   const { west, east, north, south } = CITY;
   const W = side('z', west, -1), E = side('z', east, 1), N = side('x', north, -1), S = side('x', south, 1);
-  const towers = [[W, -26], [E, -62], [N, -34], [N, 34]];
-  const turrets = [[W, -86], [W, -8], [E, -90], [E, -44], [N, -62], [N, 62], [S, -48], [S, 48]];
-  const arcades = [[N, [-61, -55, -49, -43, -37, -31, -25, -19, -13]], [N, [13, 19, 25, 31, 37, 43, 49, 55, 61]],
-    [S, [-61, -55, -49, -43, -37, -31, -25, -19]], [S, [19, 25, 31, 37, 43, 49, 55, 61]]];
-  const flights = [[W, -60], [E, -28]];
+  // Towers, turrets and stairs stand where the plan puts the streets they answer to.
+  const wz = WEST.z, wx = WEST.x, ex = EAST.x;
+  const towers = [[W, wz(-26)], [E, wz(-62)], [N, wx(-34)], [N, ex(34)]];
+  const turrets = [[W, wz(-86)], [W, wz(-8)], [E, wz(-90)], [E, wz(-44)], [N, wx(-62)], [N, ex(62)], [S, wx(-48)], [S, ex(48)]];
+  // Arches under the lower walk, 6 m apart, from beside the middle out toward each corner tower.
+  const bays = (first, limit) => {
+    const centres = [];
+    for (let a = first; Math.abs(a) <= limit; a += Math.sign(first) * 6) centres.push(a);
+    return centres.sort((p, q) => p - q);
+  };
+  const reach = east - 15;
+  const arcades = [[N, bays(-13, reach)], [N, bays(13, reach)], [S, bays(-19, reach)], [S, bays(19, reach)]];
+  const flights = [[W, wz(-60)], [E, wz(-28)]];
   const runs = [
     [W, [north - 8, south + 4], [north, south]], [E, [north - 8, south + 4], [north, south]],
     [N, [west - 4, east + 4], [west - 4, east + 4]],
@@ -261,7 +271,8 @@ export function buildPerimeter(L) {
   crate(L, 3, north + 2.2, 0.9, 0.3, GATE_TOP + 1.1);
 
   // An open flight up the north wall from the lane behind the cathedral.
-  stairs(L, { min: [-8.25, north], max: [8.25, north + 2], low: 0, high: GATE_TOP, rises: '+x', base: 0, style: { ...ASHLAR, tint: 0.92 } });
+  // Three flights with a landing between each, and a parapet down the open side.
+  longStair(L, { min: [-8.9, north], max: [9.9, north + 2], low: 0, high: GATE_TOP, rises: '+x', count: 3, landing: 1.4, base: 0, style: { ...ASHLAR, tint: 0.92 }, open: ['south'] });
 
   // The guardroom in the corner where the south lane ends against the gatehouse: 6.05 m
   // to its roof, which a run-up reaches only out of a slide; the shed beside it is the slow way.
@@ -276,13 +287,13 @@ export function buildPerimeter(L) {
 
   // The watch's fires along the lower walk, and their stores.
   for (const z of [-22, -52, -82]) {
-    brazier(L, west - 3.5, z + 8, GATE_TOP);
-    brazier(L, east + 3.5, z + 14, GATE_TOP);
+    brazier(L, west - 3.5, wz(z + 8), GATE_TOP);
+    brazier(L, east + 3.5, wz(z + 14), GATE_TOP);
   }
-  for (const x of [-56, -16, 16, 56]) brazier(L, x, north - 3.5, GATE_TOP);
-  crate(L, west - 3.3, -36, 1.0, 0.2, GATE_TOP);
-  barrel(L, west - 3.4, -37.4, GATE_TOP);
-  crate(L, east + 3.3, -50, 1.0, 0.4, GATE_TOP);
+  for (const x of [wx(-56), wx(-16), ex(16), ex(56)]) brazier(L, x, north - 3.5, GATE_TOP);
+  crate(L, west - 3.3, wz(-36), 1.0, 0.2, GATE_TOP);
+  barrel(L, west - 3.4, wz(-36) - 1.4, GATE_TOP);
+  crate(L, east + 3.3, wz(-50), 1.0, 0.4, GATE_TOP);
   barrel(L, 24, north - 3.4, GATE_TOP);
   barrel(L, 24.9, north - 3.3, GATE_TOP);
   crate(L, -24, north - 3.3, 1.0, 0.1, GATE_TOP);
