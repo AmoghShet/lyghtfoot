@@ -8,6 +8,7 @@ import { TUNING } from './tuning.js';
 import { atmosphere, blendAtmosphere } from './atmosphere.js';
 import { createSky } from './sky.js';
 import { createMotes } from './motes.js';
+import { createHalos } from './halos.js';
 import { buildWorld } from './world/index.js';
 import { Player } from './player.js';
 import { Sword } from './sword.js';
@@ -48,20 +49,7 @@ const street = buildWorld();
 scene.add(createSky(textures));
 for (const chunk of street.chunks) scene.add(buildMeshes(chunk, materialFor));
 setLamps(street.lamps);
-for (const halo of street.halos) {
-  const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: textures.halo,
-      color: new THREE.Color().setRGB(...halo.color),
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false,
-    }),
-  );
-  sprite.position.set(halo.x, halo.y, halo.z);
-  sprite.scale.setScalar(halo.size);
-  scene.add(sprite);
-}
+scene.add(createHalos(street.halos, textures.halo));
 scene.add(createMotes());
 
 const input = new Input(canvas);
