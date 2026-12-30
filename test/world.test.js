@@ -11,7 +11,7 @@ import { toWorld, toPlan } from './planview.js';
 import { canalFrame, foundryFrame } from '../src/world/plan.js';
 import { TUNNEL } from '../src/world/crypt.js';
 import { WELL } from '../src/world/under.js';
-import { STACK, ASH_HOLE } from '../src/world/stack.js';
+import { STACK } from '../src/world/stack.js';
 import { PORTER } from '../src/world/porter.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
@@ -477,25 +477,6 @@ section(() => {
   const home = follow(back, [[PORTER.niche, PORTER.gate], [-6, PORTER.gate], [0, PORTER.gate]], 6);
   check('with both doors gone it is a run from the lane to the gate', home && Math.abs(back.px) < 2 && back.pz > 4 && back.pz < 8, where(back));
   things.restore();
-});
-
-section(() => {
-  // The ash hole through the foot of the stack, from the dead end of the alley to the
-  // yard behind: 1.3 m high, so a slide goes through and a runner on their feet does not.
-  const zc = (ASH_HOLE.z0 + ASH_HOLE.z1) / 2;
-  const runner = stand(11, 0, zc);
-  follow(runner, [[29, zc]], 3);
-  check('a runner on their feet is stopped by the foot of the stack', runner.px < STACK.x0, where(runner));
-  const slider = stand(9, 0, zc);
-  let fastest = 0, state = '';
-  run(slider, 4, (t, pl) => ({ yaw: EAST, forward: 1, crouchHeld: pl.px > 15 }), (pl) => {
-    if (pl.px > STACK.x0 && pl.px < STACK.x1) { fastest = Math.max(fastest, pl.speed); state = pl.state; }
-    return pl.px < STACK.x1 + 2;
-  });
-  check('a slide from the alley goes through it and out into the yard', slider.px > STACK.x1 + 1.5 && state === 'slide', `${where(slider)}, ${f(fastest)} m/s in the hole`);
-  const creeper = stand(STACK.x1 + 3, 0, zc);
-  run(creeper, 6, () => ({ yaw: WEST, forward: 1, crouchHeld: true }), (pl) => pl.px > STACK.x0 - 1);
-  check('and crouching goes back the other way', creeper.px < STACK.x0 - 0.5, where(creeper));
 });
 
 section(() => {

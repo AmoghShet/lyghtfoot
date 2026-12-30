@@ -197,4 +197,5 @@ Asked what was missing for level design, the answers were:
 - **Two hidden links built**, each a real thing with ordinary ends. The porter's passage runs from a door in the side of the gate to a door at the back of the watch's recess in the west quarter's south lane. The ash hole goes through the foot of the stack, from the old alley's dead end to the yard behind, and takes a slide or a crouch. A third, between the market and the cloister, was looked at and left: the two are already open to each other through archways and the refectory.
 - **How a passage is cut:** `carve()` in `src/world/kit.js` takes a box and a hollow and leaves the solids around it.
 - **The task after this is to grow the map:** in breadth, in depth, and in density of routes and playable space, not of objects.
+- **The ash hole was taken out** the same day, on request: a low hole through the foot of the stack read as a random hole in a wall. The alley is a dead end again and the stack is as it was. The porter's passage stays.
 
