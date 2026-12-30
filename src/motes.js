@@ -58,7 +58,7 @@ void main() {
 }
 `;
 
-const STREAK_FROM = 13, STREAK_FULL = 22;    // m/s: where streaks begin (above any slide on the level), and where they are longest
+const STREAK_FROM = 12, STREAK_FULL = 22;    // m/s: where streaks begin (the top of a good slide), and where they are longest
 const STREAK_SECONDS = 0.016;                // the longest streak is this much of the eye's travel
 
 // Returns the motes, and `streak(vx, vy, vz)` to tell them how fast the eye is moving.
@@ -93,7 +93,9 @@ export function createMotes() {
   for (const part of motes.children) part.frustumCulled = false;
   const streak = (vx, vy, vz) => {
     const speed = Math.hypot(vx, vy, vz);
-    const share = Math.min(1, Math.max(0, (speed - STREAK_FROM) / (STREAK_FULL - STREAK_FROM)));
+    // A square root, so that they are there soon after they begin: on a straight ramp a
+    // slide's half metre a second over the threshold would draw a single pixel.
+    const share = Math.sqrt(Math.min(1, Math.max(0, (speed - STREAK_FROM) / (STREAK_FULL - STREAK_FROM))));
     uniforms.uStreak.value.set(vx, vy, vz).multiplyScalar(-STREAK_SECONDS * share);
     streaks.visible = share > 0;
   };
