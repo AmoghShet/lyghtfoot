@@ -194,8 +194,8 @@ function foundry(L) {
 function yard(L, rng) {
   // Coal heaps to run up and jump from.
   const coal = { tex: 'earth', tile: 2, tint: [0.2, 0.21, 0.2] };
-  ramp(L, { min: [29, -31], max: [33.5, -25], low: 0, high: 2.4, rises: '+x', base: -1 }, coal);
-  ramp(L, { min: [33.5, -31], max: [38, -25], low: 0, high: 2.4, rises: '-x', base: -1 }, coal);
+  ramp(L, { min: [28.5, -33.4], max: [36.5, -31], low: 0, high: 1.8, rises: '+z', base: -1 }, coal);
+  ramp(L, { min: [28.5, -31], max: [36.5, -28.6], low: 0, high: 1.8, rises: '-z', base: -1 }, coal);
   ramp(L, { min: [43, -22], max: [47, -17], low: 0, high: 2, rises: '+x', base: -1 }, coal);
   ramp(L, { min: [47, -22], max: [51, -17], low: 0, high: 2, rises: '-x', base: -1 }, coal);
   // Crane: a post and a jib to run along.
@@ -204,11 +204,11 @@ function yard(L, rng) {
   L.trimBox([48.97, 2.4, -30.03], [49.03, 6.4, -29.97], ROPE);
   L.trimBox([48.8, 1.9, -30.2], [49.2, 2.4, -29.8], IRONWORK);
   cart(L, 31.5, -20.5, 0.9, 'sacks');
-  cart(L, 52, -24, -0.4, 'barrels');
+  cart(L, 53.4, -30.6, -0.4, 'barrels');
   barrel(L, 28, -13.8, 1.4);
   barrel(L, 40.4, -21, 0);
   barrel(L, 41.2, -20.6, 0);
-  sacks(L, 30, -33.5, 0.5);
+  sacks(L, 37.7, -32.4, 0.5);
   washing(L, [14, -46], [19, -46], 6.4);
   washing(L, [66, -64], [69, -64], 6);
   // Crates stepping up to the store's roof.

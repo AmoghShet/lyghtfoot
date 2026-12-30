@@ -8,6 +8,7 @@ import { buildEast, EAST_ZONES, CANAL } from './east.js';
 import { COBBLE, slab } from './kit.js';
 import { buildCrypt, CRYPT_ZONES, CRYPT_HOLES } from './crypt.js';
 import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
+import { buildStack, STACK_ZONES } from './stack.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
 // quarters either side, all inside the city wall.
@@ -15,6 +16,7 @@ export function buildWorld() {
   const L = new LevelBuilder();
   const rng = mulberry32(11);
   buildCore(L, rng);
+  buildStack(L);
   buildCathedral(L);
   buildPerimeter(L);
   buildWest(L, rng);
@@ -36,6 +38,7 @@ export function buildWorld() {
   const zones = [
     ...CRYPT_ZONES,
     ...UNDER_ZONES,
+    ...STACK_ZONES,
     ...CATHEDRAL_ZONES,
     ...WEST_ZONES,
     ...EAST_ZONES,

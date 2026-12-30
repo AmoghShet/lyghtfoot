@@ -106,3 +106,16 @@ Asked for: fog changes that are subtle, not sudden; a playtest, and rough routes
 - Left alone: the well in front of the market shed (it works as a hop); the offsets between house fronts; everything in the first slice.
 - What scripts cannot judge: kick climbs and the chandelier line under sloppy input, and how any of it feels.
 
+## One ledge harder than a slide run-up (30 December 2026)
+
+Asked for: one, after the playtest showed flat streets cannot ask for more than 6.05 m.
+
+- **Where.** The 30 m brick tower at the end of the alley, a solid block in the first slice, is now the foundry's stack: hollow above 6.5 m, a hoist door on the yard side, stairs to an open top. Its faces toward the plaza and the alley are unchanged. The reward is the highest place in the city, reached no other way.
+- **The speed source is a coal chute in the foundry yard**, not a sloping street: 45 degrees, 8 m of fall, from a staging the barges' coal is craned onto. A coal heap was moved north to clear its foot.
+- **Measured before it was built.** A test rig (floor, ramp, wall) gave the speed at the foot for each angle and length. 30 degrees never gets there; 45 degrees by 8 m gives 16.5 to 17.5 m/s. Speed survives the corner onto the flat.
+- **The first version was wrong.** With the staging behind the chute, the natural entry (a full-speed slide over the lip) flew the whole length of the chute and gained nothing, while slower entries worked. The staging was moved beside the chute's head so that the only way in is onto the slope.
+- **The chute was moved 2 m further out** after a test showed a slide and a leap from the staging landing in the doorway.
+- **Two things the player has to find out**, left as they are because they are the game's rules everywhere: crouch held from a standstill does not slide, and a jump on the slope counts only the level part of the speed.
+- The fog at the top of the stack is the walls' clear air.
+- An expert may find other ways to the door (the foundry roof is 10 m up and 9 m away). None was looked for.
+

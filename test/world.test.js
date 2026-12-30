@@ -341,6 +341,67 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
 }
 
 {
+  // The stack: its hoist door has its sill at 6.5 m, which takes 15.5 m/s at the jump.
+  // The coal chute in the yard gives it: step onto the chute from the staging beside its
+  // head, run down, drop into a slide, and jump on the flat at its foot.
+  const walk = (p, route, seconds) => {
+    let leg = 0;
+    run(p, seconds, (t, pl) => {
+      if (leg >= route.length) return {};
+      const [x, z] = route[leg];
+      const gap = Math.hypot(x - pl.px, z - pl.pz);
+      if (gap < 0.3) leg++;
+      return { yaw: Math.atan2(-(x - pl.px), -(z - pl.pz)), forward: gap < 1.2 ? 0.5 : 1 };
+    });
+    return leg === route.length;
+  };
+  const downChute = (slide, jumpPast) => {
+    const p = at(41.8, 8, -23.6);
+    let jumped = false, slid = false, fastest = 0;
+    const up = reach(p, 9, (t, pl) => {
+      if (pl.pz > -25.6 && pl.py > 7.2) return { yaw: NORTH, forward: 1 };
+      slid ||= slide && pl.state === 'ground' && -pl.vx > 6;
+      const jump = !jumped && pl.state !== 'air' && pl.py < 0.05 && pl.px < 34.5 - jumpPast;
+      jumped ||= jump;
+      if (jump) fastest = pl.speed;
+      return { yaw: WEST, forward: 1, crouchHeld: slid && !jumped, jumpPressed: jump };
+    }, 6.5, (pl) => pl.px < 26);
+    return { p, up, fastest };
+  };
+  const early = downChute(true, 0.5), late = downChute(true, 3);
+  check('coal chute: run down, slide, jump at the foot -> the stack\'s hoist door (6.5 m)', early.up, `${where(early.p)}, ${f(early.fastest)} m/s at the jump`);
+  check('the same with the jump made 3 m past the foot', late.up, `${where(late.p)}, ${f(late.fastest)} m/s at the jump`);
+  const ran = downChute(false, 0.5);
+  check('running down the chute without sliding does not reach the door', !ran.up && ran.p.py < 1, where(ran.p));
+
+  // Not from the yard: a run-up out of a slide, given a full sprint to start it with.
+  const flat = at(30.5, 0, -26.3);
+  flat.vx = -9;
+  let hand = 0, kicked = false;
+  run(flat, 3, (t, pl) => {
+    const jump = !kicked && pl.state === 'slide';
+    kicked ||= jump;
+    return { yaw: WEST, forward: 1, crouchHeld: !kicked, jumpPressed: jump };
+  }, (pl) => { hand = Math.max(hand, pl.py + T.mantleReach); });
+  check('a run-up out of a slide on the flat falls short of the door', hand < 6.4 && flat.py < 1, `hand reached ${f(hand)} m`);
+  // Nor by leaping from the staging: 15 m out and 1.5 m above the sill.
+  const leap = at(45, 8, -24.5);
+  let gone = false;
+  run(leap, 4, (t, pl) => {
+    const jump = !gone && pl.state === 'slide';
+    gone ||= jump;
+    return { yaw: Math.atan2(pl.px - 26, pl.pz + 26.3), forward: 1, crouchHeld: !gone && pl.px < 41.9, jumpPressed: jump };
+  });
+  check('a slide and a leap from the staging does not reach the door', gone && leap.py < 1, where(leap));
+
+  const climb = at(47, 0, -24.25);
+  check('two flights from the quay side -> the staging (8 m)', walk(climb, [[53.1, -24.25], [53.1, -22.75], [46.3, -22.75]], 12) && near(climb.py, 8), where(climb));
+  const inside = at(25.75, 6.5, -26.3);
+  const flights = [[24.8, -26.3], [24.8, -21.2], [23.2, -21.2], [23.2, -30.8], [24.8, -30.8], [24.8, -21.2], [23.2, -21.2], [23.2, -30.8], [24.8, -30.8], [24.8, -21.2]];
+  check('hoist door -> four flights -> the top of the stack (28.9 m)', walk(inside, flights, 40) && near(inside.py, 28.9), where(inside));
+}
+
+{
   // The wall. The lower walk is open to anyone: a flight goes up from the lane behind
   // the cathedral. The gallery on top of the curtain is not: the way up is a wall tower,
   // by kicks. From the gallery a mural stair comes back down to a gate barred on the inside.
@@ -419,7 +480,7 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
-    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40]];
+    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40], [24.8, 6.5, -26.3], [44, 8, -23.5], [23.2, 28.9, -26]];
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;

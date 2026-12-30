@@ -244,7 +244,6 @@ export function buildCore(L, rng) {
   // Alley: facing walls 4 m apart, a bridge across near the mouth, flat roofs either side
   L.box([BLOCK_BACK, 0, -24], [ALLEY_END, 12, -20], { ...BRICK, faces: { top: SLATE } });
   L.box([BLOCK_BACK, 0, -32], [ALLEY_END, 16, -28], { ...BRICK, faces: { top: SLATE } });
-  L.box([ALLEY_END, 0, -32], [ALLEY_END + 4, 30, -20], BRICK);
   L.box([12, 4.6, -28], [14.4, 7.4, -24], BRICK);
   for (const [x, z] of [[10.5, -24.05], [17.5, -24.05], [15, -27.95], [20, -27.95]]) {
     L.quad('furnace', [x - 0.7, 1.1, z], [x + 0.7, 1.1, z], [x + 0.7, 2.5, z], [x - 0.7, 2.5, z]);

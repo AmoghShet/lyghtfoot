@@ -59,6 +59,7 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 | Chapel | door (break), four windows | benches, beams |
 | Corner towers | open doorways | stairs to the wall walk |
 | Crypt | stair in the cathedral's west aisle; stair in the chapel | pillars, tombs, the tunnel between the two |
+| The stack | a hoist door 6.5 m up its yard side, and no other | four flights of stairs to an open top at 28.9 m, the highest place to stand in the city |
 
 ## Ways up, by difficulty
 
@@ -67,6 +68,7 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 - **With kicks:** both cathedral towers; the foundry flue; the wall towers.
 - **Out of a slide:** the sacristy, the guardroom and the store roof (6.05 m, see below).
 - **With speed:** roof gaps wider than 7.4 m; the slide off the market hall onto the arcade terrace; the leap from the hoist onto the nave roof.
+- **Down the coal chute:** the stack's hoist door (6.5 m, see below). Nothing else reaches it.
 
 ## Set pieces
 
@@ -171,6 +173,32 @@ These ledges were first built at 6.5 m, which needs 15.5 m/s at take-off. Playte
 
 A pull-up needs somewhere to stand half a metre in from the edge. On a pitched roof that is higher than the eaves, so the store's eaves are at 5.7 m to put the foothold at 6.03 m. The chapel's eaves are at 6 m, which puts its roof out of reach from the grass; the knight's tomb against its west wall (1.2 m) is the step.
 
+**The stack: the one ledge harder than that**
+
+The brick tower that closes the alley is the foundry's stack, 30 m high. It is solid to 6.5 m and hollow above, and its only door is a hoist door on the yard side with its sill at 6.5 m. A run-up reaches that only if the player leaves the ground at 15.5 m/s. A slide on flat ground gives 12.5 m/s.
+
+The speed comes from the coal chute in the foundry yard. Coal comes off the barges onto a staging 8 m up (two flights from the quay side), and goes down a plank chute that falls 8 m in 8 m and ends 8.5 m short of the stack's wall.
+
+The move:
+
+1. Step onto the chute from the staging, which stands beside its head.
+2. Run down it. Once moving, drop into a slide.
+3. At the foot, on the flat, jump. The slide arrives at about 17 m/s.
+4. Hold forward into the wall: the run-up and the pull-up carry to the sill.
+
+What decides whether it works:
+
+- **The jump has to be on the flat.** Speed and the speed a run-up counts are both measured along the ground. A jump made on the slope counts only the level part of the speed, about 12 m/s.
+- **It has to be soon.** A slide loses about 9 m/s every second on the flat. The jump works from half a metre to about 3.5 m past the foot, a fifth of a second.
+- **Crouching from the top does not slide.** A slide starts only above 6 m/s, as everywhere else; held from a standstill, crouch creeps down the chute.
+- **Running in fast does not work either.** A 45 degree slope falls away faster than a runner drops, so anyone who comes over its head with speed flies the length of it and lands on the flat with nothing gained. That is why the staging is beside the chute and not behind it.
+
+What does not reach the door, each tested: a run-up out of a slide on the flat (a hand to 6.17 m); running down the chute without sliding; a slide and a leap from the staging, which is 15 m out. Any nearer and that leap would land in the doorway, which is why the flat is 8.5 m long.
+
+Inside, four flights go up to an open top at 28.9 m inside a parapet. Nothing in the city is higher to stand on. The west and alley faces of the tower are as they were in the first slice.
+
+Not built, on purpose: a ramp that turns upward at its foot. A jump adds its height to whatever upward speed the player already has, so a slide up a 20 degree lip at 16 m/s would jump about 9 m.
+
 **Nothing a hair too tall**
 
 A runner steps over anything up to 0.35 m and vaults anything from 0.45 m to 1.4 m in a fifth of a second, keeping their speed. Anything between 0.35 m and 0.45 m stops them dead. Nothing in the street is in that band: sacks are 0.34 m each, cellar gratings rise to 0.35 m, the steps of the cross behind the choir are 0.35 m. `test/world.test.js` scans the whole city for it.
@@ -192,6 +220,7 @@ The outer wall is still what keeps the player in the city. The research on real 
 **What only skill reaches**
 
 - The gallery, by a wall tower. From it every roof in the city can be dropped onto, and the cathedral roof is one jump from the hoist.
+- The top of the stack, by the coal chute. Nothing else reaches it.
 - Cutting the bar of a mural stair's gate from the inside. After that the stair is open from the lower walk, and the gallery, the drops and the jump to the cathedral are a walk away until the game is restarted.
 
 **Hidden ways**
@@ -254,6 +283,7 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 - checks that the fog never changes colour abruptly between neighbouring metres out of doors;
 - checks that nothing in the street is too tall to step over yet too low to vault;
 - makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;
+- goes down the coal chute and into the stack's door with real inputs, with the jump early and late; checks that a slide run-up on the flat, a run down the chute without sliding, and a leap from the staging all fail; walks both stairs;
 - runs 60 minutes of random play from 20 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.
