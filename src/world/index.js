@@ -4,6 +4,7 @@ import { buildCore, PLAZA_X } from './core.js';
 import { buildCathedral, CATHEDRAL_ZONES } from './cathedral.js';
 import { buildPerimeter, CITY } from './perimeter.js';
 import { buildWest, WEST_ZONES } from './west.js';
+import { buildEast, EAST_ZONES, CANAL } from './east.js';
 import { COBBLE } from './kit.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
@@ -15,19 +16,27 @@ export function buildWorld() {
   buildCathedral(L);
   buildPerimeter(L);
   buildWest(L, rng);
+  buildEast(L, rng);
 
   const ground = { ...COBBLE, show: ['top'] };
   L.box([CITY.west, -1, CITY.north], [-14, 0, CITY.south], ground);
-  L.box([14, -1, CITY.north], [CITY.east, 0, -32], ground);
-  L.box([22, -1, -32], [CITY.east, 0, -20], ground);
-  L.box([14, -1, -20], [CITY.east, 0, CITY.south], ground);
+  // East of the plaza the ground leaves room for the alley's own floor and for the canal.
+  L.box([14, -1, CITY.north], [CANAL.x0, 0, -32], ground);
+  L.box([22, -1, -32], [CANAL.x0, 0, -20], ground);
+  L.box([14, -1, -20], [CANAL.x0, 0, CITY.south], ground);
+  L.box([CANAL.x0, -1, CITY.north], [CANAL.x1, 0, CANAL.z0], ground);
+  L.box([CANAL.x0, -1, CANAL.z1], [CANAL.x1, 0, CITY.south], ground);
+  L.box([CANAL.x1, -1, CITY.north], [CITY.east, 0, CITY.south], ground);
   L.box([-14, -1, CITY.north], [14, 0, -97], ground);
 
   const zones = [
     ...CATHEDRAL_ZONES,
     ...WEST_ZONES,
+    ...EAST_ZONES,
     { min: [PLAZA_X + 0.4, -2, -28.5], max: [22, 11, -23.5], name: 'alley' },
     { min: [-14, -2, 6], max: [14, 60, 40], name: 'timber' },
+    { min: [-76, -2, -106], max: [-14, 40, -52], name: 'cloister' },
+    { min: [-76, -2, -52], max: [-14, 40, 4], name: 'market' },
   ];
   const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];
 

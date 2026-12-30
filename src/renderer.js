@@ -58,9 +58,11 @@ export class RetroRenderer {
     const r = this.renderer;
     r.setRenderTarget(this.target);
     r.clear();
+    this.drawCalls = 0;
     passes.forEach(([scene, camera], i) => {
       if (i > 0) r.clearDepth();
       r.render(scene, camera);
+      this.drawCalls += r.info.render.calls;
     });
     r.setRenderTarget(null);
     r.clear();

@@ -15,7 +15,10 @@ export function buildMeshes(builder, materialFor) {
       geo.setAttribute('lampB', new THREE.InterleavedBufferAttribute(slots, 4, 4));
     }
     geo.setIndex(g.idx);
-    out.add(new THREE.Mesh(geo, materialFor(key)));
+    const mesh = new THREE.Mesh(geo, materialFor(key));
+    // See-through textures draw after the solid ones they sit in front of.
+    if (mesh.material.defines && mesh.material.defines.CUTOUT) mesh.renderOrder = 1;
+    out.add(mesh);
   }
   return out;
 }

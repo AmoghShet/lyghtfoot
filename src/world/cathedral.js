@@ -20,7 +20,8 @@ const BEAMS = 12.6;
 const AISLE_EAVE = 9.5;
 const BAYS = [-55, -61, -67, -73, -79, -85];          // centres of the arcade openings
 const PIERS = [-58, -64, -70, -76, -82, -88];         // lines between them
-const CHANDELIERS = [-61, -68, -75, -82, -89];
+// One running jump apart (7.4 m at a run), starting one jump from the south gallery.
+const CHANDELIERS = [-62, -69.4, -76.8, -84.2];
 const TOWER = { x0: 7, x1: 11.5, z0: -52, z1: -47, top: 34, t: 0.6 };
 
 const DARK = { ...ASHLAR, tint: 0.8 };

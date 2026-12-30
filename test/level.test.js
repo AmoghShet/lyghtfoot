@@ -128,7 +128,7 @@ function reach(player, seconds, script, height) {
       maxSpeed = Math.max(maxSpeed, p.speed);
       maxY = Math.max(maxY, p.py);
       const { min, max } = level.bounds;
-      if (p.py < -0.5 || p.px < min[0] || p.px > max[0] || p.pz < min[2] || p.pz > max[2]) {
+      if (p.py < min[1] || p.px < min[0] || p.px > max[0] || p.pz < min[2] || p.pz > max[2]) {
         throw new Error(`left the level at ${f(p.px)}, ${f(p.py)}, ${f(p.pz)}`);
       }
     }

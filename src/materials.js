@@ -61,7 +61,9 @@ vec3 lampLight(float slot) {
 }
 void main() {
   vec4 tex = texture2D(map, vUv);
+  #ifdef CUTOUT
   if (tex.a < 0.5) discard;
+  #endif
   vec3 col = tex.rgb * vTint;
 
   if (uEmissive < 0.5) {
@@ -82,9 +84,11 @@ void main() {
 }
 `;
 
-export function createWorldMaterial(map, emissive) {
+// `cutout` is for textures with see-through parts. Everything else is drawn without the
+// discard test, which lets phone graphics chips skip surfaces hidden behind others.
+export function createWorldMaterial(map, emissive, cutout) {
   return new THREE.ShaderMaterial({
-    defines: { LAMP_BANDS: LAMP_BANDS.toFixed(1) },
+    defines: cutout ? { LAMP_BANDS: LAMP_BANDS.toFixed(1), CUTOUT: 1 } : { LAMP_BANDS: LAMP_BANDS.toFixed(1) },
     uniforms: {
       map: { value: map },
       uEmissive: { value: emissive ? 1 : 0 },

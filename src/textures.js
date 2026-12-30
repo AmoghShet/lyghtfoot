@@ -724,6 +724,14 @@ function flat() {
 
 function toTexture(source, repeat) {
   const t = new THREE.CanvasTexture(source);
+  const pixels = source.getContext('2d').getImageData(0, 0, source.width, source.height).data;
+  t.userData.cutout = false;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] < 128) {
+      t.userData.cutout = true;
+      break;
+    }
+  }
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
   t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;

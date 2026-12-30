@@ -1,0 +1,233 @@
+import { wall, slab, stairs, ramp, house, shed, paving, crate, lampPost, brazier, wallLantern, candles, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+
+// The east quarter, between the plaza blocks (x = 14) and the east wall (x = 76).
+//
+//   x:  Back Lane 14..19/20 | houses, yard, foundry 19..50 | west quay 50..56
+//       | canal 56..66 | east quay 66..69 | wall row 69..76
+//   z:  south lane -1..4 | warehouses -13..-1 | foundry yard -36..-13 | foundry -62..-36
+//       | lane -66..-62 | graveyard -104..-66
+//
+// The canal is the one wide gap in the city: 10 m across and 3.5 m deep, crossed by two
+// bridges and a pipe, or by dropping in and pulling up the far wall.
+export const CANAL = { x0: 56, x1: 66, z0: -100, z1: -2, floor: -3.5 };
+const FOUNDRY = { x0: 26, x1: 50, z0: -62, z1: -36, eave: 10, ridge: 17.8, t: 0.8, walk: 5 };
+const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
+const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 6, t: 0.6 };
+const CHAPEL = { x0: 36, x1: 46, z0: -84, z1: -72, eave: 6, t: 0.6 };
+
+const MUD = { tex: 'basket', tile: 2, tint: [0.42, 0.47, 0.42] };
+const GRASS = [0.5, 0.6, 0.44];
+
+function canal(L) {
+  const { x0, x1, z0, z1, floor } = CANAL;
+  L.box([x0, floor - 1, z0], [x1, floor, z1], { ...MUD, show: ['top'] });
+  const quay = { ...ASHLAR, tint: 0.8 };
+  L.box([x0 - 0.5, floor, z0], [x0, 0, z1], { ...quay, show: ['east'] });
+  L.box([x1, floor, z0], [x1 + 0.5, 0, z1], { ...quay, show: ['west'] });
+  L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
+  L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
+
+  // Two bridges and a pipe.
+  for (const z of [-26, -72]) {
+    L.box([x0, -0.5, z], [x1, 0, z + 4], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
+    for (const zp of [z, z + 3.6]) L.box([x0, 0, zp], [x1, 0.5, zp + 0.4], { ...ASHLAR, tint: 1.05 });
+  }
+  L.box([x0, 0.3, -47.3], [x1, 0.9, -46.7], IRONWORK);
+
+  // Barges aground on the mud, and two banks of silt to launch from.
+  const hull = { ...PLANK, tint: 0.5 };
+  for (const [x, z] of [[59, -14], [63, -40], [59.5, -60], [62.5, -86]]) L.box([x - 1.5, floor, z - 4], [x + 1.5, floor + 1.3, z + 4], hull);
+  ramp(L, { min: [x0, -34], max: [x1, -29], low: floor, high: floor + 1.6, rises: '+z', base: floor - 1 }, MUD);
+  ramp(L, { min: [x0, -57], max: [x1, -52], low: floor, high: floor + 1.6, rises: '-z', base: floor - 1 }, MUD);
+  wallLantern(L, x0, -1.2, -24, 1, 0, { radius: 9 });
+  wallLantern(L, x1, -1.2, -70, -1, 0, { radius: 9 });
+  wallLantern(L, x0, -1.2, -90, 1, 0, { radius: 9 });
+}
+
+// The foundry: one tall hall. A walkway runs round the walls at 5 m, reached by a stair
+// inside and another outside; a girder crosses overhead; furnace tops and vats stand in
+// the floor. The flue beside it is climbed by kicking from wall to wall, with a doorway
+// onto the roof half-way and an open top.
+function foundry(L) {
+  const { x0, x1, z0, z1, eave, ridge, t, walk } = FOUNDRY;
+  const brick = { ...BRICK, tint: 0.85, faces: { top: null } };
+  const high = (xs) => xs.map((x) => ({ at: x, w: 2, y0: 6.5, y1: 8.6 }));
+  wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
+    openings: [...high([30, 46]), { at: 37.2, w: 1.6, y0: 0, y1: 4, door: true }, { at: 38.8, w: 1.6, y0: 0, y1: 4, door: true }] });
+  wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
+    openings: [...high([30, 46]), { at: 48, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+  wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
+  wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
+    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -44, w: 1.6, y0: walk, y1: walk + 2.4 }] });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: BRICK, south: BRICK } });
+  paving(L, 'basket', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.6);
+
+  // Walkway round the walls, with the inside stair up to it.
+  const ix0 = x0 + t, ix1 = x1 - t, iz0 = z0 + t, iz1 = z1 - t;
+  const grating = { ...PLANK, tint: 0.5, faces: { bottom: SOOT } };
+  slab(L, [ix0, iz0], [ix1, iz1], walk - 0.3, walk, grating, [[ix0 + 1.6, iz0 + 1.6, ix1 - 1.6, iz1 - 1.6]]);
+  stairs(L, { min: [30, iz1 - 3.2], max: [38, iz1 - 1.6], low: 0, high: walk, rises: '+x', thick: 0.3, style: { ...PLANK, tint: 0.55 } });
+  L.box([38, walk - 0.3, iz1 - 3.2], [39.6, walk, iz1 - 1.6], grating);
+  // Outside stair on the east wall, up to the walkway door.
+  L.box([x1, walk - 0.3, -46], [x1 + 1.6, walk, -42], grating);
+  stairs(L, { min: [x1, -54], max: [x1 + 1.6, -46], low: 0, high: walk, rises: '+z', thick: 0.3, style: { ...PLANK, tint: 0.55 } });
+
+  // Girder, furnaces, vats.
+  L.box([ix0, 7, -49.3], [ix1, 7.6, -48.7], IRONWORK);
+  for (const fx of [29, 41]) {
+    L.box([fx, 0, iz0], [fx + 6, 6, iz0 + 4.2], { ...BRICK, tint: 0.7 });
+    L.quad('furnace', [fx + 1.6, 0.6, iz0 + 4.24], [fx + 4.4, 0.6, iz0 + 4.24], [fx + 4.4, 3.4, iz0 + 4.24], [fx + 1.6, 3.4, iz0 + 4.24]);
+    L.lamp(fx + 3, 2, iz0 + 5.4, 9, EMBER_LIGHT);
+  }
+  for (const vx of [31, 42]) L.box([vx, 0, -48], [vx + 3, 2.2, -45], { ...IRONWORK, faces: { top: { tex: 'furnace', fit: true } } });
+  L.lamp(32.5, 3.2, -46.5, 6, EMBER_LIGHT);
+  L.lamp(43.5, 3.2, -46.5, 6, EMBER_LIGHT);
+  wallLantern(L, ix0, walk + 1.8, -42, 1, 0, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, ix1, walk + 1.8, -52, -1, 0, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, 38, 3.4, iz1, 0, -1, { radius: 8, color: CANDLE_LIGHT });
+
+  // The flue.
+  const f = FLUE;
+  const stack = { ...BRICK, tint: 0.75 };
+  wall(L, { axis: 'z', at: f.x0 + f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack,
+    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -60, w: 1.6, y0: eave + 0.6, y1: eave + 3 }] });
+  wall(L, { axis: 'z', at: f.x1 - f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack });
+  wall(L, { axis: 'x', at: f.z0 + f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
+  wall(L, { axis: 'x', at: f.z1 - f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
+  L.lamp(52, 1.2, -60, 6, EMBER_LIGHT);
+  for (const y of [8, 15, 21]) wallLantern(L, 52, y, f.z1 - f.t, 0, -1, { radius: 6, color: EMBER_LIGHT });
+}
+
+function yard(L, rng) {
+  // Coal heaps to run up and jump from.
+  const coal = { tex: 'basket', tile: 2, tint: [0.16, 0.17, 0.16] };
+  ramp(L, { min: [29, -31], max: [33.5, -25], low: 0, high: 2.4, rises: '+x', base: -1 }, coal);
+  ramp(L, { min: [33.5, -31], max: [38, -25], low: 0, high: 2.4, rises: '-x', base: -1 }, coal);
+  ramp(L, { min: [43, -22], max: [47, -17], low: 0, high: 2, rises: '+x', base: -1 }, coal);
+  ramp(L, { min: [47, -22], max: [51, -17], low: 0, high: 2, rises: '-x', base: -1 }, coal);
+  // Crane: a post and a jib to run along.
+  L.box([41.6, 0, -30.4], [42.4, 7, -29.6], { ...PLANK, tint: 0.5 });
+  L.box([42.4, 6.4, -30.25], [50, 7, -29.75], { ...PLANK, tint: 0.5 });
+  // Crates stepping up to the store's roof.
+  crate(L, 44, -14, 1.0, 0);
+  L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true });
+  L.box([47, 0, -15.6], [50, 3.2, -13], { tex: 'crate', fit: true });
+  L.box([27, 0, -19], [29.4, 1.4, -15], { ...PLANK, tint: 0.6 });
+  brazier(L, 39, -20);
+  lampPost(L, 27.5, -34);
+  lampPost(L, 50.5, -34);
+
+  // Houses along Back Lane and the east wall, and the first store.
+  const houses = [
+    [19, -48, 26, -36, 9, 'brick', 'z'], [19, -62, 26, -48, 6, 'stone', 'z'],
+    [20, -13, 33, -1, 6, 'brick', 'x'],
+    [69, -22, 76, -10, 9, 'brick', 'flat'], [69, -34, 76, -22, 6, 'plaster', 'z'], [69, -46, 76, -34, 9, 'stone', 'flat'],
+    [69, -58, 76, -46, 6, 'plaster', 'z'], [69, -70, 76, -58, 9, 'brick', 'flat'], [69, -82, 76, -70, 12, 'stone', 'flat'],
+    [69, -92, 76, -82, 9, 'brick', 'flat'],
+  ];
+  for (const [x0, z0, x1, z1, eave, kind, roof] of houses) house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind, roof });
+  shed(L, [33, -8], [35.5, -4]);
+  shed(L, [66.6, -40], [69, -36]);
+  shed(L, [16.6, -12], [19, -8]);
+  shed(L, [19, -66], [23, -63.6]);
+  lampPost(L, 16.5, 0);
+  lampPost(L, 16.5, -42);
+  lampPost(L, 54, -8);
+  lampPost(L, 67.5, -50);
+  lampPost(L, 40, 1.5);
+  wallLantern(L, 26, 3.2, -34, 0, 1);
+  wallLantern(L, 35, 3.2, -8, 1, 0);
+}
+
+// A store that can be entered: a loft over half of it, a hoist door in the gable.
+function store(L) {
+  const { x0, x1, z0, z1, eave, t } = STORE;
+  const brick = { ...BRICK, tint: 0.8, faces: { top: null } };
+  wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
+    openings: [{ at: 40.2, w: 1.2, y0: 0, y1: 3, door: true }, { at: 41.4, w: 1.2, y0: 0, y1: 3, door: true }, { at: 48.5, w: 1.6, y0: 3, y1: 5.4 }] });
+  wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
+    openings: [{ at: 48, w: 1.6, y0: 0, y1: 2.6, door: true }, { at: 41, w: 1.4, y0: 1.2, y1: 2.8 }] });
+  wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
+  wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
+    openings: [{ at: -7, w: 1.4, y0: 3.9, y1: 5.6 }] });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: SOOT, east: BRICK, west: BRICK } });
+  paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
+  L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
+  stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 } });
+  crate(L, 38.6, -10.5, 1.0, 0.2);
+  crate(L, 46, -11.4, 1.0, 0.4, 3);
+  L.box([49.4, 3, -5], [51.2, 4.2, -2.4], { tex: 'crate', fit: true });
+  L.lamp(42, 4.4, -7, 9, CANDLE_LIGHT);
+  L.trimBox([41.86, 4.2, -7.14], [42.14, 4.6, -6.86], { tex: 'lampGlass', fit: true });
+  L.trimBox([41.97, 4.6, -7.03], [42.03, 6, -6.97], IRONWORK);
+  L.halo(42, 4.4, -7, 1.8, [1.0, 0.95, 0.75]);
+}
+
+function graveyard(L, rng) {
+  paving(L, 'basket', [19, -104], [56, -66], 2, GRASS);
+  // Low wall along the lane, with gaps.
+  for (const [xa, xb] of [[19, 30], [33, 44], [47, 56]]) L.box([xa, 0, -66.4], [xb, 1.2, -66], { ...ASHLAR, tint: 0.9 });
+  // Tombs: slabs and chests of different heights, in rough rows.
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 6; i++) {
+      const x = 22 + i * 5.6 + (rng() - 0.5) * 1.6, z = -70 - row * 8.2 + (rng() - 0.5) * 1.6;
+      if (x > CHAPEL.x0 - 2.5 && x < CHAPEL.x1 + 2.5 && z > CHAPEL.z0 - 2.5 && z < CHAPEL.z1 + 2.5) continue;
+      const h = 0.4 + Math.floor(rng() * 3) * 0.45;
+      L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint: 0.85 + rng() * 0.2 });
+    }
+  }
+  // Two tomb houses, a step each toward the chapel roof.
+  for (const [x, z] of [[27, -99], [50, -96]]) {
+    L.box([x - 2.2, 0, z - 3], [x + 2.2, 3.4, z + 3], { ...ASHLAR, tint: 0.9 });
+    L.pyramid([x, z], 2.2, 3.4, 1.6, SLATE);
+    L.quad('niche', [x - 0.65, 0, z + 3.03], [x + 0.65, 0, z + 3.03], [x + 0.65, 2.6, z + 3.03], [x - 0.65, 2.6, z + 3.03]);
+  }
+  // A grassed mound to run over.
+  const turf = { tex: 'basket', tile: 2, tint: GRASS };
+  ramp(L, { min: [22, -92], max: [29, -86], low: 0, high: 2.2, rises: '+x', base: -1 }, turf);
+  ramp(L, { min: [29, -92], max: [36, -86], low: 0, high: 2.2, rises: '-x', base: -1 }, turf);
+  lampPost(L, 32, -68.5);
+  lampPost(L, 53, -80);
+  lampPost(L, 21, -100);
+}
+
+// The burial chapel: one room, beams under the roof, windows to vault through.
+function chapel(L) {
+  const { x0, x1, z0, z1, eave, t } = CHAPEL;
+  const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
+  const lancet = (zs) => zs.map((z) => ({ at: z, w: 1.3, y0: 1.2, y1: 3.8 }));
+  wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
+    openings: [{ at: 41, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+  wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { north: ASHLAR, top: null } } });
+  wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
+  wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
+  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.25, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: ASHLAR, south: ASHLAR } });
+  paving(L, 'slab', [x0 + t, z0 + t], [x1 - t, z1 - t], 3, 0.6);
+  for (const z of [-80.5, -76]) L.box([x0 + t, 4, z - 0.25], [x1 - t, 4.5, z + 0.25], { ...PLANK, tint: 0.55 });
+  for (const z of [-79, -76.5, -74]) {
+    L.box([x0 + 1.4, 0, z - 0.25], [x0 + 4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
+    L.box([x1 - 4, 0, z - 0.25], [x1 - 1.4, 0.5, z + 0.25], { ...PLANK, tint: 0.7 });
+  }
+  L.box([40, 0, z0 + t + 0.5], [42, 1.1, z0 + t + 1.4], { ...ASHLAR, tint: 1.1 });
+  L.quad('glassRed', [40.2, 2, z0 + t + 0.04], [41.8, 2, z0 + t + 0.04], [41.8, 5.4, z0 + t + 0.04], [40.2, 5.4, z0 + t + 0.04]);
+  candles(L, 38.6, z0 + t + 1.2, 0, 7);
+  candles(L, 43.4, z0 + t + 1.2, 0, 7);
+}
+
+export function buildEast(L, rng) {
+  canal(L);
+  foundry(L);
+  yard(L, rng);
+  store(L);
+  graveyard(L, rng);
+  chapel(L);
+}
+
+export const EAST_ZONES = [
+  { min: [FOUNDRY.x0, -2, FOUNDRY.z0], max: [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1], name: 'forge' },
+  { min: [FLUE.x0, -2, FLUE.z0], max: [FLUE.x1, FLUE.top, FLUE.z1], name: 'forge' },
+  { min: [STORE.x0, -2, STORE.z0], max: [STORE.x1, STORE.eave, STORE.z1], name: 'hall' },
+  { min: [CHAPEL.x0, -2, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
+  { min: [14, -6, -106], max: [76, 40, -64], name: 'grave' },
+  { min: [14, -6, -64], max: [76, 40, 4], name: 'yard' },
+];

@@ -33,7 +33,7 @@ function materialFor(key) {
   let material = materials.get(key);
   if (!material) {
     if (!textures[key]) throw new Error(`No texture named "${key}"`);
-    material = createWorldMaterial(textures[key], EMISSIVE.has(key));
+    material = createWorldMaterial(textures[key], EMISSIVE.has(key), textures[key].userData.cutout);
     materials.set(key, material);
   }
   return material;
@@ -138,6 +138,13 @@ document.addEventListener('pointerlockchange', () => {
   else if (input.device === 'keys') pause();
 });
 
+// Restart throws away where you are, so it takes two presses.
+const RESTART_WINDOW = 2;
+let restartArmed = 0;
+const notice = document.getElementById('notice');
+const stats = new URLSearchParams(location.search).has('stats') ? document.getElementById('stats') : null;
+let frames = 0, statsAge = 0;
+
 let last = performance.now();
 let readoutAge = 0;
 function frame(now) {
@@ -150,8 +157,12 @@ function frame(now) {
   } else if (intent.pause) {
     pause();
   } else {
-    if (intent.restart) restart();
-    player.update(dt, intent);
+    const confirmed = intent.restart && restartArmed > 0;
+    if (intent.restart) restartArmed = confirmed ? 0 : RESTART_WINDOW;
+    else restartArmed = Math.max(0, restartArmed - dt);
+    notice.hidden = restartArmed === 0;
+    if (confirmed) restart();
+    player.update(dt, { ...intent, restart: confirmed });
     if (intent.swing) sword.swing();
   }
   blendAtmosphere(street.zoneAt(player.x, player.y, player.z), dt);
@@ -163,6 +174,14 @@ function frame(now) {
     speedReadout.textContent = player.speed.toFixed(1);
   }
   retro.render([[scene, camera], [sword.scene, sword.camera]]);
+  if (stats) {
+    frames++;
+    statsAge += dt;
+    if (statsAge >= 0.5) {
+      stats.textContent = `${Math.round(frames / statsAge)} fps  ${(1000 * statsAge / frames).toFixed(1)} ms  ${retro.drawCalls} draws`;
+      frames = statsAge = 0;
+    }
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

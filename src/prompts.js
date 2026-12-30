@@ -7,7 +7,8 @@ const KEYS = {
   jump: 'Space',
   slide: 'Shift, held while running',
   sword: 'click',
-  restart: 'R',
+  restart: 'R, twice',
+  restartKey: 'R',
   pause: 'Esc (also frees the mouse pointer)',
   enter: 'Click to enter, or press a button on a controller',
 };
@@ -18,7 +19,8 @@ const TOUCH = {
   jump: 'Jump button',
   slide: 'hold the Slide button while running',
   sword: 'Sword button',
-  restart: 'Restart button',
+  restart: 'Restart button, twice',
+  restartKey: 'Restart',
   pause: 'Menu button',
   enter: 'Tap to enter, or press a button on a controller',
 };
@@ -27,19 +29,20 @@ const TOUCH = {
 const pad = (n) => ({
   move: 'left stick',
   look: 'right stick',
-  jump: `${n.leftBumper}  or  ${n.bottom}`,
+  jump: `${n.rightBumper}  or  ${n.bottom}  (also ${n.leftBumper})`,
   slide: `${n.leftTrigger}, held  (or ${n.right})`,
   sword: `${n.rightTrigger}  or  ${n.left}`,
-  restart: n.back,
+  restart: `${n.back}, twice`,
+  restartKey: n.back,
   pause: n.start,
   enter: `Press ${n.bottom} to enter`,
 });
 
 const PADS = {
-  xbox: pad({ leftBumper: 'LB', leftTrigger: 'LT', rightTrigger: 'RT', bottom: 'A', right: 'B', left: 'X', back: 'View', start: 'Menu' }),
-  playstation: pad({ leftBumper: 'L1', leftTrigger: 'L2', rightTrigger: 'R2', bottom: 'Cross', right: 'Circle', left: 'Square', back: 'Create', start: 'Options' }),
-  nintendo: pad({ leftBumper: 'L', leftTrigger: 'ZL', rightTrigger: 'ZR', bottom: 'B', right: 'A', left: 'Y', back: 'Minus', start: 'Plus' }),
-  generic: pad({ leftBumper: 'left bumper', leftTrigger: 'left trigger', rightTrigger: 'right trigger', bottom: 'bottom face button', right: 'right face button', left: 'left face button', back: 'Select', start: 'Start' }),
+  xbox: pad({ rightBumper: 'RB', leftBumper: 'LB', leftTrigger: 'LT', rightTrigger: 'RT', bottom: 'A', right: 'B', left: 'X', back: 'View', start: 'Menu' }),
+  playstation: pad({ rightBumper: 'R1', leftBumper: 'L1', leftTrigger: 'L2', rightTrigger: 'R2', bottom: 'Cross', right: 'Circle', left: 'Square', back: 'Create', start: 'Options' }),
+  nintendo: pad({ rightBumper: 'R', leftBumper: 'L', leftTrigger: 'ZL', rightTrigger: 'ZR', bottom: 'B', right: 'A', left: 'Y', back: 'Minus', start: 'Plus' }),
+  generic: pad({ rightBumper: 'right bumper', leftBumper: 'left bumper', leftTrigger: 'left trigger', rightTrigger: 'right trigger', bottom: 'bottom face button', right: 'right face button', left: 'left face button', back: 'Select', start: 'Start' }),
 };
 
 export function promptsFor(device, family) {

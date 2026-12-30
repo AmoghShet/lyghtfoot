@@ -73,7 +73,7 @@ function pad({ axes = [0, 0, 0, 0], down = [] } = {}) {
     for (const key of wanted) if (typeof table[key] !== 'string' || !table[key]) missing.push(`${family ?? device}.${key}`);
   }
   check('every prompt on the page has text for every device', wanted.length >= 8 && missing.length === 0, missing.join(', ') || `${wanted.length} prompts x ${tables.length} devices`);
-  check('controller prompts use that controller\'s own names', promptsFor('pad', 'playstation').jump.includes('L1') && promptsFor('pad', 'xbox').jump.includes('LB') && promptsFor('pad', 'nintendo').jump.includes('L'));
+  check('controller prompts use that controller\'s own names', promptsFor('pad', 'playstation').jump.startsWith('R1') && promptsFor('pad', 'xbox').jump.startsWith('RB') && promptsFor('pad', 'nintendo').jump.startsWith('R '));
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');

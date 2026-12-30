@@ -15,6 +15,8 @@
 
   #speed { position: fixed; left: 14px; bottom: 12px; pointer-events: none; letter-spacing: .12em; opacity: .55; }
   #speed::after { content: ' m/s'; opacity: .6; }
+  #stats { position: fixed; right: 14px; bottom: 12px; pointer-events: none; letter-spacing: .08em; opacity: .55; }
+  #notice { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); pointer-events: none; letter-spacing: .14em; text-transform: uppercase; padding: 8px 14px; background: rgba(8, 10, 8, .6); }
   body[data-device="touch"] #speed { top: calc(10px + env(safe-area-inset-top)); bottom: auto; left: calc(14px + env(safe-area-inset-left)); }
 
   #gate { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; cursor: pointer; background: rgba(11, 13, 9, .62); }
@@ -62,6 +64,8 @@
 <body>
 <canvas id="view"></canvas>
 <div id="speed">0.0</div>
+<div id="stats"></div>
+<div id="notice" hidden>Restart? Press <span data-prompt="restartKey"></span> again</div>
 
 <div id="touch">
   <div class="stick-zone"><div class="ring" hidden><div class="knob"></div></div></div>

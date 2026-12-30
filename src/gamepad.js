@@ -17,10 +17,12 @@ export const PAD = {
 };
 
 // Indices follow the browser's "standard" controller layout. Each action lists every
-// button that performs it. Jump and slide sit on the shoulders so that both thumbs can
-// stay on the sticks; the face buttons do the same jobs for anyone who prefers them.
+// button that performs it. Jump, slide and sword sit on the shoulders so that both thumbs
+// can stay on the sticks; the face buttons do the same jobs for anyone who prefers them.
+// Jump is on the right bumper first: slide is held with the left hand, and a jump out of
+// a slide should not need the same finger. The left bumper jumps too.
 export const PAD_BUTTONS = {
-  jump: [4, 0],
+  jump: [5, 4, 0],
   slide: [6, 1],
   swing: [7, 2],
   restart: [8],
