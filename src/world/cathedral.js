@@ -83,7 +83,7 @@ function tower(L, side) {
   const stone = { ...ASHLAR, faces: { top: null } };
 
   const north = [
-    { at: xc, w: 1.5, y0: 0, y1: 2.6, door: side < 0, arch: true },
+    { at: xc, w: 1.5, y0: 0, y1: 3.2, door: side < 0, arch: true },
     { at: xc, w: 1.5, y0: GALLERY, y1: GALLERY + 3.2, arch: true },
   ];
   const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 15.8, arch: true }];
@@ -98,7 +98,9 @@ function tower(L, side) {
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: top, thick: t, style: stone, openings: south });
   wall(L, { axis: 'z', at: inner, from: z0 + t, to: z1 - t, y0: 0, y1: top, thick: t, style: stone, openings: toNave });
   wall(L, { axis: 'z', at: outer, from: z0 + t, to: z1 - t, y0: 0, y1: top, thick: t, style: stone, openings: away });
-  L.box([x0, -1, z0], [x1, 0, z1], FLOOR);
+  // The plaza's own paving runs a metre under the tower's south end.
+  L.box([x0, -1, z0], [x1, 0, CATHEDRAL_Z], FLOOR);
+  L.box([side > 0 ? 8 : x0, -1, CATHEDRAL_Z], [side > 0 ? x1 : -8, 0, z1], FLOOR);
   L.box([x0, top - 0.5, z0], [x1, top, z1], { ...ASHLAR, faces: { bottom: SOOT } });
   L.pyramid([xc, zc], 2.25, top, 11, SLATE);
   L.quad('glassRed', [xc - 0.6, 17.5, z1 + 0.04], [xc + 0.6, 17.5, z1 + 0.04], [xc + 0.6, 20.3, z1 + 0.04], [xc - 0.6, 20.3, z1 + 0.04]);
@@ -134,7 +136,7 @@ function body(L) {
     // Arcade wall: arches at the floor, gallery openings above, clerestory to the eave.
     const arches = BAYS.map((z) => ({ at: z, w: 4.4, y0: 0, y1: 4.6, arch: true }));
     const openings = BAYS.map((z) => ({ at: z, w: 4.4, y0: GALLERY, y1: 9, arch: true }));
-    const choir = [{ at: -92, w: 2, y0: 0, y1: 3, arch: true }, { at: -92, w: 2, y0: GALLERY, y1: 8.6, arch: true }];
+    const choir = [{ at: -92, w: 2, y0: 0, y1: 3.6, arch: true }, { at: -92, w: 2, y0: GALLERY, y1: 8.6, arch: true }];
     wall(L, { axis: 'z', at: side * 6.5, from: north, to: south, y0: 0, y1: eave, thick: 1, style: { ...ASHLAR, faces: { top: null } },
       openings: [...arches, ...openings, ...choir] });
     for (const z of BAYS) {
@@ -149,9 +151,10 @@ function body(L) {
     const stairBays = side < 0 ? [-55, -61] : [-85];
     const low = BAYS.filter((z) => z !== -73 && !stairBays.includes(z)).map((z) => ({ at: z, w: 1.4, y0: 1.2, y1: 4.4, arch: true }));
     const high = [-64, -82].map((z) => ({ at: z, w: 1.4, y0: GALLERY + 0.9, y1: 8.8, arch: true }));
-    wall(L, { axis: 'z', at: side * 12.6, from: north, to: south, y0: 0, y1: AISLE_EAVE, thick: 0.8,
+    // The wall stops just under the roof's edge, so the two do not share a face.
+    wall(L, { axis: 'z', at: side * 12.6, from: north, to: south, y0: 0, y1: AISLE_EAVE - 0.42, thick: 0.8,
       style: { ...DARK, faces: { [face]: ASHLAR, top: null } },
-      openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 2.8, door: true, arch: true }] });
+      openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
     for (const z of PIERS) {
       const [b0, b1] = span(side * 13, side * 14.2);
       L.box([b0, 0, z - 0.6], [b1, 7.8, z + 0.6], { ...ASHLAR, tint: 1.04 });

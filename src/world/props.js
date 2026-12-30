@@ -1,5 +1,5 @@
 import { turnedBoxPlanes } from '../brush.js';
-import { octagon, octagonPlanes, picture, lay, ASHLAR, PLANK, SOOT, IRONWORK, BLACK } from './kit.js';
+import { octagon, octagonPlanes, slopePlanes, picture, lay, ASHLAR, PLANK, SOOT, IRONWORK, BLACK } from './kit.js';
 
 // Furniture and street clutter. Everything that stands in the way is an ordinary solid;
 // only what is too fine to touch (ropes, posts, hanging cloth) is drawn without one.
@@ -99,28 +99,29 @@ export function cart(L, x, z, yaw, load) {
   }
 }
 
-// A market booth: a counter under a cloth roof on four posts, a board wall behind. The
-// roof is a platform like any other. `open` is the side customers stand at.
+// A market booth: a counter under a pitched cloth roof on four posts, a board wall
+// behind. The roof falls toward the customers and is a surface like any other: it can
+// be landed on and run across. `open` is the side customers stand at; `top` is the
+// height of the roof's middle.
 export function booth(L, [x0, z0], [x1, z1], open, goods, top = 2.7) {
-  L.box([x0, top - 0.18, z0], [x1, top, z1], { tex: 'awning', tile: 1, faces: { bottom: { ...PLANK, tint: 0.4 } } });
-  const d = 0.55, t = 0.1;
+  const low = top - 0.3, high = top + 0.3, d = 0.55, t = 0.1;
   const sides = {
-    east: { back: [[x0, 0, z0], [x0 + t, top - 0.18, z1]], counter: [[x1 - d, z0 + 0.1], [x1, z1 - 0.1]], up: '-x', flap: { axis: 'z', at: x1, c: (z0 + z1) / 2, w: z1 - z0, out: 1 } },
-    west: { back: [[x1 - t, 0, z0], [x1, top - 0.18, z1]], counter: [[x0, z0 + 0.1], [x0 + d, z1 - 0.1]], up: '+x', flap: { axis: 'z', at: x0, c: (z0 + z1) / 2, w: z1 - z0, out: -1 } },
-    south: { back: [[x0, 0, z0], [x1, top - 0.18, z0 + t]], counter: [[x0 + 0.1, z1 - d], [x1 - 0.1, z1]], up: '-z', flap: { axis: 'x', at: z1, c: (x0 + x1) / 2, w: x1 - x0, out: 1 } },
-    north: { back: [[x0, 0, z1 - t], [x1, top - 0.18, z1]], counter: [[x0 + 0.1, z0], [x1 - 0.1, z0 + d]], up: '+z', flap: { axis: 'x', at: z0, c: (x0 + x1) / 2, w: x1 - x0, out: -1 } },
+    east: { rises: '-x', back: [[x0, 0, z0], [x0 + t, high - 0.2, z1]], counter: [[x1 - d, z0 + 0.1], [x1, z1 - 0.1]], up: '-x', flap: { axis: 'z', at: x1, c: (z0 + z1) / 2, w: z1 - z0, out: 1 }, front: [[x1 - 0.1, z0], [x1 - 0.1, z1 - 0.1]] },
+    west: { rises: '+x', back: [[x1 - t, 0, z0], [x1, high - 0.2, z1]], counter: [[x0, z0 + 0.1], [x0 + d, z1 - 0.1]], up: '+x', flap: { axis: 'z', at: x0, c: (z0 + z1) / 2, w: z1 - z0, out: -1 }, front: [[x0, z0], [x0, z1 - 0.1]] },
+    south: { rises: '-z', back: [[x0, 0, z0], [x1, high - 0.2, z0 + t]], counter: [[x0 + 0.1, z1 - d], [x1 - 0.1, z1]], up: '-z', flap: { axis: 'x', at: z1, c: (x0 + x1) / 2, w: x1 - x0, out: 1 }, front: [[x0, z1 - 0.1], [x1 - 0.1, z1 - 0.1]] },
+    north: { rises: '+z', back: [[x0, 0, z1 - t], [x1, high - 0.2, z1]], counter: [[x0 + 0.1, z0], [x1 - 0.1, z0 + d]], up: '+z', flap: { axis: 'x', at: z0, c: (x0 + x1) / 2, w: x1 - x0, out: -1 }, front: [[x0, z0], [x1 - 0.1, z0]] },
   }[open];
   if (!sides) throw new Error(`A booth cannot open "${open}"`);
+  L.solid(slopePlanes({ min: [x0, z0], max: [x1, z1], low, high, rises: sides.rises, thick: 0.14 }),
+    { tex: 'awning', tile: 1, faces: { bottom: { ...PLANK, tint: 0.4 } } });
   L.box(...sides.back, DARK_BOARD);
   const [[cx0, cz0], [cx1, cz1]] = sides.counter;
   L.box([cx0, 0, cz0], [cx1, 0.9, cz1], { ...BOARD, faces: { top: null } });
   lay(L, goods, [cx0, cz0], [cx1, cz1], 0.9, sides.up);
-  for (const px of [x0 + 0.05, x1 - 0.05]) {
-    for (const pz of [z0 + 0.05, z1 - 0.05]) L.trimBox([px - 0.05, 0, pz - 0.05], [px + 0.05, top - 0.18, pz + 0.05], DARK_BOARD);
-  }
+  for (const [px, pz] of sides.front) L.trimBox([px, 0, pz], [px + 0.1, low - 0.14, pz + 0.1], DARK_BOARD);
   // The cloth hangs a little below the roof on the open side.
   const f = sides.flap;
-  L.quad('awning', ...flapCorners(f, top - 0.5, top - 0.18), [0, 0, f.w, 0.32]);
+  L.quad('awning', ...flapCorners(f, low - 0.5, low - 0.1), [0, 0, f.w, 0.4]);
 }
 
 function flapCorners({ axis, at, c, w, out }, y0, y1) {

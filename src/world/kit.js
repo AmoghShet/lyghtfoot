@@ -292,90 +292,166 @@ export function octagon(L, [cx, cz], r, y0, y1, style) {
   return L.solid(octagonPlanes(cx, cz, r, y0, y1), style);
 }
 
+// The city's module, taken from the plaza: a storey is 4 m and a bay 4 m wide. Timber
+// storeys, which stand on a stone ground floor, are 3.2 m, as in the timber street.
+export const STOREY = 4;
+export const TIMBER_STOREY = 3.2;
+const JETTY = 0.45;
+
 // What each kind of house is built of: the pictures its ground and upper bays are drawn
 // from, the wall where it has no front, and the stone or timber of its eaves.
-const STONE_FRONT = {
-  ground: ['stoneShop', 'stoneBayG', 'stoneBricked', 'stoneBayG', 'stoneSlitG'],
-  upper: ['stoneBay', 'stoneBay', 'stoneBay', 'stoneSlit'],
-};
+const STONE_GROUND = ['stoneShop', 'stoneBayG', 'stoneBricked', 'stoneBayG', 'stoneGate', 'stoneSlitG', 'stoneBayG', 'stoneNiche'];
+const STONE_UPPER = ['stoneBay', 'stoneBay', 'stoneBay', 'stoneSlit'];
 const KINDS = {
-  stone: { ...STONE_FRONT, wall: ASHLAR, tint: 1, eaves: { ...ASHLAR, tint: 1.12 } },
-  dark: { ...STONE_FRONT, wall: { ...ASHLAR, tint: 0.82 }, tint: 0.82, eaves: { ...ASHLAR, tint: 0.95 } },
-  brick: { ground: ['brickArch', 'brickBay', 'brickPlain', 'brickBay'], upper: ['brickBay', 'brickBay', 'brickPlain'], wall: BRICK, tint: 1, eaves: { ...ASHLAR, tint: 0.8 } },
-  // Timber framing over a stone ground floor.
-  plaster: { ground: STONE_FRONT.ground, upper: ['timberWindow', 'timberWindow', 'timberBrace', 'timberPlain'], wall: { tex: 'timber', tile: 3.2 }, tint: 1, eaves: { ...PLANK, tint: 0.45 } },
+  stone: { ground: STONE_GROUND, upper: STONE_UPPER, wall: ASHLAR, tint: 1, eaves: { ...ASHLAR, tint: 1.12 } },
+  dark: { ground: STONE_GROUND, upper: STONE_UPPER, wall: { ...ASHLAR, tint: 0.82 }, tint: 0.82, eaves: { ...ASHLAR, tint: 0.95 }, steps: true },
+  brick: { ground: ['brickArch', 'brickBay', 'brickPlain', 'brickBay'], upper: ['brickBay', 'brickBay', 'brickPlain'], wall: BRICK, tint: 1, eaves: { ...ASHLAR, tint: 0.8 }, steps: true },
+  // Timber framing, jettied out over a stone ground floor.
+  plaster: { ground: STONE_GROUND, upper: ['timberWindow', 'timberWindow', 'timberBrace', 'timberPlain'], wall: ASHLAR, upperWall: { tex: 'timber', tile: TIMBER_STOREY }, tint: 0.95, eaves: { ...PLANK, tint: 0.45 }, timber: true },
 };
 const SIGNS = ['signBoot', 'signLoaf', 'signFish', 'signKey', 'signBottle'];
+
+// How high a house of this kind stands to its eaves.
+export function eaveOf(kind, storeys) {
+  if (!KINDS[kind]) throw new Error(`No building kind "${kind}"`);
+  return KINDS[kind].timber ? STOREY + TIMBER_STOREY * (storeys - 1) : STOREY * storeys;
+}
 
 // A trade sign hung out over the street from a bracket.
 export function tradeSign(L, tex, { axis, at, c, y, out }) {
   const p = (a, b, yy) => (axis === 'x' ? [a, yy, b] : [b, yy, a]);
-  const b0 = at + out * 0.2, b1 = at + out * 0.9;
-  L.trimBox(p(c - 0.03, Math.min(at, b1), y + 0.72), p(c + 0.03, Math.max(at, b1), y + 0.78), IRONWORK);
-  L.quad(tex, p(c, b0, y), p(c, b1, y), p(c, b1, y + 0.7), p(c, b0, y + 0.7));
+  const b0 = at + out * 0.25, b1 = at + out * 1.1;
+  L.trimBox(p(c - 0.03, Math.min(at, b1), y + 0.9), p(c + 0.03, Math.max(at, b1), y + 0.96), IRONWORK);
+  L.quad(tex, p(c, b0, y), p(c, b1, y), p(c, b1, y + 0.85), p(c, b0, y + 0.85));
 }
 
-// One front of a house: a picture for every bay of every storey, a share of the windows
-// lit from inside, and signs over the shops.
-function front(L, rng, kind, { axis, at, from, to, out }, eave, lit) {
-  const bays = Math.max(1, Math.round((to - from) / 3)), storeys = Math.max(1, Math.round(eave / 3));
-  const bw = (to - from) / bays, sh = eave / storeys;
-  for (let s = 0; s < storeys; s++) {
-    const pictures = s === 0 ? kind.ground : kind.upper;
-    for (let i = 0; i < bays; i++) {
-      const tex = pictures[(rng() * pictures.length) | 0];
-      const c = from + (i + 0.5) * bw;
-      picture(L, tex, { axis, at, c, y0: s * sh, w: bw, h: sh, out, tint: kind.tint });
-      const glass = GLASS_AT[tex];
-      if (glass && rng() < lit) {
-        const [u0, v0, u1, v1] = glass.at;
-        picture(L, glass.glow, { axis, at: at + out * 0.02, c, y0: s * sh + (1 - v1) * sh, w: (u1 - u0) * bw, h: (v1 - v0) * sh, out });
-      }
-      if (tex === 'stoneShop' && rng() < 0.7) tradeSign(L, SIGNS[(rng() * SIGNS.length) | 0], { axis, at, c: c + bw * 0.38, y: 2.7, out });
+// A run of bay pictures along one face between two heights; a share of the windows are
+// lit from inside, and shops get signs.
+function bays(L, rng, pictures, { axis, at, from, to, out }, y0, y1, width, tint, lit) {
+  const count = Math.max(1, Math.round((to - from) / width)), bw = (to - from) / count;
+  for (let i = 0; i < count; i++) {
+    const tex = pictures[(rng() * pictures.length) | 0];
+    const c = from + (i + 0.5) * bw;
+    picture(L, tex, { axis, at, c, y0, w: bw, h: y1 - y0, out, tint });
+    const glass = GLASS_AT[tex];
+    if (glass && rng() < lit) {
+      const [u0, v0, u1, v1] = glass.at;
+      picture(L, glass.glow, { axis, at: at + out * 0.02, c, y0: y0 + (1 - v1) * (y1 - y0), w: (u1 - u0) * bw, h: (v1 - v0) * (y1 - y0), out });
     }
+    if (tex === 'stoneShop' && rng() < 0.75) tradeSign(L, SIGNS[(rng() * SIGNS.length) | 0], { axis, at, c: c + bw * 0.4, y: 3.2, out });
   }
 }
 
 // A chimney stack: something to run round or stand on.
 export function chimney(L, x, z, y0, y1) {
-  L.box([x - 0.45, y0, z - 0.45], [x + 0.45, y1, z + 0.45], { ...BRICK, tint: 0.9, faces: { top: SOOT } });
-  L.trimBox([x - 0.52, y1 - 0.2, z - 0.52], [x + 0.52, y1 - 0.08, z + 0.52], { ...ASHLAR, tint: 0.8 });
+  L.box([x - 0.5, y0, z - 0.5], [x + 0.5, y1, z + 0.5], { ...BRICK, tint: 0.9, faces: { top: SOOT } });
+  L.trimBox([x - 0.58, y1 - 0.25, z - 0.58], [x + 0.58, y1 - 0.1, z + 0.58], { ...ASHLAR, tint: 0.8 });
 }
 
-// A building that is not entered: one mass, a roof, and a front on every open side. Its
-// walls are flush from street to roof edge, so any of them can be climbed where the
-// height allows.
-//   roof  'flat', or 'x' / 'z' for a ridge running along that axis at a 33 degree pitch
-//   bare  faces left without a front (those against a neighbour)
-//   lit   share of windows with a light behind them
-export function house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind = 'stone', roof = 'flat', bare = [], lit = 0.22, stacks = true }) {
+const SIDES = (x0, z0, x1, z1) => ({
+  north: { axis: 'x', at: z0, from: x0, to: x1, out: -1 },
+  south: { axis: 'x', at: z1, from: x0, to: x1, out: 1 },
+  west: { axis: 'z', at: x0, from: z0, to: z1, out: -1 },
+  east: { axis: 'z', at: x1, from: z0, to: z1, out: 1 },
+});
+
+// A building that is not entered: a mass, a roof, and a front on every open side.
+//   storeys  how many; eaveOf() gives the height that makes
+//   roof     'flat', or 'x' / 'z' for a ridge running along that axis
+//   bare     faces left without a front (those against a neighbour)
+//   jetty    faces on which a timber house's upper storeys hang out over the street; a
+//            wall under a jetty cannot be run up, which is why sheds stand elsewhere
+//   lit      share of windows with a light behind them
+// Brick and dark stone houses with a ridge have stepped gables: stairs from eave to
+// ridge for anyone already on the roof.
+export function house(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true }) {
   const k = KINDS[kind];
-  if (!k) throw new Error(`No building kind "${kind}"`);
-  const sides = {
-    north: { axis: 'x', at: z0, from: x0, to: x1, out: -1 },
-    south: { axis: 'x', at: z1, from: x0, to: x1, out: 1 },
-    west: { axis: 'z', at: x0, from: z0, to: z1, out: -1 },
-    east: { axis: 'z', at: x1, from: z0, to: z1, out: 1 },
-  };
-  const faces = { top: roof === 'flat' ? SLATE : null, bottom: null };
-  for (const name of Object.keys(sides)) if (!bare.includes(name)) faces[name] = null;
-  L.box([x0, 0, z0], [x1, eave, z1], { ...k.wall, faces });
-  for (const [name, side] of Object.entries(sides)) {
-    if (bare.includes(name)) continue;
-    front(L, rng, k, side, eave, lit);
-    const [lo, hi] = along(side.axis, side.from - 0.1, side.to + 0.1, Math.min(side.at, side.at + side.out * 0.1), Math.max(side.at, side.at + side.out * 0.1), eave - 0.24, eave);
+  const eave = eaveOf(kind, storeys);
+  const open = Object.keys(SIDES(0, 0, 0, 0)).filter((name) => !bare.includes(name));
+  const hidden = Object.fromEntries(open.map((name) => [name, null]));
+
+  // Ground storey, or the whole of a stone or brick house.
+  const lowTop = k.timber ? STOREY : eave;
+  L.box([x0, 0, z0], [x1, lowTop, z1], { ...k.wall, faces: { ...hidden, top: !k.timber && roof === 'flat' ? SLATE : null, bottom: null } });
+  const low = SIDES(x0, z0, x1, z1);
+  for (const name of open) {
+    bays(L, rng, k.ground, low[name], 0, STOREY, STOREY, k.tint, lit);
+    for (let s = 1; !k.timber && s < storeys; s++) bays(L, rng, k.upper, low[name], s * STOREY, (s + 1) * STOREY, STOREY, k.tint, lit);
+  }
+
+  // Timber storeys, hung out over the street on the jettied sides.
+  let [ux0, uz0, ux1, uz1] = [x0, z0, x1, z1];
+  if (k.timber) {
+    if (jetty.includes('west')) ux0 -= JETTY;
+    if (jetty.includes('east')) ux1 += JETTY;
+    if (jetty.includes('north')) uz0 -= JETTY;
+    if (jetty.includes('south')) uz1 += JETTY;
+    L.box([ux0, STOREY, uz0], [ux1, eave, uz1], { ...k.upperWall, faces: { ...hidden, top: roof === 'flat' ? SLATE : null, bottom: SOOT } });
+    const up = SIDES(ux0, uz0, ux1, uz1);
+    for (const name of open) {
+      for (let s = 1; s < storeys; s++) {
+        bays(L, rng, k.upper, up[name], STOREY + (s - 1) * TIMBER_STOREY, STOREY + s * TIMBER_STOREY, TIMBER_STOREY, 1, lit);
+      }
+    }
+  }
+
+  // Eaves: a course standing a hand's width proud along every open side.
+  const top = SIDES(ux0, uz0, ux1, uz1);
+  for (const name of open) {
+    const side = top[name];
+    const [lo, hi] = along(side.axis, side.from + 0.02, side.to - 0.02, Math.min(side.at + side.out * 0.01, side.at + side.out * 0.12), Math.max(side.at + side.out * 0.01, side.at + side.out * 0.12), eave - 0.3, eave - 0.02);
     L.trimBox(lo, hi, k.eaves);
   }
-  const ridge = roof === 'flat' ? eave : eave + ((roof === 'x' ? z1 - z0 : x1 - x0) / 2) * 0.65;
+
+  const span = roof === 'x' ? uz1 - uz0 : ux1 - ux0;
+  const ridge = roof === 'flat' ? eave : eave + (span / 2) * 0.65;
+  const gableWall = k.upperWall ?? k.wall;
   if (roof !== 'flat') {
-    L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: roof },
-      { ...SLATE, faces: { bottom: null, east: k.wall, west: k.wall, north: k.wall, south: k.wall } });
+    L.gable({ x0: ux0, x1: ux1, z0: uz0, z1: uz1, y0: eave, ridge, axis: roof },
+      { ...SLATE, faces: { bottom: null, east: gableWall, west: gableWall, north: gableWall, south: gableWall } });
+    if (k.steps) crowSteps(L, [ux0, uz0], [ux1, uz1], eave, ridge, roof, k.wall);
   }
   if (!stacks) return;
-  // Chimneys: on the ridge of a pitched roof, at the back corners of a flat one.
-  if (roof === 'x') chimney(L, x0 + (x1 - x0) * (0.25 + 0.5 * Math.round(rng())), (z0 + z1) / 2, ridge - 0.7, ridge + 1.2);
-  else if (roof === 'z') chimney(L, (x0 + x1) / 2, z0 + (z1 - z0) * (0.25 + 0.5 * Math.round(rng())), ridge - 0.7, ridge + 1.2);
-  else chimney(L, rng() < 0.5 ? x0 + 1.2 : x1 - 1.2, rng() < 0.5 ? z0 + 1.2 : z1 - 1.2, eave, eave + 1.5);
+  // Chimneys: on the ridge of a pitched roof, at a back corner of a flat one.
+  if (roof === 'x') chimney(L, ux0 + (ux1 - ux0) * (0.3 + 0.4 * Math.round(rng())), (uz0 + uz1) / 2, ridge - 0.8, ridge + 1.4);
+  else if (roof === 'z') chimney(L, (ux0 + ux1) / 2, uz0 + (uz1 - uz0) * (0.3 + 0.4 * Math.round(rng())), ridge - 0.8, ridge + 1.4);
+  else chimney(L, rng() < 0.5 ? ux0 + 1.4 : ux1 - 1.4, rng() < 0.5 ? uz0 + 1.4 : uz1 - 1.4, eave, eave + 1.8);
+}
+
+// A set of houses, some sharing walls. Each is [x0, z0, x1, z1, storeys, kind, roof,
+// options]; a face that lies against another house of the set gets no front.
+export function houses(L, rng, list) {
+  const touches = (a, b, face) => {
+    const overlap = (p0, p1, q0, q1) => Math.min(p1, q1) - Math.max(p0, q0) > 0.5;
+    if (face === 'west') return Math.abs(a[0] - b[2]) < 0.01 && overlap(a[1], a[3], b[1], b[3]);
+    if (face === 'east') return Math.abs(a[2] - b[0]) < 0.01 && overlap(a[1], a[3], b[1], b[3]);
+    if (face === 'north') return Math.abs(a[1] - b[3]) < 0.01 && overlap(a[0], a[2], b[0], b[2]);
+    return Math.abs(a[3] - b[1]) < 0.01 && overlap(a[0], a[2], b[0], b[2]);
+  };
+  for (const h of list) {
+    const [x0, z0, x1, z1, storeys, kind, roof, options = {}] = h;
+    const bare = [...(options.bare ?? [])];
+    for (const face of ['north', 'south', 'west', 'east']) {
+      if (!bare.includes(face) && list.some((other) => other !== h && touches(h, other, face))) bare.push(face);
+    }
+    house(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind, roof, ...options, bare });
+  }
+}
+
+// Stepped gables: at each end of the ridge the wall rises above the roof in steps.
+function crowSteps(L, [x0, z0], [x1, z1], eave, ridge, axis, style) {
+  const T = 0.5, RISE = 0.9;
+  const count = Math.ceil((ridge - eave) / RISE);
+  const [a0, a1] = axis === 'x' ? [z0, z1] : [x0, x1], mid = (a0 + a1) / 2, half = (a1 - a0) / 2;
+  const ends = axis === 'x' ? [[x0, x0 + T], [x1 - T, x1]] : [[z0, z0 + T], [z1 - T, z1]];
+  for (let i = 0; i < count; i++) {
+    const y0 = eave + i * RISE, y1 = Math.min(ridge + 0.5, y0 + RISE + 0.02);
+    const w = Math.max(0.5, half * (1 - (i * RISE) / (ridge - eave)) + 0.02);
+    for (const [e0, e1] of ends) {
+      const lo = axis === 'x' ? [e0, y0, mid - w] : [mid - w, y0, e0], hi = axis === 'x' ? [e1, y1, mid + w] : [mid + w, y1, e1];
+      L.box(lo, hi, { ...style, faces: { top: { ...ASHLAR, tint: 0.9 }, bottom: null } });
+    }
+  }
 }
 
 // A flat picture laid on the ground: paving, grass. Not collided with; the ground under
@@ -384,7 +460,25 @@ export function paving(L, tex, [x0, z0], [x1, z1], tile, tint = 1, y = 0.02) {
   L.quad(tex, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], [x0 / tile, -z1 / tile, x1 / tile, -z0 / tile], tint);
 }
 
+// Scaffolding against a wall, boarded in, rising in stages along it: each stage is a
+// flush-faced step to pull up onto, as the scaffolds in the plaza are. `stages` are the
+// heights, lowest first; each is `bay` long; `out` is the way the scaffold stands off
+// the wall.
+export function scaffold(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.6 }) {
+  const b0 = Math.min(at, at + out * depth), b1 = Math.max(at, at + out * depth);
+  stages.forEach((top, i) => {
+    const a0 = from + i * bay, a1 = a0 + bay;
+    L.box(...along(axis, a0, a1, b0, b1, 0, top), { ...PLANK, tint: i % 2 ? 0.78 : 0.86, faces: { top: { ...PLANK, tint: 0.95 } } });
+    // Poles at the outer corners, standing a little above the boards.
+    const edge = out > 0 ? b1 : b0;
+    for (const a of [a0, a1]) {
+      L.trimBox(...along(axis, a - 0.06, a + 0.06, edge - 0.06, edge + 0.06, 0, top + 1.1), { ...PLANK, tint: 0.5 });
+    }
+    L.trimBox(...along(axis, a0, a1, edge - 0.04, edge + 0.04, top + 0.95, top + 1.03), { ...PLANK, tint: 0.5 });
+  });
+}
+
 // A lean-to shed against a wall: the first step up from the street.
-export function shed(L, [x0, z0], [x1, z1], height = 3) {
+export function shed(L, [x0, z0], [x1, z1], height = 3.2) {
   L.box([x0, 0, z0], [x1, height, z1], { ...PLANK, tint: 0.8 });
 }

@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, house, shed, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, house, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
@@ -20,23 +20,23 @@ const GARTH = { x0: -52, x1: -34, z0: -86, z1: -68 };
 const WALK = 3.5;
 
 function rows(L, rng) {
-  const houses = [
+  houses(L, rng, [
     // east row, backing onto Back Lane
-    [-27, -9, -19, -1, 9, 'stone', 'flat'], [-27, -16, -19, -9, 5.4, 'brick', 'z'],
-    [-27, -29.5, -19, -20, 9, 'stone', 'flat'], [-27, -39, -19, -29.5, 5.4, 'brick', 'z'], [-27, -47, -19, -39, 9, 'dark', 'flat'],
+    [-27, -9, -19, -1, 3, 'stone', 'flat'], [-27, -16, -19, -9, 2, 'brick', 'z'],
+    [-27, -29.5, -19, -20, 3, 'stone', 'flat'], [-27, -39, -19, -29.5, 2, 'brick', 'z'], [-27, -47, -19, -39, 3, 'dark', 'flat'],
     // west row
-    [-66, -9, -58, -1, 12, 'stone', 'flat'], [-66, -22, -58, -9, 9, 'brick', 'z'],
-    [-66, -39, -58, -26, 12, 'stone', 'flat'], [-66, -47, -58, -39, 9, 'dark', 'z'],
+    [-66, -9, -58, -1, 4, 'stone', 'flat'], [-66, -22, -58, -9, 3, 'brick', 'z'],
+    [-66, -39, -58, -26, 4, 'stone', 'flat'], [-66, -47, -58, -39, 3, 'dark', 'z'],
     // south row
-    [-58, -9, -48, -1, 5.4, 'plaster', 'x'], [-48, -9, -38, -1, 9, 'brick', 'x'], [-34, -9, -27, -1, 5.4, 'plaster', 'x'],
+    [-58, -9, -48, -1, 2, 'plaster', 'x', { jetty: ['north'] }], [-48, -9, -38, -1, 3, 'brick', 'x'], [-34, -9, -27, -1, 2, 'plaster', 'x', { jetty: ['north'] }],
     // north row
-    [-58, -47, -46, -39, 9, 'brick', 'x'], [-42, -47, -34, -39, 12, 'stone', 'flat'], [-34, -47, -27, -39, 9, 'plaster', 'x'],
-    // wall row
-    [-76, -20, -70, -10, 9, 'brick', 'flat'], [-76, -30, -70, -20, 5.4, 'plaster', 'z'], [-76, -40, -70, -30, 9, 'stone', 'flat'],
-    [-76, -50, -70, -40, 12, 'stone', 'flat'], [-76, -62, -70, -50, 9, 'brick', 'flat'], [-76, -72, -70, -62, 5.4, 'plaster', 'z'],
-    [-76, -82, -70, -72, 9, 'brick', 'flat'], [-76, -92, -70, -82, 9, 'stone', 'flat'],
-  ];
-  for (const [x0, z0, x1, z1, eave, kind, roof] of houses) house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind, roof });
+    [-58, -47, -46, -39, 2, 'brick', 'x'], [-42, -47, -34, -39, 4, 'stone', 'flat'], [-34, -47, -27, -39, 3, 'plaster', 'x', { jetty: ['south'] }],
+    // wall row: their backs are against the city wall
+    [-76, -20, -70, -10, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -30, -70, -20, 2, 'plaster', 'z', { bare: ['west'], jetty: ['east'] }],
+    [-76, -40, -70, -30, 3, 'stone', 'flat', { bare: ['west'] }], [-76, -50, -70, -40, 4, 'stone', 'flat', { bare: ['west'] }],
+    [-76, -62, -70, -50, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -72, -70, -62, 2, 'brick', 'z', { bare: ['west'] }],
+    [-76, -82, -70, -72, 3, 'brick', 'flat', { bare: ['west'] }], [-76, -92, -70, -82, 3, 'stone', 'flat', { bare: ['west'] }],
+  ]);
 
   // Rooms bridging the two passages into the square.
   const over = { ...BRICK, faces: { bottom: SOOT, top: SLATE } };
@@ -48,7 +48,7 @@ function rows(L, rng) {
   // Washing across the lanes, and what gets left outside.
   for (const z of [-33, -56, -77]) washing(L, [-70, z], [-66, z], 6.4);
   for (const z of [-12, -35]) washing(L, [-19, z], [-14, z], 7);
-  washing(L, [-52, -1], [-52, 4], 6);
+  washing(L, [-44, -1], [-44, 4], 7);
   barrel(L, -30.1, -32.6, 0);
   barrel(L, -66.5, -61, 0);
   barrel(L, -15, -45.5, 0);
@@ -56,15 +56,30 @@ function rows(L, rng) {
   cart(L, -60, 1.6, 1.4, 'sacks');
   cart(L, -68, -47, 0.2, 'barrels');
 
+  // The arcade along the east side of the square: shops behind it, a terrace on top at
+  // a height a running start reaches. The market hall's roof throws a jumper onto it.
+  wall(L, { axis: 'z', at: -29.65, from: -29.5, to: -9, y0: 0, y1: 5, thick: 0.7, style: { ...ASHLAR, faces: { top: null } },
+    openings: [-26.6, -22.3, -18, -13.7].map((z) => ({ at: z, w: 3.2, y0: 0, y1: 4.4, arch: true })) });
+  L.box([-30, 5, -29.5], [-27, 5.4, -9], { ...SLAB, tint: 0.85, faces: { bottom: CEILING, east: null } });
+  paving(L, 'slab', [-30, -29.5], [-27, -9], 3, 0.7, 0.025);
+
+  // Yard walls closing the gaps in the rows, each with an archway: a wall top is the
+  // first step toward the low roofs beside it.
+  wall(L, { axis: 'x', at: -1.3, from: -38, to: -34, y0: 0, y1: 3.6, thick: 0.6, style: ASHLAR, openings: [{ at: -36, w: 2, y0: 0, y1: 3.1, arch: true }] });
+  wall(L, { axis: 'x', at: -46.7, from: -46, to: -42, y0: 0, y1: 3.6, thick: 0.6, style: ASHLAR, openings: [{ at: -44, w: 2, y0: 0, y1: 3.1, arch: true }] });
+
+  // The tall house on the square is under repair: scaffolding in three stages to its roof.
+  scaffold(L, { axis: 'z', at: -58, from: -38.6, out: 1, stages: [4.4, 8.4, 12.4] });
+
   // First steps up from the street.
   shed(L, [-29.5, -36], [-27, -32]);
-  shed(L, [-46, -1], [-42, 1.5]);
-  shed(L, [-19, -44], [-16.6, -40]);
+  shed(L, [-56, -1], [-52, 1.5]);
+  shed(L, [-19, -37], [-16.6, -33]);
   shed(L, [-70, -66], [-67.6, -62]);
-  shed(L, [-25, -1], [-21, 1.5]);
+  shed(L, [-32, -1], [-28, 1.5]);
   crate(L, -30.2, -31, 1.0, 0.3);
-  crate(L, -41, 0.6, 1.0, 0.5);
-  crate(L, -17.6, -39, 1.0, 0.2);
+  crate(L, -51, 0.6, 1.0, 0.5);
+  crate(L, -17.6, -32, 1.0, 0.2);
 
   lampPost(L, -56.5, -24);
   lampPost(L, -28.5, -11.5);
@@ -91,17 +106,19 @@ function marketHall(L) {
   for (const z of [z0, z1 - 1]) L.box([xm - 0.5, 0, z], [xm + 0.5, 5, z + 1], { ...ASHLAR, tint: 0.95 });
   // Wall plate round the top of the pillars, then the roof: two slopes and two gable ends.
   const plate = { ...PLANK, tint: 0.6 };
-  L.box([x0, 5, z0], [x0 + 1, eave, z1], plate);
-  L.box([x1 - 1, 5, z0], [x1, eave, z1], plate);
-  L.box([x0 + 1, 5, z0], [x1 - 1, eave, z0 + 1], plate);
-  L.box([x0 + 1, 5, z1 - 1], [x1 - 1, eave, z1], plate);
+  // Set a finger's width inside the roof's edge, so the two never lie in one plane.
+  const e = 0.03, pt = eave - 0.36;
+  L.box([x0 + e, 5, z0 + e], [x0 + 1, pt, z1 - e], plate);
+  L.box([x1 - 1, 5, z0 + e], [x1 - e, pt, z1 - e], plate);
+  L.box([x0 + 1, 5, z0 + e], [x1 - 1, pt, z0 + 1], plate);
+  L.box([x0 + 1, 5, z1 - 1], [x1 - 1, pt, z1 - e], plate);
   const slate = { ...SLATE, faces: { slope: SLATE, bottom: CEILING } };
   L.solid(slopePlanes({ min: [x0, z0], max: [xm, z1], low: eave, high: ridge, rises: '+x', thick: 0.35 }), slate);
   // The east slope is steeper and ends in a flat lip: slide down it, jump from the lip,
   // and the roofs across the square are in reach.
   L.solid(slopePlanes({ min: [xm, z0], max: [x1 - 2.5, z1], low: eave, high: ridge, rises: '-x', thick: 0.35 }), slate);
   L.box([x1 - 2.5, eave - 0.35, z0], [x1, eave, z1], slate);
-  for (const [za, zb] of [[z0, z0 + 0.4], [z1 - 0.4, z1]]) {
+  for (const [za, zb] of [[z0 + 0.03, z0 + 0.4], [z1 - 0.4, z1 - 0.03]]) {
     L.gable({ x0, x1, z0: za, z1: zb, y0: eave, ridge, axis: 'z' }, { ...PLANK, tint: 0.6 });
   }
   for (let z = z0 + 5.25; z < z1 - 1; z += 4.75) L.box([x0 + 1, 5, z - 0.25], [x1 - 1, 5.5, z + 0.25], plate);
@@ -113,7 +130,7 @@ function marketHall(L) {
   });
   // Booths down the west side of the square, one running jump apart.
   [-35, -27.6, -20.2, -12.8].forEach((z, i) => booth(L, [-55.4, z - 1.4], [-53.6, z + 1.4], 'east', wares[i % 2]));
-  booth(L, [-32.4, -28.4], [-29.6, -26.6], 'south', 'goodsFood');
+  booth(L, [-33.8, -32.4], [-31, -30.6], 'south', 'goodsFood');
   // Pier mouldings, and the guild's colours on the gables.
   for (const x of [x0, x1 - 1]) {
     for (let z = z0; z <= z1 - 1; z += 4.75) {
@@ -130,7 +147,7 @@ function marketHall(L) {
   barrel(L, -52.2, -16.9, 0);
   sacks(L, -52.8, -24, 0.4);
   sacks(L, -37, -22, 1.2);
-  crate(L, -54.5, -37.2, 1.0, 0.2);
+  crate(L, -51.5, -38.3, 1.0, 0.2);
   crate(L, -31, -24.8, 1.0, 0.4);
   brazier(L, -52, -22);
   brazier(L, -33, -20);
@@ -154,12 +171,12 @@ function cloister(L, rng) {
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
-  house(L, rng, { min: [w0, -99], max: [w1, n0], eave: 9, kind: 'stone', roof: 'x' });
+  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'] });
   // The west range stands a little taller than a run-up reaches without extra speed.
-  house(L, rng, { min: [-62, -99], max: [w0, -54], eave: 6.5, kind: 'dark', roof: 'z' });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], eave: 5.4, kind: 'stone', roof: 'z' });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], eave: 5.4, kind: 'stone', roof: 'z' });
-  L.box([w1, 3.6, -75], [-20, 5.4, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
+  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z' });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z' });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z' });
+  L.box([w1, 4, -75], [-20, 8, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the
   // corners of the grass give a flush face to pull up on.
@@ -193,7 +210,7 @@ function cloister(L, rng) {
   wallLantern(L, xc + 5, 2.6, n0, 0, 1, { radius: 7 });
 
   // Drying ground west of the cloister: rails to run along or slide under.
-  paving(L, 'grass', [-69.6, -97.5], [-62.4, -56.5], 2, 0.9);
+  paving(L, 'grass', [-69.6, -95.5], [-62.4, -56.5], 2, 0.9);
   washing(L, [-68.2, -96], [-68.2, -89.5], 1.3);
   washing(L, [-66, -78], [-66, -71.5], 1.3);
   washing(L, [-63.8, -87], [-63.8, -80.5], 1.3);
@@ -211,9 +228,9 @@ function refectory(L) {
   const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
   const lancets = (xs) => xs.map((x) => ({ at: x, w: 1.4, y0: 1.2, y1: 4.2, arch: true }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
-    openings: [...lancets([-52, -48, -38, -34]), { at: -43, w: 2, y0: 0, y1: 2.8, door: true, arch: true }] });
+    openings: [...lancets([-52, -48, -38, -34]), { at: -43, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: stone,
-    openings: [...lancets([-49, -37]), { at: -43, w: 2.2, y0: 0, y1: 3, arch: true }] });
+    openings: [...lancets([-49, -37]), { at: -43, w: 2.2, y0: 0, y1: 3.6, arch: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: stone });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: stone,
     openings: [{ at: (z0 + z1) / 2, w: 1.4, y0: 4.6, y1: 6.8 }] });

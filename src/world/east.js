@@ -1,4 +1,4 @@
-import { wall, slab, stairs, ramp, house, shed, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
+import { wall, slab, stairs, ramp, houses, shed, scaffold, paving, crate, lampPost, brazier, wallLantern, candles, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, EMBER_LIGHT, CANDLE_LIGHT } from './kit.js';
 import { pew, table, altar, tomb, barrel, sacks, cart, bollard, anvil, deadTree, headstone, railings, banner, washing, BOARD, DARK_BOARD } from './props.js';
 
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
@@ -82,10 +82,10 @@ function foundry(L) {
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
     openings: [...high([30, 46]), { at: 37.2, w: 1.6, y0: 0, y1: 4, door: true }, { at: 38.8, w: 1.6, y0: 0, y1: 4, door: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
-    openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 2.8, door: true }] });
+    openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
-    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -44, w: 1.6, y0: walk, y1: walk + 2.4 }] });
+    openings: [{ at: -60, w: 1.6, y0: 0, y1: 3 }, { at: -44, w: 1.6, y0: walk, y1: walk + 3 }] });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: BRICK, south: BRICK } });
   paving(L, 'basket', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.6);
 
@@ -132,7 +132,7 @@ function foundry(L) {
   const f = FLUE;
   const stack = { ...BRICK, tint: 0.75 };
   wall(L, { axis: 'z', at: f.x0 + f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack,
-    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -60, w: 1.6, y0: eave, y1: eave + 3.8 }] });
+    openings: [{ at: -60, w: 1.6, y0: 0, y1: 3 }, { at: -60, w: 1.6, y0: eave, y1: eave + 3.8 }] });
   wall(L, { axis: 'z', at: f.x1 - f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack });
   wall(L, { axis: 'x', at: f.z0 + f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
   wall(L, { axis: 'x', at: f.z1 - f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
@@ -170,18 +170,20 @@ function yard(L, rng) {
   lampPost(L, 50.5, -34);
 
   // Houses along Back Lane and the east wall, and the first store.
-  const houses = [
-    [19, -48, 26, -36, 9, 'brick', 'z'], [19, -62, 26, -48, 5.4, 'stone', 'z'],
-    [20, -13, 33, -1, 5.4, 'brick', 'x'],
-    [69, -22, 76, -10, 9, 'brick', 'flat'], [69, -34, 76, -22, 5.4, 'plaster', 'z'], [69, -46, 76, -34, 9, 'stone', 'flat'],
-    [69, -58, 76, -46, 5.4, 'plaster', 'z'], [69, -70, 76, -58, 9, 'brick', 'flat'], [69, -82, 76, -70, 12, 'stone', 'flat'],
-    [69, -92, 76, -82, 9, 'brick', 'flat'],
-  ];
-  for (const [x0, z0, x1, z1, eave, kind, roof] of houses) house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind, roof });
+  houses(L, rng, [
+    [19, -48, 26, -36, 3, 'brick', 'z'], [19, -62, 26, -48, 2, 'stone', 'z'],
+    [20, -13, 33, -1, 2, 'brick', 'x'],
+    // wall row: their backs are against the city wall
+    [69, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'z', { bare: ['east'], jetty: ['west'] }],
+    [69, -46, 76, -34, 3, 'stone', 'flat', { bare: ['east'] }], [69, -58, 76, -46, 2, 'brick', 'z', { bare: ['east'] }],
+    [69, -70, 76, -58, 3, 'brick', 'flat', { bare: ['east'] }], [69, -82, 76, -70, 4, 'stone', 'flat', { bare: ['east'] }],
+    [69, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
+  ]);
+  scaffold(L, { axis: 'z', at: 69, from: -81.4, out: -1, stages: [4.4, 8.4, 12.4], depth: 1.4 });
   shed(L, [33, -8], [35.5, -4]);
-  shed(L, [66.6, -40], [69, -36]);
-  shed(L, [16.6, -12], [19, -8]);
-  shed(L, [19, -66], [23, -63.6]);
+  shed(L, [67.4, -54], [69, -50]);
+  shed(L, [17.6, -12], [20, -8]);
+  shed(L, [19, -64.4], [23, -62]);
   lampPost(L, 16.5, 0);
   lampPost(L, 16.5, -42);
   lampPost(L, 54, -8);
@@ -264,7 +266,7 @@ function chapel(L) {
   const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
   const lancet = (zs) => zs.map((z) => ({ at: z, w: 1.3, y0: 1.2, y1: 3.8, arch: true }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
-    openings: [{ at: 41, w: 2, y0: 0, y1: 2.8, door: true, arch: true }] });
+    openings: [{ at: 41, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { north: ASHLAR, top: null } } });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });

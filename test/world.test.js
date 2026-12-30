@@ -151,17 +151,38 @@ function climbShaft(player, { low, high, door, target, seconds }) {
 }
 
 {
-  // The lowest houses are within a run-up from the street; the next size up is not.
-  const runUp = (x0, z, wallX) => {
+  // No roof is within a run-up of the street: the lowest eaves are 8 m. The ways up are
+  // things that stand in the street for their own reasons.
+  const runUp = (x0, z, yaw, near) => {
     const p = at(x0, 0, z);
-    run(p, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 0.1 && pl.px > wallX - 1.9 }),
-      (pl) => !(pl.state === 'ground' && pl.py > 5));
-    return p;
+    let highest = 0;
+    run(p, 3, (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' && near(pl) }), (pl) => { highest = Math.max(highest, pl.py); });
+    return highest;
   };
-  const low = runUp(-37, -37.5, -27);
-  check('street -> 5.4 m roof by a plain run-up', low.state === 'ground' && low.py > 5.3, where(low));
-  const tall = runUp(-37, -24, -27);
-  check('a 9 m wall is out of reach from the street', tall.py < 1, where(tall));
+  const low = runUp(-36.5, -38, EAST, (pl) => pl.px > -28.9);
+  check('a two-storey house (8 m) cannot be run up from the street', low > 1 && low < 7, `feet reached ${f(low)} m`);
+  const tall = runUp(-49.5, -10.2, WEST, (pl) => pl.px < -56.1);
+  check('nor a three-storey one (12 m)', tall > 1 && tall < 7, `feet reached ${f(tall)} m`);
+
+  const p = at(-33, 0, -34);
+  const shed = reach(p, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px > -31.4 }), 3.2);
+  let roofed = false;
+  run(p, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 4 && pl.px > -28.6 }), (pl) => {
+    roofed = pl.state === 'ground' && pl.py > 7.9 && pl.px > -27;
+    return !roofed;
+  });
+  check('street -> shed (3.2 m) -> two-storey roof (8 m) by a run-up', shed && roofed, where(p));
+
+  const q = at(-34.4, 0, -10.5);
+  check('square -> arcade terrace (5.4 m) by a running start', reach(q, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px > -31.9 }), 5.4), where(q));
+
+  // The scaffold on the tall house: stage by stage to a 16 m roof.
+  const r = at(-50.5, 0, -37.2);
+  const a1 = reach(r, 3, (t, pl) => ({ yaw: WEST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px < -54.5 }), 4.4);
+  const a2 = reach(r, 3, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: pl.state === 'ground' && pl.pz > -37.4 }), 8.4);
+  const a3 = reach(r, 3, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: pl.state === 'ground' && pl.pz > -34.6 }), 12.4);
+  const a4 = reach(r, 3, (t, pl) => ({ yaw: WEST, forward: 1, jumpPressed: pl.state === 'ground' }), 16);
+  check('scaffold: street -> 4.4 -> 8.4 -> 12.4 -> four-storey roof (16 m)', a1 && a2 && a3 && a4, `${where(r)}, stages ${[a1, a2, a3, a4].map((v) => (v ? 1 : 0)).join('')}`);
 }
 
 {
@@ -186,13 +207,13 @@ function climbShaft(player, { low, high, door, target, seconds }) {
 
 {
   // From the ridge of the market hall: run down the east slope, drop into a slide once
-  // moving, jump from the lip, and land on the roofs across the square. (Sprinting over
+  // moving, jump from the lip, and land on the arcade terrace across the street. (Sprinting over
   // the ridge instead throws the player clear of the slope, and the speed is never gained.)
-  const p = at(-42, 11.2, -32);
+  const p = at(-42, 11.2, -24);
   let top = 0;
   run(p, 5, (t, pl) => ({ yaw: EAST, forward: 1, crouchHeld: pl.speed > 6.2 && pl.px < -35.9, jumpPressed: pl.state !== 'air' && pl.px > -35.9 && pl.px < -34 }),
-    (pl) => { top = Math.max(top, pl.speed); return !(pl.state === 'ground' && pl.px > -27.2); });
-  check('market hall roof: slide, jump from the lip, land on the roofs across', p.state === 'ground' && p.px > -27.2 && p.py > 5.9, `${where(p)}, top speed ${f(top)} m/s`);
+    (pl) => { top = Math.max(top, pl.speed); return !(pl.state === 'ground' && pl.px > -30); });
+  check('market hall roof: slide, jump from the lip, land on the arcade terrace across the street', p.state === 'ground' && p.px > -30 && p.py > 5.3, `${where(p)}, top speed ${f(top)} m/s`);
 }
 
 {
@@ -215,7 +236,7 @@ function climbShaft(player, { low, high, door, target, seconds }) {
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
-    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 9, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6]];
+    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6]];
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;

@@ -1,4 +1,4 @@
-import { wall, windingStairs, span, wallLantern, brazier, crate, ASHLAR, BACKDROP, SLAB, SOOT } from './kit.js';
+import { wall, windingStairs, span, wallLantern, brazier, crate, paving, ASHLAR, BACKDROP, SLAB, SOOT } from './kit.js';
 import { barrel, banner } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
 
@@ -61,9 +61,9 @@ export function buildPerimeter(L) {
       const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
       const stone = { ...ASHLAR, faces: { top: null } };
       wall(L, { axis: 'z', at: inX, from: z0, to: z1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: zc, w: 1.8, y0: 0, y1: 2.8, arch: true }] });
+        openings: [{ at: zc, w: 1.8, y0: 0, y1: 3.4, arch: true }] });
       wall(L, { axis: 'x', at: inZ, from: x0, to: x1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
-        openings: [{ at: xc, w: 1.8, y0: 0, y1: 2.8, arch: true }] });
+        openings: [{ at: xc, w: 1.8, y0: 0, y1: 3.4, arch: true }] });
       // The walls that back onto the walks, each with a doorway at the top of the stair,
       // which ends in the corner where the two walks meet.
       const outX = sx > 0 ? x1 - t / 2 : x0 + t / 2, outZ = sz > 0 ? z1 - t / 2 : z0 + t / 2;
@@ -73,7 +73,7 @@ export function buildPerimeter(L) {
       wall(L, { axis: 'x', at: outZ, from: x0, to: x1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
         openings: [{ at: landX, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6, arch: true }] });
       L.box([x0, TOWER_TOP - 0.4, z0], [x1, TOWER_TOP, z1], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
-      L.box([x0, -1, z0], [x1, 0, z1], { ...SLAB, tint: 0.7, show: ['top'] });
+      paving(L, 'slab', [x0 + t, z0 + t], [x1 - t, z1 - t], 3, 0.7);
       const start = sz > 0 ? (sx < 0 ? 0 : 1) : (sx > 0 ? 2 : 3);
       windingStairs(L, { min: [x0 + t, z0 + t], max: [x1 - t, z1 - t], y0: 0, y1: GATE_TOP, width: STAIR, rise: GATE_TOP / 4, start, style: { ...ASHLAR, tint: 0.9 } });
       wallLantern(L, xc, 3, sz > 0 ? z1 - t : z0 + t, 0, -sz, { radius: 9 });
