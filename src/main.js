@@ -17,8 +17,7 @@ import { Sword } from './sword.js';
 import { TouchControls } from './touch.js';
 import { Input } from './input.js';
 import { applyPrompts } from './prompts.js';
-import { Breakables } from './breakables.js';
-import { Sound } from './sound.js';
+import { Breakables, weightOf } from './breakables.js';
 import { Debris } from './debris.js';
 import { settings, changeLookSpeed, toggleInvert } from './settings.js';
 
@@ -84,8 +83,6 @@ const player = new Player(camera, world, street.spawn);
 const sword = new Sword(textures);
 const breakables = new Breakables(world, street.breakables);
 const debris = new Debris(scene, { wood: createHeldMaterial(textures.plank), cloth: createHeldMaterial(textures.sack) });
-const sound = new Sound();
-for (const type of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(type, () => sound.unlock(), { passive: true });
 // A thing is drawn until it breaks; a gate it bars is drawn shut until then and open after.
 function show(thing) {
   showPart(thing.chunk, thing.id, !thing.broken);
@@ -96,12 +93,10 @@ function show(thing) {
 }
 for (const thing of street.breakables) if (thing.releases.length) show(thing);
 
-// How hard a break lands: a bench is half a blow, a door or a cart a blow and a half.
-const weightOf = ({ min, max }) => Math.min(1.5, 0.5 + 0.45 * Math.cbrt((max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2])));
-function strike() {
-  const dir = [-Math.sin(player.yaw), -Math.cos(player.yaw)];
-  const broken = breakables.strike([player.x, player.y, player.z], dir);
-  if (!broken.length) return;
+// Things have just broken, by a stroke or by being run through: show them gone, throw
+// their pieces along `dir` ([x, z]), and kick the view and the controller by the weight
+// of the heaviest.
+function landed(broken, dir) {
   let heaviest = broken[0];
   for (const thing of broken) {
     show(thing);
@@ -111,7 +106,19 @@ function strike() {
   const weight = Math.min(1.8, weightOf(heaviest) + 0.15 * (broken.length - 1));
   player.jolt(weight);
   input.rumble(0.1 + 0.08 * weight, Math.min(1, 0.55 + 0.3 * weight));
-  sound.smash(heaviest.kind, weight);
+}
+
+function strike() {
+  const dir = [-Math.sin(player.yaw), -Math.cos(player.yaw)];
+  const broken = breakables.strike([player.x, player.y, player.z], dir);
+  if (broken.length) landed(broken, dir);
+}
+
+// Before each step of the body: anything it is about to run into at ramming speed breaks.
+function ram(body) {
+  const speed = body.speed;
+  const broken = breakables.ram(body, TUNING.tick);
+  if (broken.length) landed(broken, [body.vx / speed, body.vz / speed]);
 }
 
 function restart() {
@@ -234,7 +241,7 @@ function frame(now) {
     else restartArmed = Math.max(0, restartArmed - dt);
     notice.hidden = restartArmed === 0;
     if (confirmed) restart();
-    player.update(dt, { ...intent, restart: confirmed });
+    player.update(dt, { ...intent, restart: confirmed }, ram);
     // Nothing in the level leads out of it; if a player gets out all the same, bring them back.
     if (outside(player)) player.respawn();
     if (intent.swing) sword.swing();
@@ -260,4 +267,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.game = { player, body: player.body, sword, input, breakables, sound, world, resume, camera, atmosphere, retro, TUNING };
+window.game = { player, body: player.body, sword, input, breakables, world, resume, camera, atmosphere, retro, TUNING };

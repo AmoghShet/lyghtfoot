@@ -68,7 +68,8 @@ export class Player {
   }
 
   // `intent` is what the player asked for this frame, from whichever device is in use.
-  update(dt, intent) {
+  // `beforeStep`, if given, is called with the body before each of its steps.
+  update(dt, intent, beforeStep) {
     if (intent.restart) this.respawn();
     this.yaw -= intent.lookX;
     this.pitch = clamp(this.pitch - intent.lookY, -PITCH_LIMIT, PITCH_LIMIT);
@@ -79,6 +80,7 @@ export class Player {
       this.prevX = this.body.px;
       this.prevY = this.body.py;
       this.prevZ = this.body.pz;
+      if (beforeStep) beforeStep(this.body);
       this.body.step(T.tick, input);
       input.jumpPressed = false;
       this.accumulator -= T.tick;

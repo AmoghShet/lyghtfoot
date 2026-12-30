@@ -28,7 +28,6 @@ A static web page. No build step, no server code, one dependency (three.js, load
 | `src/world/core.js`, `cathedral.js`, `crypt.js`, `west.js`, `east.js`, `perimeter.js` | the districts |
 | `src/world/index.js` | puts the districts together; ground, district zones, start point, bounds |
 | `src/breakables.js` | doors and loose things as solids a sword stroke removes, with what stood on them |
-| `src/sound.js` | the one sound there is, a thing breaking, made as it is needed |
 | `src/debris.js` | the boards and splinters that fly from a broken thing |
 | `src/player.js` | the fixed-step loop and the camera |
 | `src/touch.js` | on-screen controls |

@@ -414,6 +414,28 @@ section(() => {
   things.restore();
   const again = through(false);
   check('a restart puts it back', again.slowest < 1, `slowest ${f(again.slowest)} m/s`);
+  // Run through: at T.ramSpeed and over, a thing in the way breaks without a stroke, and
+  // that costs speed. The runner comes in sliding, 3 m out, at the speed given.
+  const rammed = (speed) => {
+    const p = stand((bench.min[0] + bench.max[0]) / 2, 0, bench.max[2] + 3);
+    p.vz = -speed;
+    let before = 0, after = 0, broke = 0;
+    run(p, 1.5, (t, pl) => {
+      if (pl.pz > bench.max[2] + 0.4) before = pl.speed;
+      broke += things.ram(pl, T.tick).length;
+      return { yaw: NORTH, forward: 1, crouchHeld: true };
+    }, (pl) => {
+      if (!after && pl.pz < bench.min[2] - 0.3) after = pl.speed;
+      return pl.pz > bench.min[2] - 2;
+    });
+    things.restore();
+    return { p, before, after, broke };
+  };
+  const fast = rammed(19), sliding = rammed(12.5);
+  check('at 15 m/s and over, a thing in the way is run through, at the cost of some speed',
+    fast.broke === 1 && fast.before >= T.ramSpeed && fast.after < fast.before * 0.9 && fast.after > fast.before * 0.7,
+    `${f(fast.before)} m/s before, ${f(fast.after)} m/s after`);
+  check('at the speed of an ordinary slide it is not', sliding.broke === 0 && sliding.before < T.ramSpeed, `${f(sliding.before)} m/s before, ${sliding.broke} broken`);
   // Whatever stands on a thing that breaks comes down with it.
   const stacked = wood.filter((thing) => thing.carries.length > 0);
   // (Tried from each side of each such thing until one can be reached.)

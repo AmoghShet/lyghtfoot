@@ -34,7 +34,7 @@ Things not yet decided or not yet built.
 
 Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).
 
-- **Does the break feel right, and sound right?** The sound has never been heard. The view kick, the debris and the rumble are scaled by the size of the thing.
+- **Are 15 m/s and the cost of running through things right?** Both are in `tuning.js` (`ramSpeed`, `ramCost`, `ramCostPerWeight`). The break has no sound; sound is to be done properly later.
 - **Should steps be breakable?** Crate stacks and booths are ways up, and they break like everything else. If losing a route to a careless stroke is annoying more than it is interesting, the choice is between an exception and putting things back after a time.
 - **Is each place now the right size and fullness?** Streets 1.35 times wider; market large and full; churchyard large and full; foundry and canal at their first size. Each is a line or two in `plan.js` or its builder.
 - **Where could a slope for a harder ledge stand and look right?** It needs about 8 m of fall near 45 degrees ending on a flat within 8 m of a wall. Two tries by the stack were taken out for how they looked. Until there is a place for it, 6.05 m is the hardest ledge.

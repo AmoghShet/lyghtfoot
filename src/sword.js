@@ -5,8 +5,9 @@ import { buildMeshes } from './meshes.js';
 
 const REST = { px: 0.44, py: -0.62, pz: -0.72, rx: -0.38, rz: 0.5 };
 const SWING_SECONDS = 0.42;
-const CUT_FROM = 0.3;       // the blade cuts between these two shares of the swing: the
-const CUT_TO = 0.52;        // visible slash, so a stroke a little early still lands
+const CUT_FROM = 0.1;       // the blade cuts between these two shares of the swing: from
+const CUT_TO = 0.62;        // the moment it starts forward until it has begun to come back
+const AGAIN_FROM = 0.5;     // a press this late in a swing is kept, and starts the next
 const BLADE_LENGTH = 1.06;
 const TRAIL = 6;
 
@@ -39,6 +40,7 @@ export class Sword {
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 10);
     this.time = 0;
     this.swingT = -1;
+    this.again = false;
     this.history = [];
 
     const b = new MeshBuilder();
@@ -80,6 +82,7 @@ export class Sword {
 
   swing() {
     if (this.swingT < 0) this.swingT = 0;
+    else if (this.swingT >= AGAIN_FROM) this.again = true;
   }
 
   // Returns true while the blade is cutting.
@@ -99,16 +102,17 @@ export class Sword {
       this.swingT += dt / SWING_SECONDS;
       cutting = this.swingT >= CUT_FROM && this.swingT < CUT_TO;
       if (this.swingT >= 1) {
-        this.swingT = -1;
+        this.swingT = this.again ? 0 : -1;
+        this.again = false;
       } else {
         const t = this.swingT;
-        const wind = smooth(0, 0.22, t), slash = smooth(0.2, 0.52, t), recover = smooth(0.55, 1, t);
+        const wind = smooth(0, 0.1, t), slash = smooth(0.08, 0.42, t), recover = smooth(0.55, 1, t);
         const pre = wind * (1 - slash), amt = slash * (1 - recover);
         rz += -0.5 * pre + 0.75 * amt;
         rx += 0.1 * pre - 0.12 * amt;
         px += 0.04 * pre - 0.36 * amt;
         py += 0.2 * pre + 0.4 * amt;
-        slashing = t > 0.2 && t < 0.58;
+        slashing = t > 0.08 && t < 0.58;
       }
     }
     this.pivot.position.set(px, py, pz);

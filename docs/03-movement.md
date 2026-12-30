@@ -112,3 +112,8 @@ Hopping does not add speed; well-timed hops only keep it. Speed is added by the 
 ## Analog input
 
 With a stick, forward and back count as held (for a run-up, a pull-up, or ending a wall run) only when the stick is pushed past 30% of its travel. Below that the stick still moves the player, slowly, but triggers nothing. Keys are always all or nothing.
+
+## Running through things
+
+At 15 m/s and over (`ramSpeed`), a body goes through anything the sword could break, without a stroke. Each thing costs a share of speed: 8% plus 6% for each unit of the thing's weight (about 0.85 for a bench or a barrel, 1 for a crate or a door, 1.1 for a table, 1.5 for a booth): between an eighth and a sixth in all. No run or slide on the level reaches 15 m/s, and running speed above 9 m/s is gone within a few steps on the ground, so in practice this happens in a slide or in the air after a slope or a drop. Things underfoot are stood on, not run through.
+

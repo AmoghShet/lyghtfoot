@@ -156,3 +156,9 @@ Asked for: objects that break, "because if a door can be broken, so can be a ben
 - **Sound.** The game had none. A break without a sound has no weight, so there is now one sound, synthesised. It has not been heard by anyone: it was checked only for running without error.
 - **No pause on impact.** A freeze frame is the usual way to give a hit weight, and it would cost the momentum this is meant to save.
 
+## After testing the breaking (30 December 2026)
+
+- **The sound is removed**, on request: it was bad. Sound waits until it is done properly.
+- **The stroke is more forgiving.** The blade cuts from 10% to 62% of the swing (it was 30% to 52%), the swing reaches the cut sooner, the reach is 2.8 m and 1 m to either side (it was 2.6 m and 0.9 m), and a press late in a swing is kept. Measured with a bench: out of a slide the swing can now be started with the bench 0.8 m to 6 m ahead, where it was 1.8 m to 5.4 m.
+- **Very high speed breaks things by itself, at a cost**, as asked. The threshold is 15 m/s: above anything a run or a slide gives. The cost is 8% of speed plus 6% per unit of weight.
+

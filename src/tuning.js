@@ -100,4 +100,12 @@ export const TUNING = {
   // A pull-up hands back the best speed held since last standing on the ground.
   mantleExitMin: 4,
 
+  // Moving this fast, a body goes through things a sword could break without a stroke.
+  // No run or slide on the level reaches it (a slide gives 12.5 m/s); it takes a slope
+  // or a drop. Each thing run through costs this share of speed, plus more for its weight
+  // (about 0.85 for a bench or a barrel, 1 for a crate or a door, 1.5 for a booth).
+  ramSpeed: 15,
+  ramCost: 0.08,
+  ramCostPerWeight: 0.06,
+
 };

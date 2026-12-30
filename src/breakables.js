@@ -1,11 +1,16 @@
 import { newTrace } from './collision.js';
+import { TUNING as T } from './tuning.js';
 
 // What a stroke of the sword reaches: this far ahead of whoever swings it, this far to
 // either side, from below their feet to above their head. It does not depend on where
 // they are looking up or down: a bench is cut as surely as a door.
-const REACH = 2.6, HALF_WIDTH = 0.9, BELOW = 0.3, ABOVE = 2.4;
+const REACH = 2.8, HALF_WIDTH = 1.0, BELOW = 0.3, ABOVE = 2.4;
 const CHEST = 1.2;       // the height a stroke is judged to come from, for what stands in its way
 const RESTS = 0.08;      // one thing stands on another if its foot is this near the other's top
+
+// How much there is to a thing: about 0.85 for a bench or a barrel, 1 for a crate or a
+// door, 1.1 for a table, 1.5 for a booth. It decides how hard its breaking lands, and what running through it costs.
+export const weightOf = ({ min, max }) => Math.min(1.5, 0.5 + 0.45 * Math.cbrt((max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2])));
 
 const overlaps = (a, b, k) => Math.min(a.max[k], b.max[k]) - Math.max(a.min[k], b.min[k]) > 0.05;
 
@@ -66,6 +71,30 @@ export class Breakables {
     thing.broken = true;
     broken.push(thing);
     for (const above of thing.carries) this.take(above, broken);
+  }
+
+  // Someone moving at ramming speed (T.ramSpeed) goes through whatever breakable thing
+  // they are about to run into, and loses a share of their speed for each one: more for
+  // a heavier thing. `body` is their PlayerController, about to take a step of `dt`
+  // seconds. Things under their feet are stood on, not run through. Returns what broke.
+  ram(body, dt) {
+    const speed = Math.hypot(body.vx, body.vz);
+    if (speed < T.ramSpeed || body.state === 'mantle' || body.state === 'climb') return [];
+    const reach = speed * dt + 0.06, ax = (body.vx / speed) * reach, az = (body.vz / speed) * reach;
+    const x0 = body.px + Math.min(0, ax) - T.hullHalf, x1 = body.px + Math.max(0, ax) + T.hullHalf;
+    const z0 = body.pz + Math.min(0, az) - T.hullHalf, z1 = body.pz + Math.max(0, az) + T.hullHalf;
+    const y0 = body.py + 0.12, y1 = body.py + (body.crouched ? T.crouchHeight : T.standHeight);
+    const broken = [];
+    for (const thing of this.things) {
+      if (thing.broken) continue;
+      if (thing.min[0] >= x1 || thing.max[0] <= x0 || thing.min[2] >= z1 || thing.max[2] <= z0) continue;
+      if (Math.min(y1, thing.max[1]) - Math.max(y0, thing.min[1]) < 0.05) continue;
+      this.take(thing, broken);
+      const keep = 1 - T.ramCost - T.ramCostPerWeight * weightOf(thing);
+      body.vx *= keep;
+      body.vz *= keep;
+    }
+    return broken;
   }
 
   // Breaks everything, as a test of the world with nothing left standing in it.
