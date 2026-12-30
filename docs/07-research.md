@@ -23,6 +23,22 @@ Asked after playtests showed wall jumps were inconsistent and an automatic camer
 - **Titanfall-style code** kicks you off the wall's face plus the direction of your movement keys.
 - **Forgiveness that works:** a little reach, a jump pressed early firing on contact, a short grace period after leaving a wall.
 
+## The nine reports behind the sandbox and the controls
+
+Each is one topic, written by a separate research session. Every claim in them is tagged as verified, reported or inferred. One line each on what mattered:
+
+| Report | What it changed |
+|---|---|
+| `bloodborne-level-design.md` | A city feels big through connection, not size: stacked ground, loops closed by one vertical move, two or three links between districts, barriers made of height alone, light that never marks a route. |
+| `parkour-level-design.md` | No studio publishes dimensions, so every size is derived from the player's reach: storeys, lane and street widths, roof gaps by class, a way up every 20 m. |
+| `speed-game-levels.md` | A catalogue of twelve set pieces. Fast lines cut across a fold in the obvious route; things one jump apart make a rhythm line; a slope ending in a flat lip turns height into a long jump. |
+| `skill-expression-sandbox.md` | Easy and hard versions of the same thing side by side. Also a proposal for how speed should build to a maximum (see [09-open-questions.md](09-open-questions.md)); not built. |
+| `interiors-and-doors.md` | Interiors as one line of motion with the exit in view; ceiling and doorway sizes; shafts 2.5 to 3.5 m across as the way up indoors; every door breaks, on a swing only; the blade should cut for the whole slash. |
+| `controller-support-web.md` | A controller is invisible to a page until a button is pressed; how to tell makers apart; dead zone and curve shapes; the rule for which device is in use; an iPad bug that kills shoulder buttons in full screen. |
+| `mobile-touch-controls.md` | Button sizes and places; let the thumb on Jump keep steering; stick dead zone and following base; what a phone browser allows a page (no full screen on iPhone). |
+| `parkour-control-schemes.md` | Movement games put jump on a shoulder so the right thumb stays on the stick; right shoulder here, because slide is held on the left. Restart should ask twice. Which settings matter most. |
+| `web-performance.md` | At this size the costs are shading and collision, not triangles; skip the alpha test on opaque surfaces; a collision grid; per-surface lamp lists; what is not worth doing. |
+
 ## What was taken from it
 
 - A single wall-jump rule: away from the wall and up, wherever you look.

@@ -1,0 +1,108 @@
+# The sandbox
+
+The first slice has grown into a walled city about 150 m by 110 m, with the old slice at its centre. There is still no objective. It exists to test whether the movement holds up across a dense, connected place, and whether the same streets give a newcomer something to do and an expert something to chase.
+
+This document records what was built and why. The reasoning draws on the nine research reports in `research/` (summarised in [07-research.md](07-research.md)).
+
+## What the research said, and what was done with it
+
+| Finding | Source | In the build |
+|---|---|---|
+| Size everything from the player's own reach, not from real buildings. Up to 4.0 m anyone can climb; up to about 5.8 m needs a run-up; 6.2 m needs slide speed; above 6.7 m is a barrier. | parkour level design, skill expression | Eaves are 5.4, 9 and 12 m. Neighbours differ by one storey. Sheds 3 m high stand beside the low houses. |
+| Lanes 3 to 4 m wide are ways up (kicking wall to wall). At 5 m a kick gains almost nothing. | parkour level design, interiors | Tanner's Lane, the lanes into the market, the old alley and every hollow shaft are 3 to 4 m. |
+| A way up at least every 20 m of street. | parkour level design | Low houses, sheds, lanes and stairs are spread so that one is always in sight through the fog. |
+| A city feels big through how it connects: stacked ground, loops that close with one vertical move, two or three links between districts, one hidden link. | Bloodborne | Four planes (canal floor, street, roofs and galleries, high places). Three passages out of the plaza. The wall walk is one loop round everything. |
+| Never use a gap as a barrier, only height. | Bloodborne | The edge of the map is a 30 m curtain wall beyond the wall walk. |
+| Light must not guide. Place it by district, never at a fork. | Bloodborne | Lamps stand mid-block; lit windows are scattered at random. |
+| Interiors work as one line of motion with the exit in view, tall enough to jump in, with openings sized for a body that cannot slip round a corner. | interiors | Halls, not rooms: nave, refectory, foundry, store, chapel. Every one has exits on two levels. Ordinary doors are 2 m wide. |
+| A doorway half-way up a shaft is the natural rest. | interiors | Tower and flue doorways sit over flush wall, 3.2 m tall. |
+| Every door breaks. Anything that stays shut should not look like a door. | interiors | Painted doors were removed from the old slice. |
+| Fast lines cut across a fold in the obvious route; set pieces are chainable features, not ramps. | speed-game levels | See the set pieces below. |
+| Things spaced exactly one running jump apart make a rhythm line. | speed-game levels | Chandeliers in the nave; booths in the market. A running jump is 7.4 m. |
+| Nothing between 0.35 and 0.45 m high on a running line: too tall to step, too low to vault. | interiors | Tombs are 0.3, 0.75 or 1.2 m. |
+| One space serves all skill levels when easy and hard versions of the same thing stand side by side. | skill expression | Shed beside low house beside tall house; stairs beside shaft; bridge beside wall run beside jump. |
+
+## Layout
+
+Coordinates are metres; north is -z. The player starts in the timber street, south of the gate.
+
+```
+        north wall walk (y 11)
+   +------------------------------------------------------------+
+   | cloister   |  north lane   | graveyard, chapel      | c |r |
+   | refectory  |---------------|                        | a |o |
+   | drying     |   CATHEDRAL   |------------------------| n |w |
+   | ground     |               | foundry + flue         | a |  |
+   |------------|---------------|------------------------| l |  |
+ w | market sq. | P L A Z A     | foundry yard           |   |  | e
+ a | and hall,  | (old slice)   | alley (old)            |   |  | a
+ l | house rows |               | stores                 |   |  | s
+ k +------------+--- gatehouse -+------------------------+---+--+ t
+        south wall walk          timber street (start) runs south
+```
+
+- **Core** (`src/world/core.js`): the first slice, unchanged apart from three passages cut through the plaza blocks (west at z -20..-16, east at z -8..-4 and z -36..-32).
+- **Cathedral** (`cathedral.js`): now a real building. See below.
+- **West quarter** (`west.js`): market square and hall, rows of houses with lanes and passages, the cloister and its refectory, a drying ground.
+- **East quarter** (`east.js`): foundry and yard, stores, the canal, a row along the east wall, graveyard and chapel.
+- **City wall** (`perimeter.js`): a walk 4 m wide at the height of the gatehouse top, all the way round, with a stair tower in each corner. Outside it, a curtain 30 m high.
+
+## Buildings you can enter
+
+| Building | Ways in | What is inside |
+|---|---|---|
+| Cathedral | double doors (break), two side doors (break), aisle windows, tower doorways | nave, aisles, galleries at 5.6 m with stairs, a gallery across the south end, roof beams at 12.6 m, a passage inside the front wall, chandeliers, two hollow towers |
+| Refectory | door on Cloister Street (break), arch from the cloister walk, windows | long tables, a gallery with a stair, beams at 6 m |
+| Foundry | double doors from the yard (break), north door (break), walkway door from the outside stair, high windows, the flue | a walkway round the walls at 5 m, a girder, furnace tops, vats, the flue |
+| Store | double doors from the yard (break), south door (break), hoist door, window | a loft over half of it, crates |
+| Chapel | door (break), four windows | benches, beams |
+| Corner towers | open doorways | stairs to the wall walk |
+
+## Ways up, by difficulty
+
+- **Anyone:** stairs (corner towers, cathedral aisles, foundry inside and out, refectory, store); sheds and crates; a jump and a pull-up onto anything up to 4 m above your feet.
+- **With a run-up:** any 5.4 m house from the street; the piers under the cathedral's south gallery.
+- **With kicks:** every 4 m lane; both cathedral towers; the foundry flue.
+- **With speed:** the 6.5 m west range of the cloister; roof gaps wider than 7.4 m; the nave roof.
+
+## Set pieces
+
+Each is a place where a harder move pays, with an easier way beside it.
+
+| Where | Easy | Hard |
+|---|---|---|
+| Nave | walk the floor | from the south gallery, one jump onto each of four chandeliers in rhythm |
+| Nave roof beams | reached only through a tower | cross the nave 12.6 m up on beams 0.6 m wide |
+| East tower | climb to the gallery or the passage and stop | carry on to the door onto the nave roof at 17.6 m |
+| West tower | same | the belfry windows at 26 m, then a jump down onto the plaza roofs |
+| Market booths | climb one | run the line of four, a jump on each landing |
+| Market hall roof | run over it | from the ridge, run down the east slope, slide, jump from the lip: 15 m/s and a 13 m jump onto the roofs across the square |
+| Canal | bridges | the wall run across on the water gate; a slide jump clear across; the pipe |
+| Foundry flue | out at the roof door (10 m) | on to the rim at 24 m |
+| Drying ground | walk between the rails | run the rails, or slide under them |
+| Wall walk | walk it | a lap at speed |
+
+Two things learned from the scripted players that a person will have to find out:
+
+- Sprinting over a ridge throws you clear of the slope beyond, and no speed is gained. Run down from the ridge, then slide.
+- Carrying on up a shaft from a doorway needs a run-up through the doorway, to reach the far wall while still rising.
+
+## Atmosphere
+
+Each district has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`): market, cloister, yard, grave, and for interiors nave, hall and forge. Lamps are now unlimited in number, and walls and floors block their light, so a lit room no longer glows through to the street and a doorway throws a patch of light outside. Some house windows are lit.
+
+## How it is checked
+
+`npm test` builds the whole city and:
+
+- drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
+- runs 54 minutes of random play from 18 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
+
+None of this replaces playing it. Nothing here has been felt by a person yet.
+
+## Not done
+
+- No crypt or other space below the street apart from the canal.
+- The hidden link between two districts that the research asks for.
+- Sound of any kind.
+- The south-east and south-west corners beside the timber street are still solid masses.

@@ -42,3 +42,18 @@ What was decided, in order, and why. Playtest notes are paraphrased.
 - A deck and steps making the cathedral roof easy to reach.
 - A long, bare alley in place of the original short one.
 - A sprint key: running is always full speed, and speed above that comes from technique.
+
+## The sandbox build (overnight, 30 December 2026)
+
+Made without the designer present; each is easy to reverse.
+
+- **Jump on the right bumper on controllers** (left bumper and the bottom face button also jump). Reason: slide is held on the left trigger, and a jump out of a slide should not need the same finger.
+- **Restart takes two presses.** Reason: in a city, an accidental restart throws away where you are.
+- **Painted doors removed from the old slice** (timber street ground floors, three plaza bays, the wall at the south end). Reason: doors now break, so anything that looks like a door and does not would be an exception to the rule.
+- **A wall run needs 1.2 m of wall ahead to start.** Reason: jumping out of a doorway started a wall run on the jamb and spoiled the jump. Found by a scripted player in the foundry flue.
+- **Forward and back count as held only past 30% of a stick.** Reason: a thumb drifting a few pixels would otherwise start or end moves.
+- **The sword cuts for the whole visible slash**, not on one frame. Reason: timing forgiven in the same way as the jump buffer; nothing is done for the player.
+- **Lowest houses are 5.4 m to the eave, not 6.** Reason: a plain run-up reaches 5.8 m; at 6 m they needed slide speed.
+- **The east tower has a door onto the nave roof at 17.6 m.** This is a second way onto the roof, by a long kick climb. The original way (a jump round a tower from the plaza roofs) is untouched. If the roof should have only the one way, remove the doorway.
+- **Lamp light is blocked by walls and worked out per surface.** Reason: interiors would otherwise glow through their walls. The look of the old slice is unchanged where lamps were already in the open.
+- **The speed model was left alone.** The research proposes one (see open questions). It changes how the game feels, so it waits for a playtest.

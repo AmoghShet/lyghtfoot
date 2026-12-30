@@ -4,7 +4,10 @@ Things not yet decided or not yet built.
 
 ## Design
 
-- **Building speed by chaining.** There is no top speed, and moves do not stack toward one. The wish is that stringing moves well builds speed up to a maximum. How each move contributes, what the maximum is and what breaks a chain are undecided.
+- **Building speed by chaining.** The wish is that stringing moves well builds speed up to a maximum. Today three things add speed without limit: each wall kick (+1.9 m/s), each wall-run entry (+1.5) and air strafing. `research/skill-expression-sandbox.md` compares three designs and recommends one, the "body limit": above 9 m/s every push adds less, down to nothing at 18 m/s, while gravity is left alone, so only long slopes take you past 18. A newcomer's run and slide are unchanged. It needs one new constant and removes two (`slideBoostCap`, `wallRunDecay`). Not built: it changes the feel, and the report itself says to measure today's gains and playtest first.
+- **Should the nave roof have a second way up?** The east tower now has a door onto it at 17.6 m, reached by a long kick climb.
+- **A slide toggle.** Holding slide for long downhill runs is tiring; a toggle performs nothing for the player. Accessibility guidance asks for it.
+- **A hidden link between districts**, and anything below the street besides the canal (a crypt was planned and not built).
 - **The sword.** It breaks doors. What else it does is to be decided; it is not for fighting enemies.
 - **An objective.** There is none. The sandbox exists to settle movement and level design first.
 - **Practice tools.** Research found players value timed runs, instant restarts and ghosts in games like this. Whether any of that belongs here, given there is to be no pressure, is open.
@@ -13,12 +16,14 @@ Things not yet decided or not yet built.
 
 ## Feel
 
-- **Audio.** There is none. Footsteps, landings and wind would add a great deal to the sense of weight and speed.
+- **Audio.** There is none. Footsteps, landings and wind would add a great deal to the sense of weight and speed. A breaking door most of all: it has boards, a jolt and a rumble, and no sound.
 - **Hands.** There are no arms or hands on screen, so pull-ups are read only through the camera and the sword.
 - **Wall-to-wall climb rate.** Kicking between walls climbs quickly. It may be too generous.
 
 ## Technical
 
-- **Real devices.** Touch controls have been checked with simulated touches, not on a phone. Controller support has been checked with a simulated controller, not a real one.
-- **Frame rate** has not been measured on any device.
-- **Level size.** The level code and collision were written for a few hundred solids.
+- **Real devices.** Touch and controller support have been checked with simulated touches and a simulated controller only. Nothing has been tried on a phone or with a real controller.
+- **Frame rate on a phone** has not been measured. Add `?stats` to the address to see it.
+- **A settings screen** (sensitivity, field of view, comfort switches, button layout) and **rebinding** are not built. A controller that does not report the standard layout will have its buttons in the wrong places.
+- **On touch, the sword and a held slide share a thumb**, so a swing ends the slide.
+- **Sprinting over a ridge loses the slope beyond it.** This is the physics being consistent, but it may read as the game refusing a slide. Worth watching in a playtest.

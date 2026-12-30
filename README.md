@@ -4,7 +4,7 @@ A first-person movement game set in a fog-bound gothic city at night. You run, s
 
 **Play:** https://amoghshet.github.io/lyghtfoot/
 
-This is a prototype. There is no objective yet: the current build is a sandbox for testing how the movement feels and how the city should be laid out.
+This is a prototype. There is no objective yet: the current build is a sandbox, a small walled city with buildings you can enter, for testing how the movement feels and how the city should be laid out. See [docs/10-sandbox.md](docs/10-sandbox.md).
 
 ## Controls
 
@@ -14,10 +14,10 @@ The game picks up whatever you are using and shows the matching prompts.
 |---|---|---|---|
 | Move | W A S D | left thumb, left half of the screen | left stick |
 | Look | mouse | drag on the right half | right stick |
-| Jump | Space | Jump button | left bumper, or bottom face button |
+| Jump | Space | Jump button | right bumper, or bottom face button (left bumper too) |
 | Slide | Shift while running | hold Slide | left trigger held, or right face button |
-| Sword | click | Sword button | right trigger, or left face button |
-| Restart | R | Restart button | View / Create / Minus |
+| Sword (breaks doors) | click | Sword button | right trigger, or left face button |
+| Restart | R, twice | Restart button, twice | View / Create / Minus, twice |
 | Pause | Esc | Menu button | Menu / Options / Plus |
 
 Wall moves:
@@ -51,9 +51,10 @@ Plain Node, no dependencies. The tests drive the movement code with scripted inp
 | `index.html` | the page, start screen and on-screen controls |
 | `src/tuning.js` | every number that affects how movement feels |
 | `src/movement.js` | the player's physics |
-| `src/street.js` | the level |
+| `src/world/` | the city: a kit of building parts, and one file per district |
+| `src/input.js`, `src/gamepad.js`, `src/touch.js`, `src/prompts.js` | controls for every device |
 | `docs/` | design documents |
 | `research/` | research reports the design draws on |
-| `test/` | movement and level tests |
+| `test/` | movement, route, engine and input tests |
 
 Start with [docs/01-vision.md](docs/01-vision.md).

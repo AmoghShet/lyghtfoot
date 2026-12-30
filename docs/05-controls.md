@@ -25,7 +25,7 @@ Every wall move comes from combining these with where you are and where you look
 | Jump | Space |
 | Slide | Shift or C, held |
 | Sword | left click |
-| Restart | R |
+| Restart | R, pressed twice |
 | Pause | Esc |
 
 Clicking the page captures the mouse pointer so that moving the mouse turns the view. Esc gives the pointer back.
@@ -34,27 +34,33 @@ Clicking the page captures the mouse pointer so that moving the mouse turns the 
 
 - **Left half of the screen:** a movement stick that appears wherever the thumb lands.
 - **Right half:** drag to look.
-- **Buttons under the right thumb:** Jump, Slide (held), Sword. A thumb that has pressed one of them can keep dragging to steer the view without lifting.
+- **Buttons under the right thumb:** Jump, Slide (held), Sword. A thumb that has pressed one of them can keep dragging to steer the view without lifting; the first 16 px of movement are ignored so that a press alone never nudges the view.
+- **Where they sit:** Jump is 88 px across, 100 px in from the right edge and 30% of the way up the screen, so a thumb on it has room to drag. Slide, the only held button, is nearest the middle. Sword is above Jump.
+- **Stick:** full push at 56 px of travel; the first 10% is ignored; past full travel the base follows the thumb.
+- **Look:** 0.0065 radians per px across, 0.7 of that up and down. No smoothing or acceleration.
 - **Top corner:** Menu and Restart.
-- The game asks for the phone to be turned sideways.
+- The game asks for the phone to be turned sideways. On Android the first tap also goes full screen and holds the screen sideways. An iPhone gives a web page no full screen; adding the page to the home screen does.
+- Jump gives a short buzz on phones that allow a page to vibrate (Android).
 
 ## Controller
 
-Read through the browser's controller interface, using its standard button layout. Both thumbs stay on the sticks: jump and slide sit on the left shoulder, as they do in other first-person movement games, and the face buttons do the same jobs for anyone who prefers them.
+Read through the browser's controller interface, using its standard button layout. Both thumbs stay on the sticks: jump, slide and sword sit on the shoulders, and the face buttons do the same jobs for anyone who prefers them. Jump is on the right bumper first, because slide is held with the left hand and a jump out of a slide should not need the same finger. The left bumper jumps too.
 
 | Action | Xbox | PlayStation | Nintendo |
 |---|---|---|---|
 | Move | left stick | left stick | left stick |
 | Look | right stick | right stick | right stick |
-| Jump | LB or A | L1 or Cross | L or B |
+| Jump | RB or A (also LB) | R1 or Cross (also L1) | R or B (also L) |
 | Slide (held) | LT or B | L2 or Circle | ZL or A |
 | Sword | RT or X | R2 or Square | ZR or Y |
-| Restart | View | Create | Minus |
+| Restart | View, twice | Create, twice | Minus, twice |
 | Pause | Menu | Options | Plus |
 
 The bottom face button also enters the game from the menu.
 
-Stick handling (`src/gamepad.js`): the dead zone is taken off the stick as a whole, not each axis; look uses a curve so small movements are finer; turning is 3.8 rad/s across and 2.6 rad/s up and down at full travel.
+Stick handling (`src/gamepad.js`): the dead zone is taken off the stick as a whole, not each axis (20% for move, 15% for look, and full push is reached 5% short of the rim); look uses a squared curve so small movements are finer; turning is 220 degrees a second across and 150 up and down at full travel. Holding the look stick against its rim for more than a tenth of a second adds up to 120 degrees a second more, so turning right round does not take most of a second. Breaking a door gives a short rumble.
+
+A controller always counts, whichever device the prompts are showing. A browser only reveals a controller once a button on it is pressed.
 
 ## Switching between them
 
@@ -69,5 +75,16 @@ How it is built: `src/input.js` gathers all three devices into one answer per fr
 ## Rules
 
 - Nothing is automatic. One press does one thing.
+- Restart throws away where you are, so it takes two presses within two seconds; the first shows a notice.
 - Timing is forgiven in small ways (a jump pressed slightly early or late still counts), never performed for the player.
 - The same moves must be possible on every device.
+
+## Checking performance
+
+Add `?stats` to the address to show frames per second, frame time and the number of draw calls in the corner.
+
+## Not built yet
+
+- A settings screen (look sensitivity, field of view, switches for footstep bob, wall-run lean and speed widening, button layout).
+- A rebinding screen. A controller that does not report the standard layout is read as if it did, so its buttons may be in the wrong places.
+- Gyro aiming on phones.

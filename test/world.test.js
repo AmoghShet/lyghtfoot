@@ -136,6 +136,20 @@ function climbShaft(player, { low, high, door, target, seconds }) {
 }
 
 {
+  // The lowest houses are within a run-up from the street; the next size up is not.
+  const runUp = (x0, z, wallX) => {
+    const p = at(x0, 0, z);
+    run(p, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 0.1 && pl.px > wallX - 1.9 }),
+      (pl) => !(pl.state === 'ground' && pl.py > 5));
+    return p;
+  };
+  const low = runUp(-37, -37.5, -27);
+  check('street -> 5.4 m roof by a plain run-up', low.state === 'ground' && low.py > 5.3, where(low));
+  const tall = runUp(-37, -24, -27);
+  check('a 9 m wall is out of reach from the street', tall.py < 1, where(tall));
+}
+
+{
   const p = at(56.5, -3.5, -20);
   check('canal floor -> quay by a jump and a pull-up', reach(p, 1.5, (t) => ({ yaw: WEST, forward: 1, jumpPressed: t === 0 }), 0), where(p));
 }

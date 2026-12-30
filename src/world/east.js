@@ -126,10 +126,10 @@ function yard(L, rng) {
 
   // Houses along Back Lane and the east wall, and the first store.
   const houses = [
-    [19, -48, 26, -36, 9, 'brick', 'z'], [19, -62, 26, -48, 6, 'stone', 'z'],
-    [20, -13, 33, -1, 6, 'brick', 'x'],
-    [69, -22, 76, -10, 9, 'brick', 'flat'], [69, -34, 76, -22, 6, 'plaster', 'z'], [69, -46, 76, -34, 9, 'stone', 'flat'],
-    [69, -58, 76, -46, 6, 'plaster', 'z'], [69, -70, 76, -58, 9, 'brick', 'flat'], [69, -82, 76, -70, 12, 'stone', 'flat'],
+    [19, -48, 26, -36, 9, 'brick', 'z'], [19, -62, 26, -48, 5.4, 'stone', 'z'],
+    [20, -13, 33, -1, 5.4, 'brick', 'x'],
+    [69, -22, 76, -10, 9, 'brick', 'flat'], [69, -34, 76, -22, 5.4, 'plaster', 'z'], [69, -46, 76, -34, 9, 'stone', 'flat'],
+    [69, -58, 76, -46, 5.4, 'plaster', 'z'], [69, -70, 76, -58, 9, 'brick', 'flat'], [69, -82, 76, -70, 12, 'stone', 'flat'],
     [69, -92, 76, -82, 9, 'brick', 'flat'],
   ];
   for (const [x0, z0, x1, z1, eave, kind, roof] of houses) house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind, roof });

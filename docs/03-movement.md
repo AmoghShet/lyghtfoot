@@ -59,6 +59,7 @@ Jump while running beside a wall within about 0.6 m, at 4 m/s or more. It starts
 - Lasts 1.75 s and pulls you to 10.5 m/s along the wall.
 - A gentle arc that ends about level with where it began.
 - Needs wall from shin to head to start, and only underfoot to continue.
+- The wall must carry on at least 1.2 m ahead for a run to start, so a door jamb or a pillar does not catch a player who jumps beside it.
 - Jumping off sends you away from the wall and up.
 - The same wall cannot be run on again until you touch the ground or another wall.
 
@@ -107,3 +108,7 @@ Hopping does not add speed; well-timed hops only keep it. Speed is added by the 
 - Lean of 15° away from a wall being run on, with a slightly wider view.
 - A dip on landing, scaled to the fall.
 - The view widens with speed above run speed.
+
+## Analog input
+
+With a stick, forward and back count as held (for a run-up, a pull-up, or ending a wall run) only when the stick is pushed past 30% of its travel. Below that the stick still moves the player, slowly, but triggers nothing. Keys are always all or nothing.

@@ -163,6 +163,11 @@ const notice = document.getElementById('notice');
 const stats = new URLSearchParams(location.search).has('stats') ? document.getElementById('stats') : null;
 let frames = 0, statsAge = 0;
 
+const outside = (p) => {
+  const { min, max } = street.bounds;
+  return p.x < min[0] || p.x > max[0] || p.y < min[1] || p.y > max[1] || p.z < min[2] || p.z > max[2];
+};
+
 let last = performance.now();
 let readoutAge = 0;
 function frame(now) {
@@ -181,6 +186,8 @@ function frame(now) {
     notice.hidden = restartArmed === 0;
     if (confirmed) restart();
     player.update(dt, { ...intent, restart: confirmed });
+    // Nothing in the level leads out of it; if a player gets out all the same, bring them back.
+    if (outside(player)) player.respawn();
     if (intent.swing) sword.swing();
   }
   blendAtmosphere(street.zoneAt(player.x, player.y, player.z), dt);

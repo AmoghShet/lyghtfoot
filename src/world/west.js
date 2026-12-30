@@ -7,9 +7,10 @@ import { wall, slab, stairs, slopePlanes, house, shed, paving, crate, lampPost, 
 //   z:  south lane -1..4 | row -9..-1 | market square -39..-9 | row -47..-39
 //       | Cloister Street -54..-47 | cloister -99..-54 | north lane -106..-99
 //
-// Eaves are 6, 9 or 12 m, and neighbours differ by one storey, so roofs chain by a jump
-// and a pull-up; the 6 m houses can be run up from the street. Lanes 4 m wide are
-// climbed by kicking from wall to wall.
+// Eaves are 5.4, 9 or 12 m, and neighbours differ by one storey, so roofs chain by a jump
+// and a pull-up. The 5.4 m houses can be run up from the street at a plain run; sheds
+// beside them are the step for anyone who cannot yet. Lanes 4 m wide are climbed by
+// kicking from wall to wall.
 const HALL = { x0: -50, x1: -35, z0: -34, z1: -14, eave: 6.2, ridge: 11 };
 const REFECTORY = { x0: -55.5, x1: -30.5, z0: -64.5, z1: -54, eave: 9, t: 0.6 };
 const GARTH = { x0: -52, x1: -34, z0: -86, z1: -68 };
@@ -18,18 +19,18 @@ const WALK = 3.5;
 function rows(L, rng) {
   const houses = [
     // east row, backing onto Back Lane
-    [-27, -9, -19, -1, 9, 'stone', 'flat'], [-27, -16, -19, -9, 6, 'brick', 'z'],
-    [-27, -29.5, -19, -20, 9, 'stone', 'flat'], [-27, -39, -19, -29.5, 6, 'brick', 'z'], [-27, -47, -19, -39, 9, 'dark', 'flat'],
+    [-27, -9, -19, -1, 9, 'stone', 'flat'], [-27, -16, -19, -9, 5.4, 'brick', 'z'],
+    [-27, -29.5, -19, -20, 9, 'stone', 'flat'], [-27, -39, -19, -29.5, 5.4, 'brick', 'z'], [-27, -47, -19, -39, 9, 'dark', 'flat'],
     // west row
     [-66, -9, -58, -1, 12, 'stone', 'flat'], [-66, -22, -58, -9, 9, 'brick', 'z'],
     [-66, -39, -58, -26, 12, 'stone', 'flat'], [-66, -47, -58, -39, 9, 'dark', 'z'],
     // south row
-    [-58, -9, -48, -1, 6, 'plaster', 'x'], [-48, -9, -38, -1, 9, 'brick', 'x'], [-34, -9, -27, -1, 6, 'plaster', 'x'],
+    [-58, -9, -48, -1, 5.4, 'plaster', 'x'], [-48, -9, -38, -1, 9, 'brick', 'x'], [-34, -9, -27, -1, 5.4, 'plaster', 'x'],
     // north row
     [-58, -47, -46, -39, 9, 'brick', 'x'], [-42, -47, -34, -39, 12, 'stone', 'flat'], [-34, -47, -27, -39, 9, 'plaster', 'x'],
     // wall row
-    [-76, -20, -70, -10, 9, 'brick', 'flat'], [-76, -30, -70, -20, 6, 'plaster', 'z'], [-76, -40, -70, -30, 9, 'stone', 'flat'],
-    [-76, -50, -70, -40, 12, 'stone', 'flat'], [-76, -62, -70, -50, 9, 'brick', 'flat'], [-76, -72, -70, -62, 6, 'plaster', 'z'],
+    [-76, -20, -70, -10, 9, 'brick', 'flat'], [-76, -30, -70, -20, 5.4, 'plaster', 'z'], [-76, -40, -70, -30, 9, 'stone', 'flat'],
+    [-76, -50, -70, -40, 12, 'stone', 'flat'], [-76, -62, -70, -50, 9, 'brick', 'flat'], [-76, -72, -70, -62, 5.4, 'plaster', 'z'],
     [-76, -82, -70, -72, 9, 'brick', 'flat'], [-76, -92, -70, -82, 9, 'stone', 'flat'],
   ];
   for (const [x0, z0, x1, z1, eave, kind, roof] of houses) house(L, rng, { min: [x0, z0], max: [x1, z1], eave, kind, roof });
@@ -121,10 +122,11 @@ function cloister(L, rng) {
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
   house(L, rng, { min: [w0, -99], max: [w1, n0], eave: 9, kind: 'stone', roof: 'x' });
-  house(L, rng, { min: [-62, -99], max: [w0, -54], eave: 6, kind: 'dark', roof: 'z' });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], eave: 6, kind: 'stone', roof: 'z' });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], eave: 6, kind: 'stone', roof: 'z' });
-  L.box([w1, 4, -75], [-20, 6, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
+  // The west range stands a little taller than a run-up reaches without extra speed.
+  house(L, rng, { min: [-62, -99], max: [w0, -54], eave: 6.5, kind: 'dark', roof: 'z' });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], eave: 5.4, kind: 'stone', roof: 'z' });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], eave: 5.4, kind: 'stone', roof: 'z' });
+  L.box([w1, 3.6, -75], [-20, 5.4, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the
   // corners of the grass give a flush face to pull up on.

@@ -14,6 +14,17 @@ These came out of testing routes with scripted players and from playtests.
 6. **No guidance.** No colour, marker or light is placed to tell the player where to go.
 7. **Districts differ underfoot.** Floor material changes between areas so the player can tell where they are in fog.
 
+Rules added while building the sandbox:
+
+- **Heights come from the player's reach.** Eaves are 5.4, 9 and 12 m; neighbours differ by one storey. Anything meant to be a barrier is more than 6.7 m above the nearest footing, with no wall facing it within 6 m.
+- **Lanes meant for climbing are 3 to 4 m wide.**
+- **Nothing between 0.35 and 0.45 m high on a running line:** too tall to step over, too low to vault.
+- **Every door breaks.** Anything that must stay shut does not look like a door.
+- **Light does not guide.** Lamps stand mid-block, never at a fork.
+- **Doorways are 2 m wide** where the player may arrive at speed; a doorway half-way up a shaft is 3.2 m tall and sits over flush wall.
+- **Small wall fittings are drawn only**, like other fine trim.
+- **A lamp may not sit inside a solid** unless the solid is part of its own fitting; the level builder refuses it.
+
 ## The first slice
 
 A small test level, about 30 m by 90 m:
@@ -34,7 +45,7 @@ Routes confirmed by test:
 
 ## The sandbox
 
-The slice was a proof of concept. The next level is a larger sandbox meant to stress-test movement:
+The slice was a proof of concept. It has since grown into a larger sandbox meant to stress-test movement; what was built, and the research behind it, is in [10-sandbox.md](10-sandbox.md). The brief was:
 
 - **Larger.** Enough ground to hold speed for more than a few seconds and to chain moves.
 - **Interiors.** Buildings you can go into, mostly the larger ones, with doors the sword breaks open.
