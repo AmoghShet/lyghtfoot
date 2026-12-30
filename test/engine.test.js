@@ -3,7 +3,7 @@ import { CollisionWorld, newTrace } from '../src/collision.js';
 import { PlayerController } from '../src/movement.js';
 import { TUNING as T } from '../src/tuning.js';
 import { LevelBuilder } from '../src/level.js';
-import { Doors } from '../src/doors.js';
+import { Breakables } from '../src/breakables.js';
 
 let failed = 0;
 function check(name, ok, detail) {
@@ -53,19 +53,19 @@ function lampsOn(level, tex, where) {
 {
   const level = room();
   const world = new CollisionWorld(level.brushes);
-  const doors = new Doors(world, level.doors);
-  const eye = (p) => [p.px, p.py + T.eyeStand, p.pz];
-  const NORTH = [0, 0, -1]; // yaw 0 faces -z, into the room
+  const doors = new Breakables(world, level.breakables);
+  const feet = (p) => [p.px, p.py, p.pz];
+  const NORTH = [0, -1]; // yaw 0 faces -z, into the room
 
   const p = new PlayerController(world, { x: 0, y: 0, z: 6 });
   run(p, 2, { forward: 1 });
   check('a closed door stops the player', p.pz > 0.5 && p.speed < 0.5, `z ${f(p.pz)}`);
 
-  check('a stroke from too far away does nothing', doors.strike([0, 1.6, 6], NORTH, 2.6) === null);
-  check('a stroke aimed at the wall beside the door does nothing', doors.strike([4, 1.6, 1], NORTH, 2.6) === null);
+  check('a stroke from too far away does nothing', doors.strike([0, 0, 6], NORTH).length === 0);
+  check('a stroke aimed at the wall beside the door does nothing', doors.strike([4, 0, 1], NORTH).length === 0);
 
-  const broken = doors.strike(eye(p), NORTH, 2.6);
-  check('a stroke at the door breaks it', broken === level.doors[0] && broken.broken);
+  const broken = doors.strike(feet(p), NORTH);
+  check('a stroke at the door breaks it', broken[0] === level.breakables[0] && broken[0].broken);
   run(p, 1, { forward: 1 });
   check('the player can then run through the doorway', p.pz < -3, `z ${f(p.pz)}`);
 
@@ -79,7 +79,7 @@ function lampsOn(level, tex, where) {
   doors.restore();
   const pillar = new LevelBuilder().box([-0.4, 0, 1], [0.4, 3, 1.4], null);
   world.add(pillar);
-  check('a stroke cannot reach a door through something solid', doors.strike([0, 1.6, 2.6], NORTH, 2.6) === null);
+  check('a stroke cannot reach a door through something solid', doors.strike([0, 0, 2.6], NORTH).length === 0);
   world.remove(pillar);
   const r = new PlayerController(world, { x: 0, y: 0, z: 6 });
   run(r, 2, { forward: 1 });

@@ -59,14 +59,17 @@ export function packSheets(pictures, glowing) {
 // A copy of a mesh in which every packed picture's triangles have moved to its sheet.
 export function onSheets(builder, rects) {
   const out = new MeshBuilder();
+  const moved = new Map();
   for (const [key, from] of builder.groups) {
     const rect = rects[key];
     if (!rect) {
       out.groups.set(key, from);
+      moved.set(key, { to: key, base: 0 });
       continue;
     }
     const to = out.group(`sheet:${rect.sheet}`);
     const base = to.pos.length / 3;
+    moved.set(key, { to: `sheet:${rect.sheet}`, base });
     for (const v of from.pos) to.pos.push(v);
     for (const v of from.tint) to.tint.push(v);
     for (const v of from.lamps) to.lamps.push(v);
@@ -78,6 +81,15 @@ export function onSheets(builder, rects) {
       }
       to.uv.push(rect.u0 + u * rect.du, rect.v0 + v * rect.dv);
     }
+  }
+  for (const [id, runs] of builder.parts) {
+    const there = new Map();
+    for (const [key, list] of runs) {
+      const { to, base } = moved.get(key);
+      if (!there.has(to)) there.set(to, []);
+      for (const [a, b] of list) there.get(to).push([a + base, b + base]);
+    }
+    out.parts.set(id, there);
   }
   return out;
 }

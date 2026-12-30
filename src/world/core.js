@@ -148,9 +148,9 @@ export function buildCore(L, rng) {
   L.quad('gothicWindow', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
   // Lean-to sheds: one storey up, with a crate on top as the step to the roof edge.
   L.box([-STREET_X, 0, 14.2], [-2.3, FLOOR_H, 16.6], PLANK);
-  L.box([-3.03, FLOOR_H, 14.4], [-2.33, FLOOR_H + 0.7, 15.1], { tex: 'crate', fit: true });
+  L.breakable('wood', () => L.box([-3.03, FLOOR_H, 14.4], [-2.33, FLOOR_H + 0.7, 15.1], { tex: 'crate', fit: true }));
   L.box([2.3, 0, 11.2], [STREET_X, FLOOR_H, 13.6], PLANK);
-  L.box([2.33, FLOOR_H, 12.7], [3.03, FLOOR_H + 0.7, 13.4], { tex: 'crate', fit: true });
+  L.breakable('wood', () => L.box([2.33, FLOOR_H, 12.7], [3.03, FLOOR_H + 0.7, 13.4], { tex: 'crate', fit: true }));
   lampPost(L, -2.4, 19);
   lampPost(L, 2.4, 11);
   crate(L, 2.6, 22.5, 1.0, 0.1);

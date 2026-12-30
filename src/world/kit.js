@@ -371,9 +371,9 @@ export function candles(L, x, z, y = 0, radius = 6) {
 }
 
 export function crate(L, x, z, size, yaw, y = 0) {
-  L.place(x, z, () => {
+  L.place(x, z, () => L.breakable('wood', () => {
   L.turnedBox([x, z], [size / 2, size / 2], y, y + size, yaw, { tex: 'crate', fit: true });
-  });
+  }));
 }
 
 // The planes of an eight-sided post or drum.

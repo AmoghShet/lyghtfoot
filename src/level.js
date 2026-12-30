@@ -112,11 +112,12 @@ const FLAT = { sx: 1, sz: 1, ox: 0, oz: 0 };
 export class LevelBuilder {
   constructor() {
     this.frame = FLAT;
+    this.breakables = [];
+    this.making = null;
     this.brushes = [];
     this.surfaces = [];
     this.lamps = [];
     this.halos = [];
-    this.doors = [];
     this.ray = newTrace();
   }
 
@@ -170,24 +171,43 @@ export class LevelBuilder {
 
   solid(planes, style) {
     const brush = createBrush(this.put(planes));
-    this.brushes.push(brush);
-    if (style) for (const face of brush.faces) this.drawFace(face, style, this.surfaces);
+    (this.making ? this.making.brushes : this.brushes).push(brush);
+    if (style) for (const face of brush.faces) this.drawFace(face, style, this.making ? this.making.surfaces : this.surfaces);
     return brush;
   }
 
   // Drawn but never collided with. Only for trim too fine to stand on or grab, which
   // would otherwise snag a player moving past it.
   trim(planes, style) {
-    for (const face of createBrush(this.put(planes)).faces) this.drawFace(face, style, this.surfaces);
+    for (const face of createBrush(this.put(planes)).faces) this.drawFace(face, style, this.making ? this.making.surfaces : this.surfaces);
+  }
+
+  // Everything added inside `fn` is one thing a sword stroke can break: it leaves the
+  // world whole, solids and all. `kind` says what it is made of ('door', 'wood',
+  // 'cloth'), for whoever shows it breaking. Its solids never block lamp light, so
+  // nothing is left in shadow where it stood. A breakable made inside another is part
+  // of the outer one.
+  breakable(kind, fn) {
+    if (this.making) {
+      fn();
+      return this.making;
+    }
+    const thing = { kind, brushes: [], surfaces: [], releases: [] };
+    this.making = thing;
+    try {
+      fn();
+    } finally {
+      this.making = null;
+    }
+    if (!thing.brushes.length) throw new Error('Something breakable has to have a solid part');
+    this.breakables.push(thing);
+    return thing;
   }
 
   // A solid that can be taken out of the world while the game runs. It is drawn on its
   // own so it can be hidden, and it never blocks lamp light: light shows around a door.
   door(min, max, style) {
-    const door = { brush: createBrush(this.put(boxPlanes(min, max))), surfaces: [], tex: style.tex, releases: [] };
-    for (const face of door.brush.faces) this.drawFace(face, style, door.surfaces);
-    this.doors.push(door);
-    return door;
+    return this.breakable('door', () => this.box(min, max, style));
   }
 
   // A gate too strong to break, held shut by a wooden bar across its far side. The bar
@@ -221,7 +241,7 @@ export class LevelBuilder {
     const [p0, p1, p2, p3] = [a, b, c, e].map((p) => this.point(p));
     const n = cross(sub(p1, p0), sub(p3, p0));
     const l = Math.hypot(...n);
-    this.surfaces.push({ tex, verts: [p0, p1, p2, p3], uvs: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], tint: rgbOf(tint), n: n.map((c) => c / l) });
+    (this.making ? this.making.surfaces : this.surfaces).push({ tex, verts: [p0, p1, p2, p3], uvs: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], tint: rgbOf(tint), n: n.map((c) => c / l) });
   }
 
   lamp(px, y, pz, radius, color) {
@@ -244,19 +264,44 @@ export class LevelBuilder {
       if (!chunks.has(key)) chunks.set(key, new MeshBuilder());
       this.emit(chunks.get(key), surface, light);
     }
-    const meshOf = (surfaces) => {
-      const mesh = new MeshBuilder();
+    // Breakables are drawn in the same meshes as everything else, each as a part that
+    // can be hidden. A gate held by a bar is two parts: shut, and standing open.
+    const chunkKeys = [...chunks.keys()];
+    const partIn = (id, at, surfaces) => {
+      const key = `${Math.floor(at[0] / CHUNK)},${Math.floor(at[2] / CHUNK)}`;
+      if (!chunks.has(key)) {
+        chunks.set(key, new MeshBuilder());
+        chunkKeys.push(key);
+      }
+      const mesh = chunks.get(key);
+      mesh.begin(id);
       for (const surface of surfaces) this.emit(mesh, surface, light);
-      return mesh;
+      mesh.end();
+      return chunkKeys.indexOf(key);
     };
-    const doors = this.doors.map((door) => ({
-      brush: door.brush, mesh: meshOf(door.surfaces), tex: door.tex,
-      releases: door.releases.map((gate) => ({ brush: gate.brush, mesh: meshOf(gate.surfaces), opened: meshOf(gate.opened) })),
-    }));
+    const middle = (min, max) => [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+    const breakables = this.breakables.map((thing, i) => {
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+      for (const brush of thing.brushes) {
+        for (let k = 0; k < 3; k++) {
+          min[k] = Math.min(min[k], brush.min[k]);
+          max[k] = Math.max(max[k], brush.max[k]);
+        }
+      }
+      const id = `thing${i}`;
+      return {
+        id, kind: thing.kind, brushes: thing.brushes, min, max, chunk: partIn(id, middle(min, max), thing.surfaces),
+        releases: thing.releases.map((gate, j) => {
+          const at = middle(gate.brush.min, gate.brush.max);
+          partIn(`${id}shut${j}`, at, gate.surfaces);
+          return { brush: gate.brush, shut: `${id}shut${j}`, open: `${id}open${j}`, chunk: partIn(`${id}open${j}`, at, gate.opened) };
+        }),
+      };
+    });
     return {
       chunks: [...chunks.values()],
-      doors,
-      brushes: [...this.brushes, ...doors.flatMap((d) => [d.brush, ...d.releases.map((gate) => gate.brush)])],
+      breakables,
+      brushes: [...this.brushes, ...breakables.flatMap((b) => [...b.brushes, ...b.releases.map((gate) => gate.brush)])],
       lamps: this.lamps,
       halos: this.halos,
     };

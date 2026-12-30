@@ -9,6 +9,21 @@ const scaled = (t, k) => rgbOf(t).map((c) => c * k);
 export class MeshBuilder {
   constructor() {
     this.groups = new Map();
+    // Triangles added between begin(id) and end() are remembered as that part: for each
+    // texture key, the runs of vertices that belong to it. Whoever draws the mesh can
+    // then hide one part and show it again without a mesh of its own.
+    this.parts = new Map();
+    this.part = null;
+  }
+
+  begin(id) {
+    if (this.part !== null) throw new Error('A part is already being added');
+    this.part = id;
+    if (!this.parts.has(id)) this.parts.set(id, new Map());
+  }
+
+  end() {
+    this.part = null;
   }
 
   group(key) {
@@ -33,6 +48,12 @@ export class MeshBuilder {
       if (lamps) g.lamps.push(...lamps);
     }
     for (let i = 1; i < verts.length - 1; i++) g.idx.push(base, base + i, base + i + 1);
+    if (this.part === null) return;
+    const runs = this.parts.get(this.part);
+    if (!runs.has(key)) runs.set(key, []);
+    const list = runs.get(key), last = list[list.length - 1];
+    if (last && last[1] === base) last[1] = base + verts.length;
+    else list.push([base, base + verts.length]);
   }
 
   // p0..p3 run bottom-left, bottom-right, top-right, top-left; uv = [u0, v0, u1, v1].

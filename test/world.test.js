@@ -4,7 +4,7 @@ import { CollisionWorld, newTrace } from '../src/collision.js';
 import { PlayerController } from '../src/movement.js';
 import { TUNING as T } from '../src/tuning.js';
 import { buildWorld } from '../src/world/index.js';
-import { Doors } from '../src/doors.js';
+import { Breakables } from '../src/breakables.js';
 import { mulberry32 } from '../src/rng.js';
 import { ZONES, airAround } from '../src/air.js';
 import { toWorld, toPlan } from './planview.js';
@@ -35,7 +35,9 @@ function section(fn) {
 
 const level = buildWorld();
 const world = new CollisionWorld(level.brushes);
-const doors = new Doors(world, level.doors);
+const things = new Breakables(world, level.breakables);
+const feet = (p) => [p.px, p.py, p.pz];
+const heading = (yaw) => [-Math.sin(yaw), -Math.cos(yaw)];
 
 function run(player, seconds, script, each) {
   const ticks = Math.round(seconds / T.tick);
@@ -200,10 +202,10 @@ section(() => {
   const p = at(0.9, 0, -44);
   run(p, 1.2, () => ({ yaw: NORTH, forward: 1 }));
   const stopped = p.z > -48.6;
-  const leaf = doors.strike(eye(p), facing(NORTH), 2.6);
+  const leaf = things.strike(feet(p), heading(NORTH));
   run(p, 1.5, () => ({ yaw: NORTH, forward: 1 }));
-  check('the cathedral door stops a runner, and one stroke opens it', stopped && leaf !== null && p.z < -55, where(p));
-  doors.restore();
+  check('the cathedral door stops a runner, and one stroke opens it', stopped && leaf.length > 0 && leaf[0].kind === 'door' && p.z < -55, where(p));
+  things.restore();
 });
 
 section(() => {
@@ -386,6 +388,54 @@ section(() => {
 });
 
 section(() => {
+  // What the sword breaks besides doors: anything loose and made of wood or cloth. A
+  // bench in a runner's way is vaulted, which costs a moment; cut down in time, it costs
+  // nothing.
+  const wood = level.breakables.filter((thing) => thing.kind === 'wood'), cloth = level.breakables.filter((thing) => thing.kind === 'cloth');
+  check('benches, tables, crates, barrels, carts and booths can be broken, and sacks', wood.length > 150 && cloth.length > 10, `${wood.length} of wood, ${cloth.length} of cloth, ${level.breakables.length - wood.length - cloth.length} doors`);
+  // A bench on the green behind the cathedral, run at from the south.
+  const bench = wood.find((thing) => thing.min[0] > 2 && thing.max[0] < 5 && thing.max[2] < -110 && thing.min[2] > -130 && thing.max[1] < 0.5);
+  const through = (cut) => {
+    const p = stand((bench.min[0] + bench.max[0]) / 2, 0, bench.max[2] + 10);
+    let slowest = 99, cuts = 0, time = 0;
+    run(p, 3, (t, pl) => {
+      if (cut && pl.pz < bench.max[2] + 2.2) cuts += things.strike(feet(pl), heading(NORTH)).length;
+      return { yaw: NORTH, forward: 1 };
+    }, (pl) => {
+      time += T.tick;
+      if (pl.pz < bench.max[2] + 1) slowest = Math.min(slowest, pl.speed);
+      return pl.pz > bench.min[2] - 3;
+    });
+    return { p, slowest, cuts, time };
+  };
+  const vaulted = through(false), cutDown = through(true);
+  check('a bench in the way is vaulted, at the cost of a moment', vaulted.slowest < 1 && vaulted.p.pz < bench.min[2] - 3, `slowest ${f(vaulted.slowest)} m/s, ${f(vaulted.time)} s`);
+  check('cut down in time, it costs nothing', cutDown.cuts === 1 && cutDown.slowest > T.groundSpeed - 0.2 && cutDown.time < vaulted.time - 0.05, `slowest ${f(cutDown.slowest)} m/s, ${f(cutDown.time)} s against ${f(vaulted.time)} s`);
+  things.restore();
+  const again = through(false);
+  check('a restart puts it back', again.slowest < 1, `slowest ${f(again.slowest)} m/s`);
+  // Whatever stands on a thing that breaks comes down with it.
+  const stacked = wood.filter((thing) => thing.carries.length > 0);
+  // (Tried from each side of each such thing until one can be reached.)
+  let lower = null, fell = [];
+  for (const thing of stacked) {
+    const mx = (thing.min[0] + thing.max[0]) / 2, mz = (thing.min[2] + thing.max[2]) / 2;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (lower) break;
+      const from = [dx ? (dx > 0 ? thing.min[0] - 0.8 : thing.max[0] + 0.8) : mx, thing.min[1], dz ? (dz > 0 ? thing.min[2] - 0.8 : thing.max[2] + 0.8) : mz];
+      fell = things.strike(from, [dx, dz]);
+      if (fell.includes(thing)) lower = thing;
+      else things.restore();
+    }
+  }
+  check('what stands on a broken thing comes down with it', lower !== null && lower.carries.every((upper) => upper.broken), `${stacked.length} things carry something; the stroke broke ${fell.length}`);
+  things.restore();
+  // Stone is not wood: a stroke among the graves breaks nothing.
+  const [gx, gz] = toWorld(30, -90);
+  check('a stroke among the headstones breaks nothing', things.strike([gx, 0, gz], heading(NORTH)).length === 0 && things.strike([gx, 0, gz], heading(EAST)).length === 0);
+});
+
+section(() => {
   // The stack: its door opens onto the 16 m roof beside it (the alley's kick climb comes
   // up onto the roofs either side); three flights inside go to the top.
   const inside = at(20.5, STACK.sill, STACK.door);
@@ -404,14 +454,14 @@ section(() => {
   check('west wall tower: lower walk -> gallery by kicks (22 m)', climbShaft(q, { low: -80, high: -76.8, door: -80, target: 22, seconds: 16, floor: 11 }), where(q));
 
   const outside = at(-78, 11, -61);
-  const blocked = doors.strike(eye(outside), facing(WEST), 2.6);
+  const blocked = things.strike(feet(outside), heading(WEST));
   run(outside, 1, () => ({ yaw: WEST, forward: 1 }));
   const shut = outside.x > -80;
   const inside = at(-82, 11, -61);
-  const bar = doors.strike(eye(inside), facing(EAST), 2.6);
+  const bar = things.strike(feet(inside), heading(EAST));
   run(inside, 1.5, () => ({ yaw: EAST, forward: 1 }));
-  check('the gate on the walk cannot be struck open; cutting its bar from inside opens it', blocked === null && shut && bar !== null && inside.x > -79.5, where(inside));
-  doors.restore();
+  check('the gate on the walk cannot be struck open; cutting its bar from inside opens it', blocked.length === 0 && shut && bar.length > 0 && inside.x > -79.5, where(inside));
+  things.restore();
 
   const r = at(-82, 11, -60.6);
   check('mural stair: gate landing -> gallery (22 m)', reach(r, 6, () => ({ yaw: SOUTH, forward: 1 }), 22, (pl) => pl.z > -43.6), where(r));
@@ -455,7 +505,8 @@ section(() => {
 });
 
 section(() => {
-  // Random play from many places, doors shut and then all broken. Nothing may throw,
+  // Random play from many places, first with everything standing and then with every door
+  // and everything else that can break broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
     [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [10, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40], [24, 16, -31], [23.2, 28.9, -26]];
@@ -463,7 +514,7 @@ section(() => {
   const problems = [];
   let top = 0, ticks = 0;
   for (const open of [false, true]) {
-    if (open) for (const door of level.doors) if (!door.broken) { world.remove(door.brush); door.broken = true; }
+    if (open) things.breakAll();
     starts.forEach(([planX, y, planZ], n) => {
       const [x, z] = toWorld(planX, planZ);
       const rng = mulberry32(1000 + n + (open ? 500 : 0));
@@ -491,8 +542,8 @@ section(() => {
       }
     });
   }
-  doors.restore();
-  check('random play from 20 places, doors shut and open: nobody escapes or sticks', problems.length === 0,
+  things.restore();
+  check('random play from 25 places, everything standing and everything broken: nobody escapes or sticks', problems.length === 0,
     problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play, top speed ${f(top)} m/s`);
 });
 

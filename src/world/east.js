@@ -230,8 +230,8 @@ function yard(L, rng) {
   washing(L, [66, -64], [69, -64], 6);
   // Crates stepping up to the store's roof.
   crate(L, 44, -14, 1.0, 0);
-  L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true });
-  L.box([47, 0, -15.6], [50, 3.2, -13], { tex: 'crate', fit: true });
+  L.breakable('wood', () => L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true }));
+  L.breakable('wood', () => L.box([47, 0, -15.6], [50, 3.2, -13], { tex: 'crate', fit: true }));
   L.box([27, 0, -19], [29.4, 1.4, -15], { ...PLANK, tint: 0.6 });
   brazier(L, 39, -20);
   lampPost(L, 27.5, -34);
@@ -290,7 +290,7 @@ function store(L) {
   L.trimBox([41.97, 2.2, -4.03], [42.03, 6, -3.97], ROPE);
   L.trimBox([41.8, 1.8, -4.2], [42.2, 2.2, -3.8], IRONWORK);
   crate(L, 46, -11.4, 1.0, 0.4, 3);
-  L.box([49.4, 3, -5], [51.2, 4.2, -2.4], { tex: 'crate', fit: true });
+  L.breakable('wood', () => L.box([49.4, 3, -5], [51.2, 4.2, -2.4], { tex: 'crate', fit: true }));
   // Tie beams under the roof and posts under the loft; shelving down the walls; a
   // table to weigh things at; more of everything the store holds.
   const timber = { ...PLANK, tint: 0.5 };

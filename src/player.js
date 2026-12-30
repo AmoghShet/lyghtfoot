@@ -8,6 +8,7 @@ const FOV_FULL_SPEED = 22;
 const WALL_ROLL = 0.26;     // radians of lean away from a wall being run on
 const WALL_FOV = 4;
 const JOLT = 0.03;          // radians the view dips when a blow lands
+const SHUDDER = 0.012;      // radians the view rolls to and fro just after
 // Footfalls per second rise gently with speed, so strides lengthen as you go faster:
 // about 3.6 m per step at a full run.
 const STEP_BASE = 1.3;
@@ -54,6 +55,8 @@ export class Player {
     this.bobY = 0;
     this.mantleLift = 0;
     this.punch = 0;
+    this.shake = 0;
+    this.shakeTime = 0;
   }
 
   get speed() {
@@ -88,9 +91,11 @@ export class Player {
     this.updateView(dt, input);
   }
 
-  // A blow landing: the view kicks forward along the stroke and settles at once.
-  jolt() {
-    this.punch = 1;
+  // A blow landing: the view kicks forward along the stroke and settles at once, and
+  // shudders for a moment after. `weight` is 1 for an ordinary blow.
+  jolt(weight = 1) {
+    this.punch = weight;
+    this.shake = weight;
   }
 
   updateView(dt, input) {
@@ -124,6 +129,10 @@ export class Player {
     }
     this.punch *= Math.exp(-dt * 16);
     pitch -= JOLT * this.punch;
+    // The shudder: a fast, small roll that dies away in a fifth of a second.
+    this.shake *= Math.exp(-dt * 14);
+    this.shakeTime += dt;
+    const shudder = SHUDDER * this.shake * Math.sin(this.shakeTime * 95);
 
     const fov = BASE_FOV + (onWall ? WALL_FOV : 0)
       + SPEED_FOV * clamp((body.speed - T.groundSpeed) / (FOV_FULL_SPEED - T.groundSpeed), 0, 1);
@@ -145,6 +154,6 @@ export class Player {
     this.bobX = BOB_SWAY * side;
 
     this.camera.position.set(this.x + cos * this.bobX, this.y + this.eye + this.bobY + this.dip, this.z - sin * this.bobX);
-    this.camera.rotation.set(pitch, this.yaw, this.roll + BOB_ROLL * side);
+    this.camera.rotation.set(pitch, this.yaw, this.roll + BOB_ROLL * side + shudder);
   }
 }

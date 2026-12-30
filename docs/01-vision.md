@@ -13,7 +13,7 @@ Lyghtfoot is a first-person game about moving fast through a dense gothic city a
 
 ## What it is not
 
-- Not a combat game. The sword stays in hand, but its job is not fighting enemies. Its first use is breaking open doors.
+- Not a combat game. The sword stays in hand, but its job is not fighting enemies. Its use is breaking things: doors to get in, and anything loose and wooden in the way of a run.
 - Not a recreation of any existing game. It takes a genre and some mechanics, never another game's names, characters, art or levels.
 - Not finished. There is no objective yet. The current build exists to get movement and level design right first.
 

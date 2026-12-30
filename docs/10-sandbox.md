@@ -265,6 +265,18 @@ What followed from the growth and still holds:
 
 The tests still describe the city in the plan as first drawn. `test/planview.js` says where a point of that plan is now.
 
+## Breaking things
+
+The sword breaks doors, and anything loose and made of wood or cloth: benches, tables, pews, crates, barrels, handcarts, market booths, sacks. There are 227 wooden things and 42 piles of sacks in the city, and 15 doors.
+
+- **What a stroke reaches** is a box, not a line: 2.6 m ahead of the swordsman, 0.9 m to either side, from below the feet to above the head, whichever way they are looking up or down. Everything breakable in it breaks, nearest first, unless something solid stands between.
+- **The blade cuts for about a tenth of a second** in each swing, so a thing can be cut down in stride: started in time, the stroke clears it before the runner reaches it and no speed is lost. Left alone, a low thing is vaulted, which costs a moment.
+- **What stands on a broken thing comes down with it:** a crate on a crate, a cask on casks.
+- **What does not break:** stone, iron, buildings, scaffolds, sheds, stairs, bookcases, the fittings of the cathedral, the black carriage in the plaza.
+- **A step can be lost.** Crate stacks and booth roofs are ways up. Cut one and it is gone until a restart, which puts everything back.
+- **How a break lands:** boards and splinters burst outward and along the stroke, carried by the runner's own speed, fall, bounce once and lie for a moment; the view kicks and shudders; a controller rumbles; and there is a sound, the first in the game, made of a crack, a thump and the clatter of the pieces. Bigger things land harder.
+- Broken things are hidden inside the meshes they were already part of, so having 284 breakable things costs no draw calls.
+
 ## Stairs
 
 Stairs are walked on as one smooth incline, so that nothing catches a foot. They are drawn as they would be built (`stairs()` and `flights()` in `src/world/kit.js`):
@@ -310,7 +322,8 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 - checks that nothing in the street is too tall to step over yet too low to vault;
 - makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;
 - walks from the roof beside the stack through its door and up the stair inside to the top;
-- runs 60 minutes of random play from 20 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
+- runs at a bench twice, once vaulting it and once cutting it down in stride, and checks the second costs no speed; checks that what stands on a broken thing comes down, that a restart puts things back, and that stone does not break;
+- runs 75 minutes of random play from 25 starting points, with everything standing and with every door and breakable thing broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.
 

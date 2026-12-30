@@ -17,11 +17,11 @@ import { Sword } from './sword.js';
 import { TouchControls } from './touch.js';
 import { Input } from './input.js';
 import { applyPrompts } from './prompts.js';
-import { Doors } from './doors.js';
+import { Breakables } from './breakables.js';
+import { Sound } from './sound.js';
 import { Debris } from './debris.js';
 import { settings, changeLookSpeed, toggleInvert } from './settings.js';
 
-const SWORD_REACH = 2.6;   // metres from the eye that a stroke carries
 
 const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
@@ -52,7 +52,28 @@ camera.rotation.order = 'YXZ';
 
 const street = buildWorld();
 scene.add(createSky(textures));
-for (const chunk of street.chunks) scene.add(buildMeshes(onSheets(chunk, textures.rects), materialFor));
+// Each chunk of the world is a few meshes. Things that can break are parts of those
+// meshes, not meshes of their own: a part is hidden by drawing all its corners at one
+// point, and shown again by putting them back.
+const chunks = street.chunks.map((chunk) => {
+  const sheeted = onSheets(chunk, textures.rects);
+  const view = buildMeshes(sheeted, materialFor);
+  scene.add(view);
+  return { view, parts: sheeted.parts };
+});
+function showPart(chunk, id, visible) {
+  const { view, parts } = chunks[chunk];
+  for (const [key, runs] of parts.get(id)) {
+    const geometry = view.userData.byKey.get(key).geometry, position = geometry.attributes.position;
+    geometry.userData.rest ??= position.array.slice();
+    for (const [a, b] of runs) {
+      if (visible) position.array.set(geometry.userData.rest.subarray(a * 3, b * 3), a * 3);
+      else position.array.fill(0, a * 3, b * 3);
+      position.addUpdateRange(a * 3, (b - a) * 3);
+    }
+    position.needsUpdate = true;
+  }
+}
 setLamps(street.lamps);
 scene.add(createHalos(street.halos, textures.halo));
 scene.add(createMotes());
@@ -61,42 +82,42 @@ const input = new Input(canvas);
 const world = new CollisionWorld(street.brushes);
 const player = new Player(camera, world, street.spawn);
 const sword = new Sword(textures);
-const doors = new Doors(world, street.doors);
-const debris = new Debris(scene, createHeldMaterial(textures.plank));
-// A door is drawn until it breaks; a gate it bars is drawn shut until then and open after.
-function showDoor(door) {
-  door.view.visible = !door.broken;
-  for (const gate of door.releases) {
-    gate.view.visible = !door.broken;
-    gate.openView.visible = door.broken;
+const breakables = new Breakables(world, street.breakables);
+const debris = new Debris(scene, { wood: createHeldMaterial(textures.plank), cloth: createHeldMaterial(textures.sack) });
+const sound = new Sound();
+for (const type of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(type, () => sound.unlock(), { passive: true });
+// A thing is drawn until it breaks; a gate it bars is drawn shut until then and open after.
+function show(thing) {
+  showPart(thing.chunk, thing.id, !thing.broken);
+  for (const gate of thing.releases) {
+    showPart(gate.chunk, gate.shut, !thing.broken);
+    showPart(gate.chunk, gate.open, thing.broken);
   }
 }
-for (const door of street.doors) {
-  door.view = buildMeshes(onSheets(door.mesh, textures.rects), materialFor);
-  scene.add(door.view);
-  for (const gate of door.releases) {
-    gate.view = buildMeshes(onSheets(gate.mesh, textures.rects), materialFor);
-    gate.openView = buildMeshes(onSheets(gate.opened, textures.rects), materialFor);
-    scene.add(gate.view, gate.openView);
-  }
-  showDoor(door);
-}
+for (const thing of street.breakables) if (thing.releases.length) show(thing);
 
-const aim = new THREE.Vector3();
+// How hard a break lands: a bench is half a blow, a door or a cart a blow and a half.
+const weightOf = ({ min, max }) => Math.min(1.5, 0.5 + 0.45 * Math.cbrt((max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2])));
 function strike() {
-  camera.getWorldDirection(aim);
-  const dir = [aim.x, aim.y, aim.z];
-  const door = doors.strike([camera.position.x, camera.position.y, camera.position.z], dir, SWORD_REACH);
-  if (!door) return;
-  showDoor(door);
-  debris.burst(door.brush.min, door.brush.max, dir, player.speed);
-  player.jolt();
-  input.rumble(0.12, 0.8);
+  const dir = [-Math.sin(player.yaw), -Math.cos(player.yaw)];
+  const broken = breakables.strike([player.x, player.y, player.z], dir);
+  if (!broken.length) return;
+  let heaviest = broken[0];
+  for (const thing of broken) {
+    show(thing);
+    debris.burst(thing, dir, player.speed);
+    if (weightOf(thing) > weightOf(heaviest)) heaviest = thing;
+  }
+  const weight = Math.min(1.8, weightOf(heaviest) + 0.15 * (broken.length - 1));
+  player.jolt(weight);
+  input.rumble(0.1 + 0.08 * weight, Math.min(1, 0.55 + 0.3 * weight));
+  sound.smash(heaviest.kind, weight);
 }
 
 function restart() {
-  doors.restore();
-  for (const door of street.doors) showDoor(door);
+  const broken = street.breakables.filter((thing) => thing.broken);
+  breakables.restore();
+  for (const thing of broken) show(thing);
   debris.clear();
 }
 new TouchControls(document.getElementById('touch'), input);
@@ -239,4 +260,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.game = { player, body: player.body, sword, input, doors, world, resume, camera, atmosphere, retro, TUNING };
+window.game = { player, body: player.body, sword, input, breakables, sound, world, resume, camera, atmosphere, retro, TUNING };

@@ -144,3 +144,15 @@ From playing it: the market "very empty... four measly little tables"; the found
 - **The ramp is gone**, and with it the ledge that needed it. The stack is entered from the roof beside it. A harder ledge is not built until there is a place for its slope that looks right; what was learned is in `10-sandbox.md`.
 - One house was removed (the northern one on Back Lane) to let the churchyard reach the cathedral's side.
 
+## Breaking things (30 December 2026)
+
+Asked for: objects that break, "because if a door can be broken, so can be a bench", so that a well-timed stroke clears an obstacle and keeps momentum; and for the break to have "real oomph".
+
+- **The rule:** loose things of wood or cloth break; stone, iron, structures and fitted joinery do not. It holds everywhere, the first slice included.
+- **Crates and booths that are steps break like any others.** Making those unbreakable would be an exception to the rule. A restart puts them back.
+- **The plaza's carriage does not break:** it is a coach, not a handcart.
+- **A stroke reaches a box in front of the swordsman**, not a line from the eye: a bench is as easy to cut as a door, and looking down is not needed.
+- **One stroke breaks everything it reaches.**
+- **Sound.** The game had none. A break without a sound has no weight, so there is now one sound, synthesised. It has not been heard by anyone: it was checked only for running without error.
+- **No pause on impact.** A freeze frame is the usual way to give a hit weight, and it would cost the momentum this is meant to save.
+
