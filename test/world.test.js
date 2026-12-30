@@ -6,6 +6,7 @@ import { TUNING as T } from '../src/tuning.js';
 import { buildWorld } from '../src/world/index.js';
 import { Doors } from '../src/doors.js';
 import { mulberry32 } from '../src/rng.js';
+import { ZONES, airAround } from '../src/air.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
 const NORTH = 0, WEST = Math.PI / 2, EAST = -Math.PI / 2, SOUTH = Math.PI; // yaw facing -Z, -X, +X, +Z
@@ -95,6 +96,65 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
     }
   }
   check('there is ground under every part of the city', open.length === 0, open.length ? `${open.length} open spots, first at ${open[0]}` : '');
+}
+
+{
+  // A runner steps over anything up to 0.35 m and vaults anything from 0.45 m. Between
+  // the two is a dead stop, so nothing standing in the street is that high: scanned at
+  // every quarter metre, no place has more than the odd spot (the flank of a stair or a
+  // slope passes through that height somewhere).
+  const probe = newTrace();
+  const { min, max } = level.bounds;
+  const x0 = min[0] + 6, z0 = min[2] + 6, nx = Math.floor((max[0] - min[0] - 12) * 4), nz = Math.floor((max[2] - min[2] - 12) * 4);
+  const top = new Float32Array(nx * nz).fill(NaN);
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < nz; j++) {
+      const x = x0 + (i + 0.5) / 4, z = z0 + (j + 0.5) / 4;
+      world.trace(x, 2.4, z, x, -0.5, z, 0.04, 0.04, 0.04, probe);
+      if (!probe.startSolid && probe.fraction < 1 && probe.ny >= T.walkableY) top[i * nz + j] = 2.36 - 2.9 * probe.fraction;
+    }
+  }
+  const places = new Map();
+  for (let i = 1; i < nx; i++) {
+    for (let j = 1; j < nz; j++) {
+      const h = top[i * nz + j];
+      for (const g of [top[(i - 1) * nz + j], top[i * nz + j - 1]]) {
+        const rise = Math.abs(h - g);
+        if (Math.min(h, g) < 0.36 && rise > 0.36 && rise < 0.445) {
+          const key = `${Math.round((x0 + i / 4) / 3) * 3}, ${Math.round((z0 + j / 4) / 3) * 3}`;
+          places.set(key, (places.get(key) ?? 0) + 1);
+        }
+      }
+    }
+  }
+  const worst = [...places].filter(([, n]) => n > 2);
+  check('nothing in the street is too tall to step over yet too low to vault', worst.length === 0, worst.length ? `${worst.length} places, first near ${worst[0][0]}` : '');
+}
+
+{
+  // Out of doors the air drifts from one district's to the next: no step of a metre, at
+  // street level or on the walls, changes the fog's colour by more than a few parts in a
+  // hundred. (An enclosed place keeps its own air; its door is crossed over time instead.)
+  const open = (x, y, z) => !ZONES[level.zoneAt(x, y, z)].enclosed;
+  const { min, max } = level.bounds;
+  let worst = 0, spot = '';
+  for (const y of [0, 11, 22]) {
+    let row = [];
+    for (let x = min[0] + 2; x < max[0] - 2; x++) {
+      const next = [];
+      for (let z = min[2] + 2, i = 0; z < max[2] - 2; z++, i++) {
+        const here = open(x, y, z) ? [...airAround(level.zoneAt, x, y, z).tint] : null;
+        next.push(here);
+        for (const other of [next[i - 1], row[i]]) {
+          if (!here || !other) continue;
+          const step = Math.max(...here.map((v, k) => Math.abs(v - other[k])));
+          if (step > worst) [worst, spot] = [step, `${x}, ${y}, ${z}`];
+        }
+      }
+      row = next;
+    }
+  }
+  check('out of doors the fog never changes colour abruptly from one metre to the next', worst < 0.08, `largest step ${worst.toFixed(3)} at ${spot}`);
 }
 
 {
@@ -206,55 +266,78 @@ function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
 }
 
 {
-  // Ledges at 6.4 to 6.5 m: out of reach of a run-up at a run (which gets a hand to
-  // 5.85 m), within reach of one that leaves the ground at 16 m/s. Each stands beside a
-  // slower, stepped way to the same place. The runner starts where the jump is made, so
-  // that the speed given is the speed carried into the wall.
-  const charge = (x, z, yaw, speed, jumpAt) => {
-    const p = at(x, 0, z);
+  // Ledges at 6.05 m: out of reach of a run-up at a run (which gets a hand to 5.85 m),
+  // within reach of one made straight out of a slide, which leaves the ground at
+  // 12.5 m/s. Each stands beside a slower, stepped way to the same place. The runner
+  // comes 12 m down the street and starts the move 3 m from the wall: crouch, and jump
+  // on the next tick.
+  const LEDGE = 6.05;
+  const runUp = (x, z, yaw, slide) => {
     const [dx, , dz] = facing(yaw);
-    p.vx = dx * speed;
-    p.vz = dz * speed;
-    let top = 0;
-    run(p, 2.5, (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 0.1 && jumpAt(pl) }),
-      (pl) => { top = Math.max(top, pl.py); return !(pl.state === 'ground' && pl.py > 6); });
+    const p = at(x - dx * 12, 0, z - dz * 12);
+    let top = 0, jumped = false;
+    run(p, 5, (t, pl) => {
+      const go = !jumped && (x - pl.px) * dx + (z - pl.pz) * dz < 3;
+      const jump = go && pl.state === (slide ? 'slide' : 'ground');
+      jumped ||= jump;
+      return { yaw, forward: 1, crouchHeld: go && slide, jumpPressed: jump };
+    }, (pl) => { top = Math.max(top, pl.py); return !(pl.state === 'ground' && pl.py > 5.5); });
     return { p, top };
   };
   const ledges = [
-    ['sacristy (6.5 m)', -17.4, -53.4, EAST, (pl) => pl.px > -17.5],
-    ['guardroom (6.5 m)', -18.3, 2.4, EAST, (pl) => pl.px > -18.4],
-    ['store roof (foothold at 6.43 m)', 38.3, -14.9, SOUTH, (pl) => pl.pz > -15],
+    ['sacristy (6.05 m)', -15.8, -53.4, EAST],
+    ['guardroom (6.05 m)', -16.7, 2.4, EAST],
+    ['store roof (foothold at 6.03 m)', 38.3, -13.3, SOUTH],
   ];
-  for (const [name, x, z, yaw, jumpAt] of ledges) {
-    const fast = charge(x, z, yaw, 16, jumpAt), plain = charge(x, z, yaw, 9, jumpAt);
-    check(`${name}: reached by a run-up at 16 m/s`, fast.p.state === 'ground' && fast.p.py > 6, where(fast.p));
-    check(`${name}: not reached at a run`, plain.top < 6, `feet reached ${f(plain.top)} m`);
+  for (const [name, x, z, yaw] of ledges) {
+    const fast = runUp(x, z, yaw, true), plain = runUp(x, z, yaw, false);
+    check(`${name}: reached by a run-up out of a slide`, fast.p.state === 'ground' && fast.p.py > 5.5, where(fast.p));
+    check(`${name}: not reached at a run`, plain.top < 5.5, `feet reached ${f(plain.top)} m`);
   }
   const step = (x, y, z, yaw, height, there) => {
     const p = at(x, y, z);
     const ok = reach(p, 3, (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' }), height, there);
     return [ok, p];
   };
-  const [b1, bp] = step(-16.3, 3.3, -56.3, EAST, 6.5);
+  const [b1, bp] = step(-16.3, 3.3, -56.3, EAST, LEDGE);
   check('booth roof -> sacristy roof, the slow way', b1, where(bp));
-  const aisle = at(-14.3, 6.5, -54.5);
+  const aisle = at(-14.3, LEDGE, -54.5);
   let onAisle = false;
   run(aisle, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 7 }), (pl) => {
     onAisle = pl.state === 'ground' && pl.py > 9.4 && pl.px > -13;
     return !onAisle;
   });
   check('sacristy roof -> cathedral west aisle roof', onAisle, where(aisle));
-  const [s1, sp] = step(-15.2, 3.2, -0.8, SOUTH, 6.5);
+  const [s1, sp] = step(-15.2, 3.2, -0.8, SOUTH, LEDGE);
   check('shed -> guardroom roof, the slow way', s1, where(sp));
-  const [g1, gp] = step(-15.7, 6.5, 2.4, SOUTH, 11, (pl) => pl.pz > 4);
+  const [g1, gp] = step(-15.7, LEDGE, 2.4, SOUTH, 11, (pl) => pl.pz > 4);
   check('guardroom roof -> lower wall walk (11 m)', g1, where(gp));
   const cp = at(48.5, 3.2, -14.4);
   let onStore = false;
   run(cp, 3, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: pl.state === 'ground' && pl.py < 4 }), (pl) => {
-    onStore = pl.state === 'ground' && pl.py > 6 && pl.pz > -13;
+    onStore = pl.state === 'ground' && pl.py > 5.6 && pl.pz > -13;
     return !onStore;
   });
   check('crate stack -> store roof, the slow way', onStore, where(cp));
+
+  // The graveyard: a tomb stands against the chapel wall. Onto it at a run, and off it
+  // up the wall.
+  const tomb = at(27, 0, -78);
+  let onChapel = false;
+  run(tomb, 4, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && (pl.px > 31.6 || pl.py > 1) }), (pl) => {
+    onChapel = pl.state === 'ground' && pl.py > 6 && pl.px > 36;
+    return !onChapel;
+  });
+  check('graveyard: tomb by the chapel -> chapel roof', onChapel, where(tomb));
+  const flat = at(27, 0, -76);
+  let high = 0;
+  run(flat, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: pl.state === 'ground' && pl.px > 34.6 }), (pl) => { high = Math.max(high, pl.py); });
+  check('the chapel roof is out of reach of a run-up from the grass', high < 5.5, `feet reached ${f(high)} m`);
+
+  // Nothing on the street is a hair too tall to step over: a pile of sacks is run over.
+  const over = at(-41, 0, -22);
+  run(over, 1.6, () => ({ yaw: EAST, forward: 1 }));
+  check('a runner goes over a pile of sacks without being stopped', over.px > -29, where(over));
 }
 
 {

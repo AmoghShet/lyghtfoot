@@ -22,7 +22,7 @@ const FLUE = { x0: 50, x1: 54, z0: -62, z1: -58, top: 24, t: 0.5 };
 // against its north wall are the slow way onto it. A pull-up needs somewhere to stand
 // half a metre in from the edge, and on this roof that is 0.33 m above the eaves: so
 // the eaves are at 6.1 m to put the foothold at 6.43.
-const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 6.1, t: 0.6 };
+const STORE = { x0: 37, x1: 52, z0: -13, z1: -1, eave: 5.7, t: 0.6 };
 const CHAPEL = { x0: 36, x1: 46, z0: -84, z1: -72, eave: 6, t: 0.6 };
 
 const MUD = { tex: 'earth', tile: 2, tint: [0.62, 0.66, 0.58] };
@@ -254,12 +254,12 @@ function store(L) {
   const { x0, x1, z0, z1, eave, t } = STORE;
   const brick = { ...BRICK, tint: 0.8, faces: { top: null } };
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
-    openings: [{ at: 40.2, w: 1.2, y0: 0, y1: 3, door: true }, { at: 41.4, w: 1.2, y0: 0, y1: 3, door: true }, { at: 48.5, w: 1.6, y0: 3, y1: 5.4 }] });
+    openings: [{ at: 40.2, w: 1.2, y0: 0, y1: 3, door: true }, { at: 41.4, w: 1.2, y0: 0, y1: 3, door: true }, { at: 48.5, w: 1.6, y0: 3, y1: 5.2 }] });
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
     openings: [{ at: 48, w: 2, y0: 0, y1: 2.6, door: true }, { at: 41, w: 1.4, y0: 1.2, y1: 2.8 }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
-    openings: [{ at: -7, w: 1.4, y0: 3.9, y1: 5.6 }] });
+    openings: [{ at: -7, w: 1.4, y0: 3.7, y1: 5.3 }] });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
@@ -287,15 +287,15 @@ function store(L) {
   picture(L, 'toolRack', { axis: 'x', at: z0 + t + 0.03, c: 38.6, y0: 1.4, w: 1.8, h: 0.9, out: 1 });
   sacks(L, 45.4, -11.7, 0);
   sacks(L, 46.7, -11.7, 0.1);
-  sacks(L, 46, -11.75, 0.05, 0.72);
+  sacks(L, 46, -11.75, 0.05, 0.68);
   barrel(L, 38.3, -11.9, 0);
   barrel(L, 39.1, -11.9, 0);
   crate(L, 45.6, -5.2, 1.0, 0.5, 3);
   crate(L, 45.6, -5.2, 0.7, 0.2, 4);
-  L.lamp(48, 5.2, -7, 8, CANDLE_LIGHT);
-  L.trimBox([47.86, 5, -7.14], [48.14, 5.4, -6.86], { tex: 'lampGlass', fit: true });
-  L.trimBox([47.97, 5.4, -7.03], [48.03, eave - 0.35, -6.97], IRONWORK);
-  L.halo(48, 5.2, -7, 1.6, [1.0, 0.95, 0.75]);
+  L.lamp(48, 4.8, -7, 8, CANDLE_LIGHT);
+  L.trimBox([47.86, 4.6, -7.14], [48.14, 5, -6.86], { tex: 'lampGlass', fit: true });
+  L.trimBox([47.97, 5, -7.03], [48.03, eave - 0.35, -6.97], IRONWORK);
+  L.halo(48, 4.8, -7, 1.6, [1.0, 0.95, 0.75]);
   L.lamp(42, 4.4, -7, 9, CANDLE_LIGHT);
   L.trimBox([41.86, 4.2, -7.14], [42.14, 4.6, -6.86], { tex: 'lampGlass', fit: true });
   L.trimBox([41.97, 4.6, -7.03], [42.03, 6, -6.97], IRONWORK);
@@ -321,7 +321,11 @@ function graveyard(L, rng) {
       if (h < 0.5) headstone(L, x, z - 1.5, 0.9 + rng() * 0.4, rng() < 0.5);
     }
   }
-  // Two tomb houses, a step each toward the chapel roof.
+  // A knight's tomb against the chapel's west wall, between its windows: the step up to
+  // the chapel roof, taken at a run.
+  L.box([33.2, 0, -78.5], [35.4, 1.2, -77.5], { ...ASHLAR, tint: 0.98, faces: { top: null } });
+  lay(L, 'effigy', [33.2, -78.5], [35.4, -77.5], 1.2, '-x', 0.95);
+  // Two tomb houses.
   for (const [x, z] of [[27, -99], [50, -96]]) {
     L.box([x - 2.2, 0, z - 3], [x + 2.2, 3.4, z + 3], { ...ASHLAR, tint: 0.9 });
     L.pyramid([x, z], 2.2, 3.4, 1.6, SLATE);
@@ -377,8 +381,8 @@ export function buildEast(L, rng) {
 }
 
 export const EAST_ZONES = [
-  { min: [FOUNDRY.x0, -2, FOUNDRY.z0], max: [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1], name: 'forge' },
-  { min: [FLUE.x0, -2, FLUE.z0], max: [FLUE.x1, FLUE.top, FLUE.z1], name: 'forge' },
-  { min: [STORE.x0, -2, STORE.z0], max: [STORE.x1, STORE.eave, STORE.z1], name: 'hall' },
-  { min: [CHAPEL.x0, -2, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
+  { min: [FOUNDRY.x0, -8, FOUNDRY.z0], max: [FOUNDRY.x1, FOUNDRY.eave, FOUNDRY.z1], name: 'forge' },
+  { min: [FLUE.x0, -8, FLUE.z0], max: [FLUE.x1, FLUE.top, FLUE.z1], name: 'forge' },
+  { min: [STORE.x0, -8, STORE.z0], max: [STORE.x1, STORE.eave, STORE.z1], name: 'hall' },
+  { min: [CHAPEL.x0, -8, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
 ];

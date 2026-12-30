@@ -63,9 +63,10 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 ## Ways up, by difficulty
 
 - **Anyone:** stairs (corner towers, cathedral aisles, foundry inside and out, refectory, store); sheds and crates; a jump and a pull-up onto anything up to 4 m above your feet.
-- **With a run-up:** any 5.4 m house from the street; the piers under the cathedral's south gallery.
-- **With kicks:** every 4 m lane; both cathedral towers; the foundry flue.
-- **With speed:** the 6.5 m west range of the cloister; roof gaps wider than 7.4 m; the nave roof.
+- **With a run-up:** a shed and then the 8 m roof behind it; the market's arcade terrace (5.4 m); each stage of a scaffold; the tomb against the chapel and then the chapel roof; the piers under the cathedral's south gallery. No roof is within a run-up of the street itself.
+- **With kicks:** both cathedral towers; the foundry flue; the wall towers.
+- **Out of a slide:** the sacristy, the guardroom and the store roof (6.05 m, see below).
+- **With speed:** roof gaps wider than 7.4 m; the slide off the market hall onto the arcade terrace; the leap from the hoist onto the nave roof.
 
 ## Set pieces
 
@@ -154,17 +155,25 @@ A run-up reaches 4.9 m standing, 5.8 m running and 6.7 m at most, so no roof can
 
 From an 8 m roof a 12 m one is a run-up away, and a 16 m one from that.
 
-**Ledges only a fast run-up reaches**
+**Ledges a run-up reaches only out of a slide**
 
-A run-up gets a hand to 5.85 m at a run and 6.25 m out of a slide. It gets to 6.5 m only if the player leaves the ground at about 15.4 m/s, which takes speed built up beforehand and kept. Three ledges are built at that height, each beside a slower stepped way to the same place:
+A run-up gets a hand to 5.85 m at a run. A slide entered from a run lifts the player to 12.5 m/s, and a run-up that leaves the ground at that speed gets a hand to 6.2 m. Three ledges stand at 6.05 m, between the two. Each is beside a slower stepped way to the same place:
 
 | Ledge | Height | The approach | The slow way beside it | What it leads to |
 |---|---|---|---|---|
-| The sacristy, a lean-to in the first bay of the cathedral's west aisle | 6.5 m | Cloister Street runs 50 m straight at its wall | The booth against it (3.2 m), then a pull-up | The west aisle roof, a pull-up above |
-| The guardroom, in the corner where the south lane ends at the gatehouse | 6.5 m | The south lane, 60 m straight | The shed beside it (3.2 m), then a pull-up | The lower wall walk, one more run-up |
-| The store's roof | foothold at 6.43 m | The foundry yard, with coal heaps to come down off | The crates stacked against its north wall | The store roof and the roofs beyond |
+| The sacristy, a lean-to in the first bay of the cathedral's west aisle | 6.05 m | Cloister Street ends at its wall | The booth against it (3.2 m), then a pull-up | The west aisle roof, a pull-up above |
+| The guardroom, in the corner where the south lane ends at the gatehouse | 6.05 m | The south lane ends at its wall | The shed beside it (3.2 m), then a pull-up | The lower wall walk, by a run-up from the firing step on its roof |
+| The store's roof | foothold at 6.03 m | The foundry yard | The crates stacked against its north wall | The store roof and the roofs beyond |
 
-A pull-up needs somewhere to stand half a metre in from the edge. On a pitched roof that is higher than the eaves, so the store's eaves are at 6.1 m to put the foothold at 6.43 m.
+The move is: sprint at the wall, crouch, jump. It works started anywhere from 2 m to 5 m out, with up to 0.15 s between the crouch and the jump; a slide loses speed quickly, so a longer one falls short.
+
+These ledges were first built at 6.5 m, which needs 15.5 m/s at take-off. Playtesting by script showed nothing on those streets gives that speed: a slide tops out at 12.5 m/s, and air-strafing gains nothing in a lane 6 m wide. They were lowered to what the slide gives.
+
+A pull-up needs somewhere to stand half a metre in from the edge. On a pitched roof that is higher than the eaves, so the store's eaves are at 5.7 m to put the foothold at 6.03 m. The chapel's eaves are at 6 m, which puts its roof out of reach from the grass; the knight's tomb against its west wall (1.2 m) is the step.
+
+**Nothing a hair too tall**
+
+A runner steps over anything up to 0.35 m and vaults anything from 0.45 m to 1.4 m in a fifth of a second, keeping their speed. Anything between 0.35 m and 0.45 m stops them dead. Nothing in the street is in that band: sacks are 0.34 m each, cellar gratings rise to 0.35 m, the steps of the cross behind the choir are 0.35 m. `test/world.test.js` scans the whole city for it.
 
 **The wall**
 
@@ -215,7 +224,9 @@ The research also says to keep doors, windows and storeys at their real sizes (d
 
 ## Atmosphere
 
-Each part of the city has its own fog colour, thickness and ambient light, blended as the player moves (`src/atmosphere.js`), in the way the green of the timber street gives way to the warm stone of the plaza:
+Each part of the city has its own fog colour, thickness and ambient light (`src/air.js`), in the way the green of the timber street gives way to the warm stone of the plaza.
+
+Out of doors the air at any spot is the average of the districts within 13 m of it, so one district's air drifts into the next over about 26 m and there is no line to cross. An enclosed place (the nave, the halls, the forge, the crypt, the alley) keeps its own air from wall to wall, and the change at its door is spread over about two and a half seconds instead. A test fails if any step of a metre out of doors changes the fog's colour by more than 8 parts in 100; the largest is under 7.
 
 | Zone | Where | Air |
 |---|---|---|
@@ -240,6 +251,9 @@ Each part of the city has its own fog colour, thickness and ambient light, blend
 
 - drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
 - checks there is ground under every half metre of the city;
+- checks that the fog never changes colour abruptly between neighbouring metres out of doors;
+- checks that nothing in the street is too tall to step over yet too low to vault;
+- makes each run-up out of a slide with real inputs (sprint, crouch, jump), and checks the same ledges are out of reach at a run;
 - runs 60 minutes of random play from 20 starting points, with doors shut and with every door broken, failing if anyone leaves the city or is held fast.
 
 None of this replaces playing it. Nothing here has been felt by a person yet.

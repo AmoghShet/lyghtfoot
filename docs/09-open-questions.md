@@ -33,3 +33,5 @@ Things not yet decided or not yet built.
 - **Is the cathedral roof too easy once the gallery is reached?** From the hoist it is a plain running jump; the hard part is the tower climb before it. Left as it is until it has been played.
 
 Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).
+
+- **Is there to be anything harder than a run-up out of a slide?** The city is flat, and a slide gives 12.5 m/s, so 6.05 m is the highest ledge a street can ask for. Anything higher needs a way to build more speed first: a street that falls toward the wall, or a roof to slide down onto the approach. None is built.

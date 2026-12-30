@@ -71,8 +71,9 @@ export function barrel(L, x, z, y = 0, r = 0.36, h = 0.95) {
 // A heap of sacks.
 export function sacks(L, x, z, yaw = 0, y = 0) {
   const style = { tex: 'sack', fit: true };
-  L.turnedBox([x, z], [0.55, 0.36], y, y + 0.38, yaw, style);
-  L.turnedBox([x + 0.05, z + 0.02], [0.4, 0.3], y + 0.38, y + 0.72, yaw + 0.5, style);
+  // Each sack is a step high: a runner goes over the pile, not into it.
+  L.turnedBox([x, z], [0.55, 0.36], y, y + 0.34, yaw, style);
+  L.turnedBox([x + 0.05, z + 0.02], [0.4, 0.3], y + 0.34, y + 0.68, yaw + 0.5, style);
 }
 
 // A two-wheeled handcart, its shafts resting on the ground.

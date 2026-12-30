@@ -63,7 +63,7 @@ function streetEdge(L, rng, tex, { axis, at, out }, c, bw) {
     box(c - 0.95, c + 0.95, 0, 0.38, 0.18, 0.36, stone);
   } else if (tex === 'stoneSlitG' && roll < 0.75) {
     const [lo, hi] = along(axis, c - 0.7, c + 0.7, Math.min(at, at + out * 1.0), Math.max(at, at + out * 1.0), 0, 1);
-    L.solid(slopePlanes({ min: [lo[0], lo[2]], max: [hi[0], hi[2]], low: 0.12, high: 0.55, rises: toWall, base: 0 }),
+    L.solid(slopePlanes({ min: [lo[0], lo[2]], max: [hi[0], hi[2]], low: 0.1, high: 0.35, rises: toWall, base: 0 }),
       { tex: 'ironGate', fit: true, tint: 0.8, faces: { north: stone, south: stone, east: stone, west: stone, bottom: null } });
   } else if ((tex === 'stoneGate' || tex === 'brickArch' || tex === 'brickPlain') && roll < 0.55) {
     const [x, z] = at2(c - bw / 2 + 0.6, 0.5);

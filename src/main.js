@@ -6,6 +6,7 @@ import { buildMeshes } from './meshes.js';
 import { onSheets } from './atlas.js';
 import { CollisionWorld } from './collision.js';
 import { TUNING } from './tuning.js';
+import { airAround } from './air.js';
 import { atmosphere, blendAtmosphere } from './atmosphere.js';
 import { createSky } from './sky.js';
 import { createMotes } from './motes.js';
@@ -217,7 +218,7 @@ function frame(now) {
     if (outside(player)) player.respawn();
     if (intent.swing) sword.swing();
   }
-  blendAtmosphere(street.zoneAt(player.x, player.y, player.z), dt);
+  blendAtmosphere(airAround(street.zoneAt, player.x, player.y, player.z), dt);
   if (sword.update(dt, player)) strike();
   debris.update(dt);
   readoutAge += dt;

@@ -31,7 +31,7 @@ const DARK = { ...ASHLAR, tint: 0.8 };
 const FLOOR = { ...SLAB, tint: 0.72, show: ['top'] };
 const TIMBER = { ...PLANK, tint: 0.55 };
 const CHANDELIER_LIGHT = [0.62, 0.5, 0.28];
-export const SACRISTY = 6.5;   // a ledge only a fast run-up reaches
+export const SACRISTY = 6.05;   // a ledge a run-up reaches only out of a slide
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.62 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
@@ -352,10 +352,10 @@ function outside(L) {
     wallLantern(L, side * 13, 4.6, -74.7, side, 0, { radius: 8 });
   }
   // Traders' booths in the bays of the west aisle that have no window to climb through.
-  // The sacristy: a lean-to in the first bay, 6.5 m to its flat roof. That is higher than
-  // a run-up reaches without speed carried into it from Cloister Street, which ends at
-  // its wall; the booth against it is the slow way onto the same roof. From the roof the
-  // aisle roof is a pull-up away.
+  // The sacristy: a lean-to in the first bay, 6.05 m to its flat roof. A run-up at a run
+  // gets a hand to 5.85 m; one that leaves the ground straight out of a slide (12.5 m/s)
+  // gets to 6.2 m. Cloister Street ends at its wall; the booth against it is the slow way
+  // onto the same roof. From the roof the aisle roof is a pull-up away.
   L.box([-15.5, 0, -57.4], [-13, SACRISTY, -52], { ...ASHLAR, tint: 0.95, faces: { top: { ...SLAB, tint: 0.7 } } });
   picture(L, 'stoneGate', { axis: 'z', at: -15.52, c: -53.6, y0: 0, w: 3.2, h: 4, out: -1, tint: 0.95 });
   L.trimBox([-15.62, SACRISTY - 0.3, -57.4], [-15.51, SACRISTY - 0.02, -52], { ...ASHLAR, tint: 1.12 });
@@ -367,9 +367,9 @@ function outside(L) {
   for (const [x, z, s] of [[16.6, -93.6, 0.9], [16.4, -92.2, 0.7], [17.5, -93.2, 0.8]]) L.box([x - s / 2, 0, z - s / 2], [x + s / 2, s, z + s / 2], { tex: 'ashlar', tile: 2, tint: 1.1 });
   scaffold(L, { axis: 'z', at: 13, from: -86.4, out: 1, stages: [4.4], depth: 1.5 });
   // A cross in the lane behind the choir.
-  L.box([-23.3, 0, -102.3], [-20.7, 0.4, -99.7], { ...ASHLAR, tint: 0.95 });
-  L.box([-22.8, 0.4, -101.8], [-21.2, 0.8, -100.2], ASHLAR);
-  L.box([-22.3, 0.8, -101.3], [-21.7, 5.2, -100.7], { tex: 'ashlar', tile: 2.4 });
+  L.box([-23.3, 0, -102.3], [-20.7, 0.35, -99.7], { ...ASHLAR, tint: 0.95 });
+  L.box([-22.8, 0.35, -101.8], [-21.2, 0.7, -100.2], ASHLAR);
+  L.box([-22.3, 0.7, -101.3], [-21.7, 5.2, -100.7], { tex: 'ashlar', tile: 2.4 });
   L.box([-23, 4, -101.2], [-21, 4.5, -100.8], { tex: 'ashlar', tile: 2.4, tint: 1.08 });
   L.pyramid([-22, -101], 0.3, 5.2, 0.8, ASHLAR);
 }
@@ -384,7 +384,7 @@ export function buildCathedral(L) {
 }
 
 export const CATHEDRAL_ZONES = [
-  { min: [-13, -2, -97], max: [13, NAVE.eave, CATHEDRAL_Z - 0.5], name: 'nave' },
-  { min: [-11.5, -2, -52], max: [-7, 34, -47], name: 'nave' },
-  { min: [7, -2, -52], max: [11.5, 34, -47], name: 'nave' },
+  { min: [-13, -8, -97], max: [13, NAVE.eave, CATHEDRAL_Z - 0.5], name: 'nave' },
+  { min: [-11.5, -8, -52], max: [-7, 34, -47], name: 'nave' },
+  { min: [7, -8, -52], max: [11.5, 34, -47], name: 'nave' },
 ];

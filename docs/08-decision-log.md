@@ -92,3 +92,17 @@ Feedback after the dressing pass: the cathedral inside was right, but the rest w
 - Whether the cathedral roof is too easy from the gallery is left until it has been played.
 - Ledges at 6.5 m, which only a run-up at about 15 m/s reaches, were asked for and built. Each stands beside a slower, stepped way to the same place.
 
+## Fog and a scripted playtest (30 December 2026)
+
+Asked for: fog changes that are subtle, not sudden; a playtest, and rough routes smoothed without it showing.
+
+- **Fog.** The air used to switch the moment the player crossed a district's edge and settle in about a second. Out of doors it is now the average of the districts within 13 m, so it drifts over a street's length. Enclosed places keep their own air, and a doorway is crossed over about two and a half seconds. The district colours themselves are unchanged.
+- **How it was playtested.** Not by hand. Scripts mapped every open-air standing surface and tried the crossings between neighbours; ran every designed route 60 times with misjudged positions, off aim and late jumps; measured which jump points and speeds work at each wall; and scanned the streets for low edges.
+- **The 6.5 m ledges were out of reach in practice** (they need 15.5 m/s; a slide gives 12.5 m/s). Lowered to 6.05 m, which a run-up straight out of a slide reaches and a plain run-up does not. This changes a height the user asked for; the reason and the numbers are in `10-sandbox.md`.
+- **The guardroom's roof got a firing step** along the wall, because at the new height the walk above was 7 cm out of reach from a standstill.
+- **Dead stops removed.** Sacks, cellar gratings and the cross's steps were a few centimetres too tall to step over and too low to vault.
+- **The chapel roof had no way up.** A knight's tomb now stands against its west wall.
+- **The flight up the north wall is 2 m wide**, was 1.5 m: it was easy to run off its open side.
+- Left alone: the well in front of the market shed (it works as a hop); the offsets between house fronts; everything in the first slice.
+- What scripts cannot judge: kick climbs and the chandelier line under sloppy input, and how any of it feels.
+

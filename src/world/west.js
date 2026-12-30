@@ -307,5 +307,5 @@ export function buildWest(L, rng) {
 }
 
 export const WEST_ZONES = [
-  { min: [REFECTORY.x0, -2, REFECTORY.z0], max: [REFECTORY.x1, REFECTORY.eave, REFECTORY.z1], name: 'hall' },
+  { min: [REFECTORY.x0, -8, REFECTORY.z0], max: [REFECTORY.x1, REFECTORY.eave, REFECTORY.z1], name: 'hall' },
 ];
