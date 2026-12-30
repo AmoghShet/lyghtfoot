@@ -110,7 +110,7 @@ Hopping does not add speed; well-timed hops only keep it. Speed is added by the 
 - A dip on landing, scaled to the fall.
 - The view widens with speed above run speed.
 - A blow landing kicks the view down and shudders it, more for a bigger thing broken.
-- Above 12 m/s (the top of a slide from a run) the motes in the air draw out into faint short streaks, each reaching from the mote back toward the eye: about 4 cm at 12.5 m/s, 13 cm at 15 m/s, 35 cm at 22 m/s. There are no speed lines on the picture.
+- Above 12 m/s (the top of a slide from a run) the motes in the air draw out into faint short streaks, each reaching from the mote back toward the eye: about 7 cm at 12.5 m/s, 20 cm at 15 m/s, 53 cm at 22 m/s. There are no speed lines on the picture.
 
 ## Analog input
 

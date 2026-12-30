@@ -54,12 +54,12 @@ const STREAK_FRAG = /* glsl */ `
 uniform vec3 uFogTint;
 varying float vTail;
 void main() {
-  gl_FragColor = vec4(vec3(0.84, 0.85, 0.76) * uFogTint, 0.32 * (1.0 - vTail));
+  gl_FragColor = vec4(vec3(0.84, 0.85, 0.76) * uFogTint, 0.5 * (1.0 - vTail));
 }
 `;
 
 const STREAK_FROM = 12, STREAK_FULL = 22;    // m/s: where streaks begin (the top of a good slide), and where they are longest
-const STREAK_SECONDS = 0.016;                // the longest streak is this much of the eye's travel
+const STREAK_SECONDS = 0.024;                // the longest streak is this much of the eye's travel
 
 // Returns the motes, and `streak(vx, vy, vz)` to tell them how fast the eye is moving.
 export function createMotes() {

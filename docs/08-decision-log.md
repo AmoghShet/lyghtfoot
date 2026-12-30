@@ -198,4 +198,5 @@ Asked what was missing for level design, the answers were:
 - **How a passage is cut:** `carve()` in `src/world/kit.js` takes a box and a hollow and leaves the solids around it.
 - **The task after this is to grow the map:** in breadth, in depth, and in density of routes and playable space, not of objects.
 - **The ash hole was taken out** the same day, on request: a low hole through the foot of the stack read as a random hole in a wall. The alley is a dead end again and the stack is as it was. The porter's passage stays.
+- **Streaks made more visible**, as asked: half as long again and about half as bright again as the faint version, which puts them between it and the first one.
 
