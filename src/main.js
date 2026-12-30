@@ -62,9 +62,23 @@ const player = new Player(camera, world, street.spawn);
 const sword = new Sword(textures);
 const doors = new Doors(world, street.doors);
 const debris = new Debris(scene, createHeldMaterial(textures.plank));
+// A door is drawn until it breaks; a gate it bars is drawn shut until then and open after.
+function showDoor(door) {
+  door.view.visible = !door.broken;
+  for (const gate of door.releases) {
+    gate.view.visible = !door.broken;
+    gate.openView.visible = door.broken;
+  }
+}
 for (const door of street.doors) {
   door.view = buildMeshes(onSheets(door.mesh, textures.rects), materialFor);
   scene.add(door.view);
+  for (const gate of door.releases) {
+    gate.view = buildMeshes(onSheets(gate.mesh, textures.rects), materialFor);
+    gate.openView = buildMeshes(onSheets(gate.opened, textures.rects), materialFor);
+    scene.add(gate.view, gate.openView);
+  }
+  showDoor(door);
 }
 
 const aim = new THREE.Vector3();
@@ -73,7 +87,7 @@ function strike() {
   const dir = [aim.x, aim.y, aim.z];
   const door = doors.strike([camera.position.x, camera.position.y, camera.position.z], dir, SWORD_REACH);
   if (!door) return;
-  door.view.visible = false;
+  showDoor(door);
   debris.burst(door.brush.min, door.brush.max, dir, player.speed);
   player.jolt();
   input.rumble(0.12, 0.8);
@@ -81,7 +95,7 @@ function strike() {
 
 function restart() {
   doors.restore();
-  for (const door of street.doors) door.view.visible = true;
+  for (const door of street.doors) showDoor(door);
   debris.clear();
 }
 new TouchControls(document.getElementById('touch'), input);

@@ -133,10 +133,27 @@ export class LevelBuilder {
   // A solid that can be taken out of the world while the game runs. It is drawn on its
   // own so it can be hidden, and it never blocks lamp light: light shows around a door.
   door(min, max, style) {
-    const door = { brush: createBrush(boxPlanes(min, max)), surfaces: [], tex: style.tex };
+    const door = { brush: createBrush(boxPlanes(min, max)), surfaces: [], tex: style.tex, releases: [] };
     for (const face of door.brush.faces) this.drawFace(face, style, door.surfaces);
     this.doors.push(door);
     return door;
+  }
+
+  // A gate too strong to break, held shut by a wooden bar across its far side. The bar
+  // is a door like any other (`bar`, from door()); when it breaks, the gate leaves with
+  // it. From the near side the gate itself is what a stroke meets, so the bar cannot be
+  // reached. `open` draws what is seen once the gate stands open.
+  gate(min, max, style, bar, open) {
+    const gate = { brush: createBrush(boxPlanes(min, max)), surfaces: [], opened: [] };
+    for (const face of gate.brush.faces) this.drawFace(face, style, gate.surfaces);
+    if (open) {
+      const all = this.surfaces;
+      this.surfaces = gate.opened;
+      open();
+      this.surfaces = all;
+    }
+    bar.releases.push(gate);
+    return gate;
   }
 
   // Solids added inside `fn` make up a light fitting: drawn and collided with as usual,
@@ -173,15 +190,19 @@ export class LevelBuilder {
       if (!chunks.has(key)) chunks.set(key, new MeshBuilder());
       this.emit(chunks.get(key), surface, light);
     }
-    const doors = this.doors.map((door) => {
+    const meshOf = (surfaces) => {
       const mesh = new MeshBuilder();
-      for (const surface of door.surfaces) this.emit(mesh, surface, light);
-      return { brush: door.brush, mesh, tex: door.tex };
-    });
+      for (const surface of surfaces) this.emit(mesh, surface, light);
+      return mesh;
+    };
+    const doors = this.doors.map((door) => ({
+      brush: door.brush, mesh: meshOf(door.surfaces), tex: door.tex,
+      releases: door.releases.map((gate) => ({ brush: gate.brush, mesh: meshOf(gate.surfaces), opened: meshOf(gate.opened) })),
+    }));
     return {
       chunks: [...chunks.values()],
       doors,
-      brushes: [...this.brushes, ...doors.map((d) => d.brush)],
+      brushes: [...this.brushes, ...doors.flatMap((d) => [d.brush, ...d.releases.map((gate) => gate.brush)])],
       lamps: this.lamps,
       halos: this.halos,
     };

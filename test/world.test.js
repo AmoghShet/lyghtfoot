@@ -53,7 +53,7 @@ const facing = (yaw) => [-Math.sin(yaw), 0, -Math.cos(yaw)];
 // bring it within reach of the way out, it turns to face that wall and holds forward,
 // which is how any edge is pulled up onto.
 const RISE_PER_KICK = 1.4;
-function climbShaft(player, { low, high, door, target, seconds }) {
+function climbShaft(player, { low, high, door, target, seconds, floor = 0 }) {
   let last = 0, final = false, backedOff = false;
   const doorSide = door === low ? -1 : 1;
   const out = doorSide < 0 ? WEST : EAST, across = doorSide < 0 ? EAST : WEST;
@@ -63,7 +63,7 @@ function climbShaft(player, { low, high, door, target, seconds }) {
       last = doorSide;
       final = false;
       const lead = doorSide < 0 ? p.px - low : high - p.px;
-      if (p.py < 1) return { yaw: across, forward: 1, jumpPressed: lead > 0.75 };
+      if (p.py < floor + 1) return { yaw: across, forward: 1, jumpPressed: lead > 0.75 };
       // In a doorway part-way up: back off for a run-up, then jump as the sill ends, so
       // as to reach the far wall while still rising.
       if (!backedOff && lead > -3) return { yaw: out, forward: 1 };
@@ -206,6 +206,40 @@ function climbShaft(player, { low, high, door, target, seconds }) {
 }
 
 {
+  // The wall. The lower walk is open to anyone: a flight goes up from the lane behind
+  // the cathedral. The gallery on top of the curtain is not: the way up is a wall tower,
+  // by kicks. From the gallery a mural stair comes back down to a gate barred on the inside.
+  const p = at(-9.6, 0, -105.2);
+  check('north lane -> flight up the wall -> lower walk (11 m)', reach(p, 6, () => ({ yaw: EAST, forward: 1 }), 11, (pl) => pl.px > 8), where(p));
+
+  const q = at(-78.4, 11, -26);
+  check('west wall tower: lower walk -> gallery by kicks (22 m)', climbShaft(q, { low: -80, high: -76.8, door: -80, target: 22, seconds: 16, floor: 11 }), where(q));
+
+  const outside = at(-78, 11, -61);
+  const blocked = doors.strike(eye(outside), facing(WEST), 2.6);
+  run(outside, 1, () => ({ yaw: WEST, forward: 1 }));
+  const shut = outside.px > -80;
+  const inside = at(-82, 11, -61);
+  const bar = doors.strike(eye(inside), facing(EAST), 2.6);
+  run(inside, 1.5, () => ({ yaw: EAST, forward: 1 }));
+  check('the gate on the walk cannot be struck open; cutting its bar from inside opens it', blocked === null && shut && bar !== null && inside.px > -79.5, where(inside));
+  doors.restore();
+
+  const r = at(-82, 11, -60.6);
+  check('mural stair: gate landing -> gallery (22 m)', reach(r, 6, () => ({ yaw: SOUTH, forward: 1 }), 22, (pl) => pl.pz > -43.6), where(r));
+
+  // The skilled way onto the cathedral: along the hoist stage on the north gallery and
+  // off its end, onto the cathedral's north end, 7 m away.
+  const s2 = at(3, 22, -112.6);
+  let landed = false;
+  run(s2, 4, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: pl.state === 'ground' && pl.pz > -104.4 }), (pl) => {
+    landed = pl.state === 'ground' && pl.pz > -97.4 && pl.py > 16.9;
+    return !landed;
+  });
+  check('north gallery -> leap from the hoist -> the cathedral roof', landed, where(s2));
+}
+
+{
   // From the ridge of the market hall: run down the east slope, drop into a slide once
   // moving, jump from the lip, and land on the arcade terrace across the street. (Sprinting over
   // the ridge instead throws the player clear of the slope, and the speed is never gained.)
@@ -236,7 +270,7 @@ function climbShaft(player, { low, high, door, target, seconds }) {
   // Random play from many places, doors shut and then all broken. Nothing may throw,
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
-    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6]];
+    [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [20, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40]];
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;

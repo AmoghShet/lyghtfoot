@@ -19,8 +19,8 @@ function rayBox(o, d, min, max, pad) {
   return enter <= leave ? enter : Infinity;
 }
 
-// Doors are solids a sword stroke can break. A broken door leaves the collision world;
-// whoever draws it watches `broken`.
+// Doors are solids a sword stroke can break. A broken door leaves the collision world,
+// and so does any gate it was barring; whoever draws them watches `broken`.
 export class Doors {
   constructor(world, doors) {
     this.world = world;
@@ -47,6 +47,7 @@ export class Doors {
     this.world.trace(x, y, z, x + dir[0] * reach, y + dir[1] * reach, z + dir[2] * reach, 0, 0, 0, this.trace);
     if (this.trace.fraction * reach < at - 0.05) return null;
     this.world.remove(hit.brush);
+    for (const gate of hit.releases) this.world.remove(gate.brush);
     hit.broken = true;
     return hit;
   }
@@ -55,6 +56,7 @@ export class Doors {
     for (const door of this.doors) {
       if (!door.broken) continue;
       this.world.add(door.brush);
+      for (const gate of door.releases) this.world.add(gate.brush);
       door.broken = false;
     }
   }

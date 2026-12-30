@@ -1,56 +1,229 @@
-import { wall, windingStairs, span, wallLantern, brazier, crate, paving, ASHLAR, BACKDROP, SLAB, SOOT } from './kit.js';
-import { barrel, banner } from './props.js';
+import { wall, stairs, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
+import { barrel, banner, sacks } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
 
-// The city wall. Inside it runs a walk at the height of the gatehouse top, which makes
-// one circuit of the whole city; outside it a taller curtain, too high to climb from the
-// walk, is what the player cannot get past. Corner towers hold stairs from the street to
-// the walk.
+// The city wall, built as a wall is.
+//
+//   lower walk   4 m wide at the height of the gatehouse top (11 m), open to the city,
+//                one circuit of the whole town; stairs in the corner towers and a flight
+//                up the north wall reach it from the street
+//   curtain      the wall proper, behind the walk, 22 m high
+//   gallery      a roofed walk along the top of the curtain, closed to the outside:
+//                the high circuit. It is reached by the wall towers, which are hollow
+//                and climbed by kicking from wall to wall, and from it anything in the
+//                city can be dropped onto
+//   mural stairs flights inside the thickness of the curtain, from the lower walk to the
+//                gallery. Each is shut at the foot by an iron gate barred from within:
+//                whoever has come round by the gallery can cut the bar, and after that
+//                the stair is open to anyone
 export const CITY = { west: -76, east: 76, north: -106, south: 4 };
-const WALK = 4;            // width of the walk
-const CURTAIN = 4;         // thickness of the outer curtain
-const CURTAIN_TOP = 30;
+const WALK = 4;
+const CURTAIN = 4;
+const UPPER = 22;          // top of the curtain: floor of the gallery
+const PARAPET = 25.4;      // top of the gallery's outer wall
+const EAVE = 24.8;         // the gallery roof at its inner edge
 const TOWER = 10;          // corner tower footprint
 const TOWER_TOP = 16;
 const STAIR = 1.7;         // width of the stair inside a corner tower
+export const WALL_TOWER = { half: 2.5, top: 28, t: 0.8 };
+const FLIGHT = { run: 16.5, landing: 2, d0: 5.3, d1: 6.7, head: 2.8 };
 
 const WALK_STYLE = { ...ASHLAR, faces: { top: { ...SLAB, tint: 0.85 } } };
+const STONE = { ...ASHLAR, tint: 0.74 };
+const CURTAIN_STYLE = { ...STONE, faces: { top: { ...PLANK, tint: 0.62 } } };
+const TIMBER = { ...PLANK, tint: 0.5 };
+const CEILING = { tex: 'rafters', tile: 2, tint: 0.8 };
+
+// One side of the wall in its own terms: `a` runs along it, `d` is the distance out from
+// the face the city sees (0 to 4 the lower walk, 4 to 8 the curtain).
+function side(axis, face, out) {
+  const at = (a, d, y) => (axis === 'z' ? [face + out * d, y, a] : [a, y, face + out * d]);
+  const corners = ([a0, a1], [d0, d1], [y0, y1]) => {
+    const p = at(a0, d0, y0), q = at(a1, d1, y1);
+    return [[Math.min(p[0], q[0]), y0, Math.min(p[2], q[2])], [Math.max(p[0], q[0]), y1, Math.max(p[2], q[2])]];
+  };
+  return {
+    axis, face, out, at, corners,
+    across: axis === 'z' ? 'x' : 'z',
+    outward: `${out > 0 ? '+' : '-'}${axis === 'z' ? 'x' : 'z'}`,
+    along: `+${axis}`,
+    d: (d) => face + out * d,
+    box: (L, a, d, y, style) => L.box(...corners(a, d, y), style),
+    trim: (L, a, d, y, style) => L.trimBox(...corners(a, d, y), style),
+    // A lantern on a face at distance `d` out; `look` is -1 where that face looks toward
+    // the city and 1 where it looks away from it.
+    lantern: (L, a, d, y, options, look = -1) => {
+      const [x, , z] = at(a, d, y);
+      wallLantern(L, x, y, z, axis === 'z' ? look * out : 0, axis === 'z' ? 0 : look * out, options);
+    },
+  };
+}
+
+// The roofed gallery along the top of a run of curtain: an outer wall with loops, posts
+// along the open inner edge, a roof that falls toward the city.
+function gallery(L, f, [a0, a1], posts = [a0, a1]) {
+  f.box(L, [a0, a1], [7, 8], [UPPER, PARAPET], STONE);
+  const [min, max] = f.corners([a0 - 0.3, a1 + 0.3], [3.7, 8.3], [0, 1]);
+  L.solid(slopePlanes({ min: [min[0], min[2]], max: [max[0], max[2]], low: EAVE, high: 26.2, rises: f.outward, thick: 0.3 }),
+    { ...SLATE, faces: { slope: SLATE, bottom: CEILING } });
+  for (let a = Math.ceil((posts[0] + 2) / 6) * 6; a < posts[1] - 2; a += 6) f.box(L, [a - 0.15, a + 0.15], [4, 4.3], [UPPER, EAVE], TIMBER);
+  for (let a = Math.ceil((a0 + 4) / 12) * 12; a < a1 - 4; a += 12) {
+    picture(L, 'stoneSlit', { axis: f.axis, at: f.d(6.97), c: a, y0: UPPER, w: 3.4, h: 3.4, out: -f.out, tint: 0.74 });
+  }
+  for (let a = Math.ceil((a0 + 10) / 36) * 36; a < a1 - 6; a += 36) f.lantern(L, a + 5, 7, UPPER + 2, { radius: 8, color: CANDLE_LIGHT });
+}
+
+// A wall tower astride the walk and the curtain. The lower walk passes through it under
+// two arches; above them it is one shaft, 3.4 m by 3.2 m, up to the gallery floor, where
+// the tower's upper room opens onto the gallery on both sides and, by a window, onto
+// the city.
+function wallTower(L, f, c) {
+  const { half, top, t } = WALL_TOWER;
+  const stone = { ...ASHLAR, tint: 0.9, faces: { top: null } };
+  const d = (v) => f.d(v), [in0, in1] = span(d(t), d(4)), [up0, up1] = span(d(t), d(8 - t));
+  wall(L, { axis: f.axis, at: d(t / 2), from: c - half, to: c + half, y0: GATE_TOP, y1: top, thick: t, style: stone,
+    openings: [{ at: c, w: 1.4, y0: UPPER + 1, y1: UPPER + 3.8, arch: true }] });
+  for (const e of [c - half + t / 2, c + half - t / 2]) {
+    wall(L, { axis: f.across, at: e, from: in0, to: in1, y0: GATE_TOP, y1: UPPER, thick: t, style: stone,
+      openings: [{ at: d(2.4), w: 2.2, y0: GATE_TOP, y1: GATE_TOP + 3.4, arch: true }] });
+    wall(L, { axis: f.across, at: e, from: up0, to: up1, y0: UPPER, y1: top, thick: t, style: stone,
+      openings: [{ at: d(5.5), w: 2, y0: UPPER, y1: UPPER + 3.2, arch: true }] });
+  }
+  f.box(L, [c - half, c + half], [8 - t, 8], [UPPER, top], stone);
+  f.box(L, [c - half, c + half], [0, 8], [top, top + 0.4], { ...ASHLAR, tint: 0.9, faces: { bottom: CEILING } });
+  const [min, max] = f.corners([c - half - 0.3, c + half + 0.3], [-0.3, 8.3], [0, 1]);
+  L.gable({ x0: min[0], x1: max[0], z0: min[2], z1: max[2], y0: top + 0.4, ridge: top + 4, axis: f.across },
+    { ...SLATE, faces: { bottom: SOOT, north: stone, south: stone, east: stone, west: stone } });
+  for (const y of [15.5, 19.5]) f.lantern(L, c, t, y, { radius: 7 }, 1);
+  f.lantern(L, c + 1, t, UPPER + 2.4, { radius: 8, color: CANDLE_LIGHT }, 1);
+  // The watch's things in the upper room.
+  const [bx, , bz] = f.at(c - 1.2, 6.5, 0);
+  barrel(L, bx, bz, UPPER);
+  const [sx, , sz] = f.at(c + 1.1, 6.4, 0);
+  sacks(L, sx, sz, 0.3, UPPER);
+  // Lit windows and loops on the face the city sees.
+  picture(L, 'stoneSlit', { axis: f.axis, at: d(-0.02), c, y0: 15, w: 3.4, h: 3.4, out: -f.out, tint: 0.9 });
+}
+
+// A run of curtain with a stair inside its thickness: from a gated doorway on the lower
+// walk at `a0`, up toward +a, to the gallery floor.
+function muralStair(L, f, a0) {
+  const { run, landing, d0, d1, head } = FLIGHT;
+  const a1 = a0 + run, foot = a0 - landing;
+  f.box(L, [foot, a1], [d1, 8], [0, UPPER], CURTAIN_STYLE);
+  f.box(L, [a0, a1], [4, d0], [0, UPPER], CURTAIN_STYLE);
+  f.box(L, [foot, a0], [4, d1], [0, GATE_TOP], { ...STONE, faces: { top: { ...SLAB, tint: 0.6 } } });
+  f.box(L, [foot, a0], [4, d1], [GATE_TOP + head, UPPER], CURTAIN_STYLE);
+  const [min, max] = f.corners([a0, a1], [d0, d1], [0, 1]);
+  const flight = { min: [min[0], min[2]], max: [max[0], max[2]], rises: f.along };
+  stairs(L, { ...flight, low: GATE_TOP, high: UPPER, base: 0, style: { ...ASHLAR, tint: 0.8 } });
+  // The roof of the stair: everything above a line `head` over the treads, up to the
+  // gallery floor. Past where that line meets the floor the stair is open to the gallery.
+  const [incline, ...sides] = slopePlanes({ ...flight, low: GATE_TOP + head, high: UPPER + head, base: 0 }).slice(0, 5);
+  L.solid([{ n: incline.n.map((v) => -v), d: -incline.d }, { n: [0, 1, 0], d: UPPER }, ...sides], CURTAIN_STYLE);
+
+  // The gate on the walk, and the bar behind it.
+  const [bMin, bMax] = f.corners([foot, a0], [4.7, 4.9], [GATE_TOP + 1.3, GATE_TOP + 1.6]);
+  const bar = L.door(bMin, bMax, { ...PLANK, tint: 0.8 });
+  const [gMin, gMax] = f.corners([foot, a0], [4.02, 4.16], [GATE_TOP, GATE_TOP + head]);
+  L.gate(gMin, gMax, { tex: 'ironGate', fit: true }, bar, () => {
+    // Open, its two leaves stand back against the sides of the doorway.
+    for (const [a, turn] of [[foot + 0.04, 1], [a0 - 0.04, -1]]) {
+      const p = (dd, y) => f.at(a, dd, y);
+      const corners = turn * f.out > 0 ? [p(4.1, GATE_TOP), p(5.1, GATE_TOP), p(5.1, GATE_TOP + head), p(4.1, GATE_TOP + head)]
+        : [p(5.1, GATE_TOP), p(4.1, GATE_TOP), p(4.1, GATE_TOP + head), p(5.1, GATE_TOP + head)];
+      L.quad('ironGate', ...corners, undefined, 0.8);
+    }
+  });
+  f.lantern(L, a0 + 1, d1, GATE_TOP + 2.2, { radius: 6, color: CANDLE_LIGHT });
+  f.lantern(L, a0 + 9, d1, GATE_TOP + 8.2, { radius: 6, color: CANDLE_LIGHT });
+}
+
+// Piers along a face of the wall that a lane runs under, with a blind arch and the
+// city's colours between them.
+function arcade(L, f, piers) {
+  for (const a of piers) f.box(L, [a - 0.6, a + 0.6], [-0.7, 0], [0, GATE_TOP - 0.6], { ...ASHLAR, tint: 1.04 });
+  for (let i = 0; i < piers.length - 1; i++) {
+    const a0 = piers[i] + 0.6, a1 = piers[i + 1] - 0.6, w = a1 - a0;
+    if (w > 12) continue;
+    picture(L, 'archStone', { axis: f.axis, at: f.d(-0.03), c: (a0 + a1) / 2, y0: GATE_TOP - 0.8 - w * 0.6, w, h: w * 0.6, out: -f.out, tint: 0.92 });
+    if (i % 2 === 0) banner(L, { axis: f.axis, at: f.d(0), c: (a0 + a1) / 2, top: 6.4, w: 1.3, out: -f.out });
+  }
+}
 
 export function buildPerimeter(L) {
   const { west, east, north, south } = CITY;
-  const w0 = west - WALK, e1 = east + WALK, n0 = north - WALK, s1 = south + WALK;
+  const W = side('z', west, -1), E = side('z', east, 1), N = side('x', north, -1), S = side('x', south, 1);
+  const towers = [[W, -26], [E, -62], [N, -34], [N, 34]];
+  const flights = [[W, -60], [E, -28]];
+  const runs = [
+    [W, [north - 8, south + 4], [north, south]], [E, [north - 8, south + 4], [north, south]],
+    [N, [west - 4, east + 4], [west - 4, east + 4]],
+    [S, [west - 8, -BLOCK_BACK], [west - 4, -BLOCK_BACK]], [S, [BLOCK_BACK, east + 8], [BLOCK_BACK, east + 4]],
+  ];
 
-  // South: the gatehouse line carried on to both corners.
-  L.box([w0, 0, south], [-BLOCK_BACK, GATE_TOP, s1], WALK_STYLE);
-  L.box([BLOCK_BACK, 0, south], [e1, GATE_TOP, s1], WALK_STYLE);
-  L.box([w0 - CURTAIN, 0, s1], [-BLOCK_BACK, CURTAIN_TOP, s1 + CURTAIN], BACKDROP);
-  L.box([BLOCK_BACK, 0, s1], [e1 + CURTAIN, CURTAIN_TOP, s1 + CURTAIN], BACKDROP);
-  // West and east.
-  L.box([w0, 0, north], [west, GATE_TOP, south], WALK_STYLE);
-  L.box([east, 0, north], [e1, GATE_TOP, south], WALK_STYLE);
-  L.box([w0 - CURTAIN, 0, n0 - CURTAIN], [w0, CURTAIN_TOP, s1], BACKDROP);
-  L.box([e1, 0, n0 - CURTAIN], [e1 + CURTAIN, CURTAIN_TOP, s1], BACKDROP);
-  // North.
-  L.box([w0, 0, n0], [e1, GATE_TOP, north], WALK_STYLE);
-  L.box([w0, 0, n0 - CURTAIN], [e1, CURTAIN_TOP, n0], BACKDROP);
-
-  // The watch's fires along the walk, their stores beside them, and the city's colours
-  // on the wall where the lanes run under it.
-  for (const z of [-22, -52, -82]) {
-    brazier(L, w0 + 0.5, z, GATE_TOP);
-    brazier(L, e1 - 0.5, z + 14, GATE_TOP);
+  for (const [f, curtain, walk] of runs) {
+    f.box(L, walk, [0, WALK], [0, GATE_TOP], WALK_STYLE);
+    // The curtain, in stretches between the mural stairs; the gallery, between the towers.
+    const stairsHere = flights.filter(([g]) => g === f).map(([, a0]) => [a0 - FLIGHT.landing, a0 + FLIGHT.run]).sort((p, q) => p[0] - q[0]);
+    let from = curtain[0];
+    for (const [s0, s1] of stairsHere) {
+      f.box(L, [from, s0], [WALK, WALK + CURTAIN], [0, UPPER], CURTAIN_STYLE);
+      from = s1;
+    }
+    f.box(L, [from, curtain[1]], [WALK, WALK + CURTAIN], [0, UPPER], CURTAIN_STYLE);
+    const towersHere = towers.filter(([g]) => g === f).map(([, c]) => c).sort((p, q) => p - q);
+    from = curtain[0];
+    for (const c of towersHere) {
+      gallery(L, f, [from, c - WALL_TOWER.half], [Math.max(from, walk[0]), c - WALL_TOWER.half]);
+      from = c + WALL_TOWER.half;
+    }
+    gallery(L, f, [from, curtain[1]], [from, Math.min(curtain[1], walk[1])]);
+    // A course under the gallery, and loops in the curtain's face.
+    f.trim(L, [walk[0], walk[1]], [3.88, 4], [UPPER - 0.9, UPPER - 0.5], { ...ASHLAR, tint: 0.95 });
+    for (let a = Math.ceil((walk[0] + 6) / 16) * 16; a < walk[1] - 6; a += 16) {
+      if (towersHere.some((c) => Math.abs(c - a) < 5) || stairsHere.some(([s0]) => a > s0 - 2 && a < s0 + 4)) continue;
+      picture(L, 'stoneSlit', { axis: f.axis, at: f.d(3.97), c: a, y0: 15, w: 3.4, h: 3.4, out: -f.out, tint: 0.74 });
+    }
   }
-  for (const x of [-48, -16, 16, 48]) brazier(L, x, n0 + 0.5, GATE_TOP);
-  crate(L, w0 + 0.7, -36, 1.0, 0.2, GATE_TOP);
-  barrel(L, w0 + 0.6, -37.4, GATE_TOP);
-  crate(L, e1 - 0.7, -60, 1.0, 0.4, GATE_TOP);
-  barrel(L, 30, n0 + 0.6, GATE_TOP);
-  barrel(L, 30.9, n0 + 0.7, GATE_TOP);
-  crate(L, -32, n0 + 0.7, 1.0, 0.1, GATE_TOP);
-  for (const x of [-56, -36, 36, 56]) banner(L, { axis: 'x', at: north, c: x, top: 9.6, w: 1.4, out: 1 });
-  for (const x of [-46, -26, 26, 46, 62]) L.box([x - 0.6, 0, north], [x + 0.6, GATE_TOP - 0.6, north + 0.7], { ...ASHLAR, tint: 1.04 });
+  for (const [f, c] of towers) wallTower(L, f, c);
+  for (const [f, a0] of flights) muralStair(L, f, a0);
+  // The gallery's outer wall carried round the corners.
+  for (const x of [[west - 8, west - 4], [east + 4, east + 8]]) {
+    L.box([x[0], UPPER, north - 8], [x[1], PARAPET, north - 7], STONE);
+  }
+  L.box([west - 8, UPPER, south + 4], [west - 7, PARAPET, south + 8], STONE);
+  L.box([east + 7, UPPER, south + 4], [east + 8, PARAPET, south + 8], STONE);
 
-  // Corner towers: hollow, with stairs winding from the street up to the walk.
+  // The hoist: a timber stage run out from the north gallery over the lower walk, where
+  // stores are swung up from the lane. It points at the cathedral's north end.
+  N.box(L, [1.8, 4.2], [-2.4, 4], [UPPER - 0.3, UPPER], { ...TIMBER, faces: { top: { ...PLANK, tint: 0.7 }, bottom: CEILING } });
+  for (const a of [1.9, 4.1]) N.trim(L, [a - 0.08, a + 0.08], [-2.3, -2.14], [UPPER, UPPER + 2.6], TIMBER);
+  N.trim(L, [1.9, 4.1], [-2.3, -2.14], [UPPER + 2.44, UPPER + 2.6], TIMBER);
+  N.trim(L, [2.97, 3.03], [-2.25, -2.19], [GATE_TOP + 2, UPPER + 2.44], { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] });
+  crate(L, 3, north + 2.2, 0.9, 0.3, GATE_TOP + 1.1);
+
+  // An open flight up the north wall from the lane behind the cathedral.
+  stairs(L, { min: [-8.25, north], max: [8.25, north + 1.5], low: 0, high: GATE_TOP, rises: '+x', base: 0, style: { ...ASHLAR, tint: 0.92 } });
+  arcade(L, N, [-64, -54, -42, -30, -18]);
+  arcade(L, N, [18, 30, 42, 54, 64]);
+  arcade(L, S, [-64, -54, -42, -30, -18]);
+  arcade(L, S, [18, 30, 42, 54, 64]);
+
+  // The watch's fires along the lower walk, and their stores.
+  for (const z of [-22, -52, -82]) {
+    brazier(L, west - 3.5, z + 8, GATE_TOP);
+    brazier(L, east + 3.5, z + 14, GATE_TOP);
+  }
+  for (const x of [-56, -16, 16, 56]) brazier(L, x, north - 3.5, GATE_TOP);
+  crate(L, west - 3.3, -36, 1.0, 0.2, GATE_TOP);
+  barrel(L, west - 3.4, -37.4, GATE_TOP);
+  crate(L, east + 3.3, -50, 1.0, 0.4, GATE_TOP);
+  barrel(L, 24, north - 3.4, GATE_TOP);
+  barrel(L, 24.9, north - 3.3, GATE_TOP);
+  crate(L, -24, north - 3.3, 1.0, 0.1, GATE_TOP);
+
+  // Corner towers: hollow, with stairs winding from the street up to the lower walk.
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const [x0, x1] = span(sx > 0 ? east : west, (sx > 0 ? east : west) - sx * TOWER);
@@ -72,7 +245,8 @@ export function buildPerimeter(L) {
         openings: [{ at: landZ, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6, arch: true }] });
       wall(L, { axis: 'x', at: outZ, from: x0, to: x1, y0: 0, y1: TOWER_TOP, thick: t, style: stone,
         openings: [{ at: landX, w: STAIR - 0.1, y0: GATE_TOP, y1: GATE_TOP + 2.6, arch: true }] });
-      L.box([x0, TOWER_TOP - 0.4, z0], [x1, TOWER_TOP, z1], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
+      L.box([x0, TOWER_TOP - 0.4, z0], [x1, TOWER_TOP, z1], { ...ASHLAR, faces: { bottom: SOOT, top: null } });
+      L.pyramid([xc, zc], TOWER / 2 + 0.3, TOWER_TOP, 7, SLATE);
       paving(L, 'slab', [x0 + t, z0 + t], [x1 - t, z1 - t], 3, 0.7);
       const start = sz > 0 ? (sx < 0 ? 0 : 1) : (sx > 0 ? 2 : 3);
       windingStairs(L, { min: [x0 + t, z0 + t], max: [x1 - t, z1 - t], y0: 0, y1: GATE_TOP, width: STAIR, rise: GATE_TOP / 4, start, style: { ...ASHLAR, tint: 0.9 } });

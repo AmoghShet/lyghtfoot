@@ -315,12 +315,37 @@ function bell() {
   return c;
 }
 
+// An iron-bound gate: plates, rivets and a barred squint. Nothing a sword gets through.
+function ironGate() {
+  const rng = mulberry32(8281);
+  const [c, g] = canvas(64, 96);
+  g.fillStyle = rgb(IRON, 0.85);
+  g.fillRect(0, 0, 64, 96);
+  wash(g, rng, 0, 0, 64, 96, 26, 1.8);
+  g.fillStyle = rgb(INK);
+  g.fillRect(31, 0, 2, 96);
+  for (const y of [0, 24, 48, 72, 95]) g.fillRect(0, y, 64, 1);
+  g.fillRect(0, 0, 1, 96);
+  g.fillRect(63, 0, 1, 96);
+  g.fillStyle = rgb(STONE_DARK, 0.9);
+  for (let y = 4; y < 96; y += 8) {
+    for (const x of [3, 27, 35, 59]) g.fillRect(x, y, 2, 2);
+  }
+  g.fillStyle = rgb(INK);
+  g.fillRect(10, 30, 12, 12);
+  g.fillStyle = rgb(STONE_DARK, 0.8);
+  for (const x of [13, 17]) g.fillRect(x, 30, 1, 12);
+  g.fillStyle = rgba(BONE, 0.14);
+  for (const y of [1, 25, 49, 73]) g.fillRect(1, y, 62, 1);
+  return c;
+}
+
 export function propPictures() {
   return {
     doorLeaf: doorLeaf(), barrelSide: barrelSide(), barrelTop: barrelTop(), sack: sack(),
     goodsFood: goods(8251, 'food'), goodsWares: goods(8263, 'wares'),
     signBoot: sign('boot'), signLoaf: sign('loaf'), signFish: sign('fish'), signKey: sign('key'), signBottle: sign('bottle'),
     laundry: laundry(), deadTree: deadTree(), railing: railing(),
-    headstone: headstone(8269), headstoneOld: headstone(8273), toolRack: toolRack(), bell: bell(),
+    headstone: headstone(8269), headstoneOld: headstone(8273), toolRack: toolRack(), bell: bell(), ironGate: ironGate(),
   };
 }
