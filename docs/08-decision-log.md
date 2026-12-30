@@ -181,3 +181,13 @@ Asked for: "some sense of speed slightly": a few speed lines at the ends of the 
 - **Jump always means jump.** A second press of jump on the way to a wall kicks off it, even where holding forward alone would have climbed (at a 3.2 m shed: on top with forward alone, 3 m back on the ground with the press). Making the press give way to a climb in reach was proposed and turned down: there are places where a kick is wanted with a ledge in reach, and one key should mean one thing. Climbing is forward, without jump.
 - **Streaks begin at 12 m/s**, as asked, so the top of a slide shows a hint. They come in on a square root: a straight ramp from 12 would draw one pixel at a slide's 12.5 m/s.
 
+## What the city is for (31 December 2026)
+
+Asked what was missing for level design, the answers were:
+
+- **Purpose:** a sandbox for self-expression, a playground to explore. No objective yet.
+- **Standard:** the city as it stands, a few rough edges aside, is the minimum for anything new: a floor, not a ceiling. It looks good as it is.
+- **Speed:** chaining moves should build speed. The proposal on file is the "body limit" in `research/skill-expression-sandbox.md`; not built.
+- **Hidden links between districts:** more of them, as subtle as the one there is; not obvious or gamey.
+- **Bloodborne is a main inspiration.** The report on how its city connects was already written; no new research was started.
+

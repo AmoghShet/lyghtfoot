@@ -53,6 +53,12 @@ The slice was a proof of concept. It has since grown into a larger sandbox meant
 - **Dense.** Many routes through the same space at different heights, linked to one another.
 - **For every skill level.** A newcomer can get around; a skilled player can do things a newcomer cannot.
 - **Same atmosphere.** The fog, palette and districts of the slice carry over.
-- **No objective.** It tests movement and level-design ideas, nothing else.
+- **No objective.** It is a sandbox for self-expression and a playground to explore; nothing in it asks to be done.
+
+Set on 31 December 2026:
+
+- **The city as it stands is the floor.** Anything new is at least as well made as what is there now: sized for what it is, furnished, and composed. It is a minimum, not a target.
+- **Bloodborne is a main inspiration** for how the city connects and how it feels to find a way through it. What is taken is in `research/bloodborne-level-design.md`: stacked ground, loops closed by one vertical move, places seen before they are reached, links hidden in fog. Nothing of its names, art or layouts.
+- **More hidden links between districts**, each as quiet as the one there is (the cathedral crypt to the graveyard chapel): found by going and looking, never signposted, never a thing that reads as a game's shortcut.
 
 Its design is recorded in [10-sandbox.md](10-sandbox.md) once the research it rests on is in.

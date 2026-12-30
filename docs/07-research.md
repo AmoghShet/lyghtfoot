@@ -1,6 +1,6 @@
 # Research summary
 
-Two research reports sit behind the design so far. The full texts, with sources and a note on how sure each claim is, are in `research/`.
+Thirteen research reports sit behind the design so far. The full texts, with sources and a note on how sure each claim is, are in `research/`. Read the list there before deciding that something has not been looked into.
 
 ## Movement references (`research/movement-references.md`)
 
@@ -38,6 +38,15 @@ Each is one topic, written by a separate research session. Every claim in them i
 | `mobile-touch-controls.md` | Button sizes and places; let the thumb on Jump keep steering; stick dead zone and following base; what a phone browser allows a page (no full screen on iPhone). |
 | `parkour-control-schemes.md` | Movement games put jump on a shoulder so the right thumb stays on the stick; right shoulder here, because slide is held on the left. Restart should ask twice. Which settings matter most. |
 | `web-performance.md` | At this size the costs are shading and collision, not triangles; skip the alpha test on opaque surfaces; a collision grid; per-surface lamp lists; what is not worth doing. |
+
+## What towns and walls were really like
+
+Two reports give real sizes and what stood where, so that plain boxes read as a town:
+
+| Report | What is in it |
+|---|---|
+| `gothic-town-reference.md` | Street, lane, plot, storey, square, canal and bridge sizes with named examples; what filled a market square and crowded a church's flanks; the ten cheapest additions that make rows of boxes read as a Gothic town. |
+| `fortification-reference.md` | Curtain walls, wall towers, gatehouses and what leaned against a town wall in peacetime, with sizes; where a person moves through a wall. |
 
 ## What was taken from it
 
