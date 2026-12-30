@@ -4,18 +4,18 @@ import { CATHEDRAL_Z } from './core.js';
 // The cathedral, front at z = CATHEDRAL_Z facing the plaza, running north to z = -97.
 //
 //   across (x)   nave -6..6 | arcade walls 6..7 | aisles 7..12.2 | outer walls 12.2..13
-//   heights      aisle floor 0, galleries over the aisles and across the south end at 6,
+//   heights      aisle floor 0, galleries over the aisles and across the south end at 5.6,
 //                aisle roofs 9.5..10.5 outside, roof beams 12.6, wall passage 12.6,
 //                nave eave 17, ridge 24.5, towers 34
 //
 // Ways up, easiest first: stairs in each aisle to the galleries; out of a gallery window
 // onto a buttress and up to the aisle roof; the hollow towers, climbed by kicking from
-// wall to wall, with doorways at 6 (gallery), 12.6 (the passage across the front, which
+// wall to wall, with doorways at 5.6 (gallery), 12.6 (the passage across the front, which
 // opens onto the roof beams), 17.6 (east tower only: the nave roof) and 26 (west tower
 // only: the belfry windows). The nave roof has no easy way: it is the towers or a jump
 // round a tower from the plaza roofs.
 export const NAVE = { x: 6, wallX: 7, aisleX: 12.2, outerX: 13, south: -52, north: -96, eave: 17, ridge: 24.5 };
-const GALLERY = 6;
+const GALLERY = 5.6;
 const BEAMS = 12.6;
 const AISLE_EAVE = 9.5;
 const BAYS = [-55, -61, -67, -73, -79, -85];          // centres of the arcade openings
@@ -43,10 +43,10 @@ function front(L) {
   }
   L.box([-7, 7, z0], [7, BEAMS, z1], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.6 } } });
   // The passage inside the wall, tower to tower, with two windows onto the roof beams.
-  L.box([-7, BEAMS, z1 - 1.5], [7, 15, z1], { ...ASHLAR, faces: { north: DARK, top: null, bottom: null } });
-  wall(L, { axis: 'x', at: z0 + 0.5, from: -7, to: 7, y0: BEAMS, y1: 15, thick: 1, style: DARK,
+  L.box([-7, BEAMS, z1 - 1.5], [7, 16, z1], { ...ASHLAR, faces: { north: DARK, top: null, bottom: null } });
+  wall(L, { axis: 'x', at: z0 + 0.5, from: -7, to: 7, y0: BEAMS, y1: 16, thick: 1, style: DARK,
     openings: [{ at: -4, w: 1.4, y0: BEAMS, y1: 14.8 }, { at: 4, w: 1.4, y0: BEAMS, y1: 14.8 }] });
-  L.box([-7, 15, z0], [7, NAVE.eave, z1], { ...ASHLAR, faces: { bottom: SOOT, top: null } });
+  L.box([-7, 16, z0], [7, NAVE.eave, z1], { ...ASHLAR, faces: { bottom: SOOT, top: null } });
   wallLantern(L, 0, 14, z1 - 1.5, 0, -1, { radius: 7 });
 
   // Double door, and the fixed boards above it behind the arch.
@@ -68,7 +68,8 @@ function front(L) {
 }
 
 // A hollow tower: four walls round a shaft 3.3 m by 3.8 m, climbed by kicking between
-// them. Every doorway's sill is the top of the wall below it, so it can be pulled up onto.
+// them. Every doorway's sill is the top of the wall below it, so it can be pulled up onto,
+// and the doorways are tall, so a climber arriving a little high still passes through.
 function tower(L, side) {
   const { z0, z1, top, t } = TOWER;
   const [x0, x1] = span(side * TOWER.x0, side * TOWER.x1);
@@ -78,10 +79,11 @@ function tower(L, side) {
 
   const north = [
     { at: xc, w: 1.5, y0: 0, y1: 2.6, door: side < 0 },
-    { at: xc, w: 1.5, y0: GALLERY, y1: GALLERY + 2.4 },
+    { at: xc, w: 1.5, y0: GALLERY, y1: GALLERY + 3.2 },
   ];
-  const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 14.8 }];
-  if (side > 0) toNave.push({ at: zc, w: 1.5, y0: 17.6, y1: 19.9 });
+  const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 15.8 }];
+  // Directly above the passage doorway, which then serves as a rest half-way up.
+  if (side > 0) toNave.push({ at: zc - 0.75, w: 1.5, y0: 17.6, y1: 20.8 });
   const south = [], away = [];
   if (side < 0) {
     south.push({ at: xc, w: 2, y0: 26, y1: 30 });
@@ -121,7 +123,7 @@ function body(L) {
   for (const side of [-1, 1]) {
     const face = side > 0 ? 'east' : 'west';
     // Arcade wall: arches at the floor, gallery openings above, clerestory to the eave.
-    const arches = BAYS.map((z) => ({ at: z, w: 4.4, y0: 0, y1: 5 }));
+    const arches = BAYS.map((z) => ({ at: z, w: 4.4, y0: 0, y1: 4.6 }));
     const openings = BAYS.map((z) => ({ at: z, w: 4.4, y0: GALLERY, y1: 9 }));
     const choir = [{ at: -92, w: 2, y0: 0, y1: 3 }, { at: -92, w: 2, y0: GALLERY, y1: 8.6 }];
     wall(L, { axis: 'z', at: side * 6.5, from: north, to: south, y0: 0, y1: eave, thick: 1, style: { ...ASHLAR, faces: { top: null } },
@@ -140,10 +142,10 @@ function body(L) {
     const high = [-64, -82].map((z) => ({ at: z, w: 1.4, y0: GALLERY + 0.9, y1: 8.8 }));
     wall(L, { axis: 'z', at: side * 12.6, from: north, to: south, y0: 0, y1: AISLE_EAVE, thick: 0.8,
       style: { ...DARK, faces: { [face]: ASHLAR, top: null } },
-      openings: [...low, ...high, { at: -73, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+      openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 2.8, door: true }] });
     for (const z of PIERS) {
       const [b0, b1] = span(side * 13, side * 14.2);
-      L.box([b0, 0, z - 0.6], [b1, 8, z + 0.6], { ...ASHLAR, tint: 1.04 });
+      L.box([b0, 0, z - 0.6], [b1, 7.8, z + 0.6], { ...ASHLAR, tint: 1.04 });
     }
 
     // Gallery floor over the aisle, with the stair coming up through it.
@@ -165,8 +167,10 @@ function body(L) {
     wallLantern(L, side * 7, GALLERY + 2.2, -82, side, 0, { radius: 7, color: CANDLE_LIGHT });
   }
 
-  // Gallery across the south end, joining the two sides above the entrance.
+  // Gallery across the south end, joining the two sides above the entrance. The two
+  // piers under its edge are flush with it: a wall to run up from the nave floor.
   L.box([-6, GALLERY - 0.4, south - 4], [6, GALLERY, south], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
+  for (const x of [-4.6, 3.4]) L.box([x, 0, south - 4], [x + 1.2, GALLERY - 0.4, south - 3.2], DARK);
 
   // Roof beams: one across at every pier line, and two running the length of the nave
   // from the windows of the wall passage.

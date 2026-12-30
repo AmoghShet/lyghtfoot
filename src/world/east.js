@@ -32,11 +32,18 @@ function canal(L) {
     L.box([x0, -0.5, z], [x1, 0, z + 4], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
     for (const zp of [z, z + 3.6]) L.box([x0, 0, zp], [x1, 0.5, zp + 0.4], { ...ASHLAR, tint: 1.05 });
   }
-  L.box([x0, 0.3, -47.3], [x1, 0.9, -46.7], IRONWORK);
+  L.box([x0, 0.3, -80.3], [x1, 0.9, -79.7], IRONWORK);
+  // The water gate: a wall straight across the canal, an arch over each quay. Its south
+  // face is a wall run from quay to quay; its top is a way across at 9 m.
+  const gate = { ...ASHLAR, tint: 0.9, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } };
+  L.box([x0 - 0.5, -0.5, -40.75], [x1 + 0.5, 9, -39.25], gate);
+  L.box([x0 - 6, 3.4, -40.75], [x0 - 0.5, 9, -39.25], gate);
+  L.box([x0 - 6, 0, -40.75], [x0 - 4.5, 3.4, -39.25], gate);
+  L.box([x1 + 0.5, 3.4, -40.75], [x1 + 3, 9, -39.25], gate);
 
   // Barges aground on the mud, and two banks of silt to launch from.
   const hull = { ...PLANK, tint: 0.5 };
-  for (const [x, z] of [[59, -14], [63, -40], [59.5, -60], [62.5, -86]]) L.box([x - 1.5, floor, z - 4], [x + 1.5, floor + 1.3, z + 4], hull);
+  for (const [x, z] of [[59, -14], [63, -47], [59.5, -62], [62.5, -90]]) L.box([x - 1.5, floor, z - 4], [x + 1.5, floor + 1.3, z + 4], hull);
   ramp(L, { min: [x0, -34], max: [x1, -29], low: floor, high: floor + 1.6, rises: '+z', base: floor - 1 }, MUD);
   ramp(L, { min: [x0, -57], max: [x1, -52], low: floor, high: floor + 1.6, rises: '-z', base: floor - 1 }, MUD);
   wallLantern(L, x0, -1.2, -24, 1, 0, { radius: 9 });
@@ -55,7 +62,7 @@ function foundry(L) {
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
     openings: [...high([30, 46]), { at: 37.2, w: 1.6, y0: 0, y1: 4, door: true }, { at: 38.8, w: 1.6, y0: 0, y1: 4, door: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
-    openings: [...high([30, 46]), { at: 48, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+    openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 2.8, door: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -44, w: 1.6, y0: walk, y1: walk + 2.4 }] });
@@ -90,7 +97,7 @@ function foundry(L) {
   const f = FLUE;
   const stack = { ...BRICK, tint: 0.75 };
   wall(L, { axis: 'z', at: f.x0 + f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack,
-    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -60, w: 1.6, y0: eave + 0.6, y1: eave + 3 }] });
+    openings: [{ at: -60, w: 1.6, y0: 0, y1: 2.4 }, { at: -60, w: 1.6, y0: eave, y1: eave + 3.8 }] });
   wall(L, { axis: 'z', at: f.x1 - f.t / 2, from: f.z0, to: f.z1, y0: 0, y1: f.top, thick: f.t, style: stack });
   wall(L, { axis: 'x', at: f.z0 + f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
   wall(L, { axis: 'x', at: f.z1 - f.t / 2, from: f.x0 + f.t, to: f.x1 - f.t, y0: 0, y1: f.top, thick: f.t, style: stack });
@@ -146,7 +153,7 @@ function store(L) {
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
     openings: [{ at: 40.2, w: 1.2, y0: 0, y1: 3, door: true }, { at: 41.4, w: 1.2, y0: 0, y1: 3, door: true }, { at: 48.5, w: 1.6, y0: 3, y1: 5.4 }] });
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
-    openings: [{ at: 48, w: 1.6, y0: 0, y1: 2.6, door: true }, { at: 41, w: 1.4, y0: 1.2, y1: 2.8 }] });
+    openings: [{ at: 48, w: 2, y0: 0, y1: 2.6, door: true }, { at: 41, w: 1.4, y0: 1.2, y1: 2.8 }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -7, w: 1.4, y0: 3.9, y1: 5.6 }] });
@@ -172,7 +179,8 @@ function graveyard(L, rng) {
     for (let i = 0; i < 6; i++) {
       const x = 22 + i * 5.6 + (rng() - 0.5) * 1.6, z = -70 - row * 8.2 + (rng() - 0.5) * 1.6;
       if (x > CHAPEL.x0 - 2.5 && x < CHAPEL.x1 + 2.5 && z > CHAPEL.z0 - 2.5 && z < CHAPEL.z1 + 2.5) continue;
-      const h = 0.4 + Math.floor(rng() * 3) * 0.45;
+      // Low enough to step over, or high enough to vault: nothing in between.
+      const h = 0.3 + Math.floor(rng() * 3) * 0.45;
       L.box([x - 0.5, 0, z - 1.1], [x + 0.5, h, z + 1.1], { ...ASHLAR, tint: 0.85 + rng() * 0.2 });
     }
   }
@@ -197,7 +205,7 @@ function chapel(L) {
   const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
   const lancet = (zs) => zs.map((z) => ({ at: z, w: 1.3, y0: 1.2, y1: 3.8 }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
-    openings: [{ at: 41, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+    openings: [{ at: 41, w: 2, y0: 0, y1: 2.8, door: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { north: ASHLAR, top: null } } });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });

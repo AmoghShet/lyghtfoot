@@ -41,13 +41,11 @@ function rows(L, rng) {
 
   // First steps up from the street.
   shed(L, [-29.5, -36], [-27, -32]);
-  shed(L, [-58, -16], [-55.5, -12]);
   shed(L, [-46, -1], [-42, 1.5]);
   shed(L, [-19, -44], [-16.6, -40]);
   shed(L, [-70, -66], [-67.6, -62]);
   shed(L, [-25, -1], [-21, 1.5]);
   crate(L, -30.2, -31, 1.0, 0.3);
-  crate(L, -54.6, -17.2, 1.0, 0.1);
   crate(L, -41, 0.6, 1.0, 0.5);
   crate(L, -17.6, -39, 1.0, 0.2);
 
@@ -82,7 +80,10 @@ function marketHall(L) {
   L.box([x0 + 1, 5, z1 - 1], [x1 - 1, eave, z1], plate);
   const slate = { ...SLATE, faces: { bottom: SOOT } };
   L.solid(slopePlanes({ min: [x0, z0], max: [xm, z1], low: eave, high: ridge, rises: '+x', thick: 0.35 }), slate);
-  L.solid(slopePlanes({ min: [xm, z0], max: [x1, z1], low: eave, high: ridge, rises: '-x', thick: 0.35 }), slate);
+  // The east slope is steeper and ends in a flat lip: slide down it, jump from the lip,
+  // and the roofs across the square are in reach.
+  L.solid(slopePlanes({ min: [xm, z0], max: [x1 - 2.5, z1], low: eave, high: ridge, rises: '-x', thick: 0.35 }), slate);
+  L.box([x1 - 2.5, eave - 0.35, z0], [x1, eave, z1], slate);
   for (const [za, zb] of [[z0, z0 + 0.4], [z1 - 0.4, z1]]) {
     L.gable({ x0, x1, z0: za, z1: zb, y0: eave, ridge, axis: 'z' }, { ...PLANK, tint: 0.6 });
   }
@@ -90,10 +91,12 @@ function marketHall(L) {
 
   // Trestle tables and booths: things to go over, and a step toward the eave.
   for (const [x, z] of [[-46, -30], [-39, -27], [-46, -21], [-39, -18]]) L.box([x - 0.5, 0, z - 1.6], [x + 0.5, 0.9, z + 1.6], { ...PLANK, tint: 0.75 });
-  for (const [x, z] of [[-54.5, -31], [-31, -27], [-54.5, -13.5], [-42.5, -11.2]]) {
-    L.box([x - 1.4, 0, z - 0.9], [x + 1.4, 2.7, z + 0.9], { ...PLANK, tint: 0.7, faces: { top: { ...PLANK, tint: [0.5, 0.2, 0.18] } } });
+  // Booths down the west side of the square, one running jump apart.
+  for (const z of [-35, -27.6, -20.2, -12.8]) {
+    L.box([-55.4, 0, z - 1.4], [-53.6, 2.7, z + 1.4], { ...PLANK, tint: 0.7, faces: { top: { ...PLANK, tint: [0.5, 0.2, 0.18] } } });
   }
-  crate(L, -52.4, -31, 1.0, 0.2);
+  L.box([-32.4, 0, -28.4], [-29.6, 2.7, -26.6], { ...PLANK, tint: 0.7, faces: { top: { ...PLANK, tint: [0.5, 0.2, 0.18] } } });
+  crate(L, -54.5, -37.2, 1.0, 0.2);
   crate(L, -31, -24.8, 1.0, 0.4);
   brazier(L, -52, -22);
   brazier(L, -33, -20);
@@ -159,7 +162,7 @@ function refectory(L) {
   const stone = { ...ASHLAR, tint: 0.85, faces: { top: null } };
   const lancets = (xs) => xs.map((x) => ({ at: x, w: 1.4, y0: 1.2, y1: 4.2 }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
-    openings: [...lancets([-52, -48, -38, -34]), { at: -43, w: 1.6, y0: 0, y1: 2.6, door: true }] });
+    openings: [...lancets([-52, -48, -38, -34]), { at: -43, w: 2, y0: 0, y1: 2.8, door: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: stone,
     openings: [...lancets([-49, -37]), { at: -43, w: 2.2, y0: 0, y1: 3 }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: stone });

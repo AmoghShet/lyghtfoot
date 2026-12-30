@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Lyghtfoot</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0d09; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #0b0d09; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+  * { -webkit-tap-highlight-color: transparent; }
   body {
     font: 12px/1.9 ui-monospace, Menlo, monospace; color: #d8d8bf;
     touch-action: none; overscroll-behavior: none;
@@ -48,11 +53,15 @@
     letter-spacing: .12em; text-transform: uppercase; padding: 0; touch-action: none;
   }
   #touch button:active { background: rgba(216, 216, 191, .3); }
-  #touch [data-act="jump"] { width: 88px; height: 88px; right: calc(22px + env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); }
-  #touch [data-act="slide"] { width: 66px; height: 66px; right: calc(122px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
-  #touch [data-act="swing"] { width: 58px; height: 58px; right: calc(30px + env(safe-area-inset-right)); bottom: calc(126px + env(safe-area-inset-bottom)); }
-  #touch [data-act="restart"] { width: 46px; height: 46px; font-size: 8px; right: calc(12px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
-  #touch [data-act="menu"] { width: 46px; height: 46px; font-size: 8px; right: calc(68px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
+  /* Jump sits in from the corner so a thumb on it has room to drag; its height follows
+     the screen, and Slide and Sword keep their places relative to it. Slide, the one
+     button that is held, is nearest the middle. */
+  #touch { --jump: calc(30vh + env(safe-area-inset-bottom)); }
+  #touch [data-act="jump"] { width: 88px; height: 88px; right: calc(56px + env(safe-area-inset-right)); bottom: calc(var(--jump) - 44px); }
+  #touch [data-act="slide"] { width: 72px; height: 72px; right: calc(172px + env(safe-area-inset-right)); bottom: calc(var(--jump) - 82px); }
+  #touch [data-act="swing"] { width: 66px; height: 66px; right: calc(51px + env(safe-area-inset-right)); bottom: calc(var(--jump) + 73px); }
+  #touch [data-act="restart"] { width: 48px; height: 48px; font-size: 8px; right: calc(12px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
+  #touch [data-act="menu"] { width: 48px; height: 48px; font-size: 8px; right: calc(84px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); }
 
   #rotate { display: none; position: fixed; inset: 0; z-index: 4; place-items: center; background: #0b0d09; letter-spacing: .2em; text-transform: uppercase; text-align: center; }
   @media (orientation: portrait) { body[data-device="touch"] #rotate { display: grid; } }

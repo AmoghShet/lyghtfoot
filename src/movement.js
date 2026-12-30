@@ -155,7 +155,7 @@ export class PlayerController {
     this.groundFriction(drive, dt);
     this.groundAccelerate(drive, dt);
     this.stepSlideMove(dt);
-    if (input.forward > 0 && this.tryMantle(T.vaultMax)) return;
+    if (input.forward > T.stickHold && this.tryMantle(T.vaultMax)) return;
     this.leaveGroundIfAirborne();
   }
 
@@ -342,9 +342,9 @@ export class PlayerController {
 
     // Looking at a wall and pushing forward runs up it; otherwise meeting one runs along it.
     const wall = this.findWall(pvx, pvz);
-    const wantsUp = wall && input.forward > 0 && -(this.fx * wall.nx + this.fz * wall.nz) >= T.climbLookMin;
+    const wantsUp = wall && input.forward > T.stickHold && -(this.fx * wall.nx + this.fz * wall.nz) >= T.climbLookMin;
     if (wall && !wantsUp && this.tryWallRun(wall, pvx, pvy, pvz)) return;
-    if (input.forward > 0 && this.tryMantle(T.mantleReach)) return;
+    if (input.forward > T.stickHold && this.tryMantle(T.mantleReach)) return;
     if (wantsUp && this.tryClimb(wall, pvy)) return;
     this.checkGround();
     if (this.grounded && this.vy <= 0.5) this.land(input);
@@ -401,11 +401,12 @@ export class PlayerController {
     if (wall.hs < T.wallRunMinSpeed || wall.into >= T.wallRunMaxInto || wall.into <= -0.35) return false;
     if (this.runWall && sameWall(this.runWall, wall)) return false;
     const { nx, nz } = wall;
+    const along = pvx * -nz + pvz * nx;
+    const sign = along >= 0 ? 1 : -1;
+    if (!this.wallAt(nx, nz, 0.3, -nz * sign * T.wallRunMinAhead, nx * sign * T.wallRunMinAhead)) return false;
     this.wall = this.runWall = wall;
     this.state = 'wallrun';
     this.wallTime = 0;
-    const along = pvx * -nz + pvz * nx;
-    const sign = along >= 0 ? 1 : -1;
     this.wallDirX = -nz * sign;
     this.wallDirZ = nx * sign;
     this.wallSpeed = Math.max(Math.abs(along) + T.wallRunEntryBoost, wall.hs * T.wallRunEntryKeep);
@@ -428,10 +429,12 @@ export class PlayerController {
     return true;
   }
 
-  // True if the wall is there at this height above the feet.
-  wallAt(nx, nz, height) {
+  // True if the wall is there at this height above the feet, at the player's position
+  // shifted by (ox, oz).
+  wallAt(nx, nz, height, ox = 0, oz = 0) {
     const reach = T.wallGrabReach + 0.05, y = this.py + height;
-    const tr = this.world.trace(this.px, y, this.pz, this.px - nx * reach, y, this.pz - nz * reach,
+    const x = this.px + ox, z = this.pz + oz;
+    const tr = this.world.trace(x, y, z, x - nx * reach, y, z - nz * reach,
       T.hullHalf, 0.1, T.hullHalf, this.probe);
     if (tr.fraction === 1 || Math.abs(tr.ny) >= T.walkableY) return false;
     return (tr.nx * nx + tr.nz * nz) / Math.hypot(tr.nx, tr.nz) >= 0.9;
@@ -489,7 +492,7 @@ export class PlayerController {
 
     this.wallTime += dt;
     const pullsAway = this.hasWish && this.wx * nx + this.wz * nz > 0.5;
-    if (this.wallTime > T.wallRunTime || input.forward < 0 || pullsAway) return this.endWallRun();
+    if (this.wallTime > T.wallRunTime || input.forward < -T.stickHold || pullsAway) return this.endWallRun();
 
     this.wallSpeed = this.wallSpeed < T.wallRunSpeed
       ? Math.min(T.wallRunSpeed, this.wallSpeed + T.wallRunAccel * dt)
@@ -525,7 +528,7 @@ export class PlayerController {
     if (this.jumpBuffer > 0 && this.wallJump(this.wall)) return this.stepAir(dt, input);
 
     this.climbTime += dt;
-    if (input.forward <= 0) return this.endClimb();
+    if (input.forward <= T.stickHold) return this.endClimb();
     const before = this.py;
     this.vy = Math.min(T.climbRunSpeed, (this.climbTop - this.py) / dt);
     const inward = T.wallStickSpeed + this.vy * (this.wall.lean ?? 0);

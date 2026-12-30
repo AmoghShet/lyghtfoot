@@ -1,0 +1,9 @@
+{
+  "name": "Lyghtfoot",
+  "short_name": "Lyghtfoot",
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0c0a",
+  "theme_color": "#0a0c0a"
+}

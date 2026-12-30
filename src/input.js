@@ -36,7 +36,15 @@ export class Input {
       if (e.code === 'KeyR') this.press('restart');
     });
     addEventListener('keyup', (e) => this.keys.delete(e.code));
-    addEventListener('blur', () => this.keys.clear());
+    const letGo = () => {
+      this.keys.clear();
+      this.touch.forward = this.touch.strafe = 0;
+      this.touch.crouch = false;
+    };
+    addEventListener('blur', letGo);
+    addEventListener('pagehide', letGo);
+    document.addEventListener('visibilitychange', letGo);
+    addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== canvas) return;
       this.look(e.movementX * MOUSE_SENSITIVITY, e.movementY * MOUSE_SENSITIVITY);
@@ -117,6 +125,13 @@ export class Input {
     this.lookX = this.lookY = 0;
     this.pressed.clear();
     return intent;
+  }
+
+  // A short buzz on the controller, where it has motors.
+  rumble(seconds, strength) {
+    const pad = this.firstPad();
+    if (this.device !== 'pad' || !pad || !pad.vibrationActuator) return;
+    pad.vibrationActuator.playEffect('dual-rumble', { duration: seconds * 1000, strongMagnitude: strength, weakMagnitude: strength }).catch(() => {});
   }
 
   firstPad() {

@@ -82,6 +82,8 @@ function strike() {
   if (!door) return;
   door.view.visible = false;
   debris.burst(door.brush.min, door.brush.max, dir, player.speed);
+  player.jolt();
+  input.rumble(0.12, 0.8);
 }
 
 function restart() {
@@ -128,7 +130,23 @@ player.update(0, input.frame(0)); // place the camera behind the start screen
 const lockRefused = () => {
   enterLine.textContent = 'The browser refused to capture the mouse here. Open this address in a normal browser window.';
 };
+// Phones dim and lock a screen nobody is touching, and Android can hide its bars and hold
+// the screen sideways. iPhones offer a page neither; iPads lose controller buttons in full
+// screen, so only Android is asked.
+function settleIn() {
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+  if (!/Android/.test(navigator.userAgent) || document.fullscreenElement) return;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => screen.orientation.lock('landscape'))
+    .catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !paused && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
+});
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+
 gate.addEventListener('click', () => {
+  if (input.device === 'touch') settleIn();
   if (input.device === 'keys') Promise.resolve(canvas.requestPointerLock()).catch(lockRefused);
   else resume();
 });

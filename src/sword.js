@@ -5,7 +5,8 @@ import { buildMeshes } from './meshes.js';
 
 const REST = { px: 0.44, py: -0.62, pz: -0.72, rx: -0.38, rz: 0.5 };
 const SWING_SECONDS = 0.42;
-const LANDS_AT = 0.3;       // share of the swing at which the blade meets what is in front
+const CUT_FROM = 0.3;       // the blade cuts between these two shares of the swing: the
+const CUT_TO = 0.52;        // visible slash, so a stroke a little early still lands
 const BLADE_LENGTH = 1.06;
 const TRAIL = 6;
 
@@ -81,10 +82,10 @@ export class Sword {
     if (this.swingT < 0) this.swingT = 0;
   }
 
-  // Returns true on the frame the blade lands.
+  // Returns true while the blade is cutting.
   update(dt, player) {
     this.time += dt;
-    let landed = false;
+    let cutting = false;
     let { px, py, pz, rx, rz } = REST;
     px += player.bobX * 0.5;
     py += player.bobY * 0.45 + Math.sin(this.time * 1.4) * 0.004;
@@ -95,9 +96,8 @@ export class Sword {
 
     let slashing = false;
     if (this.swingT >= 0) {
-      const before = this.swingT;
       this.swingT += dt / SWING_SECONDS;
-      landed = before < LANDS_AT && this.swingT >= LANDS_AT;
+      cutting = this.swingT >= CUT_FROM && this.swingT < CUT_TO;
       if (this.swingT >= 1) {
         this.swingT = -1;
       } else {
@@ -114,7 +114,7 @@ export class Sword {
     this.pivot.position.set(px, py, pz);
     this.pivot.rotation.set(rx, 0, rz);
     this.updateTrail(slashing);
-    return landed;
+    return cutting;
   }
 
   updateTrail(active) {

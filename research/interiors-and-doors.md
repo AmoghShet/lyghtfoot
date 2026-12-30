@@ -5,7 +5,7 @@
 1. **Build each interior as one line of motion with its exit in view.** Criticised interiors are cramped climbs, long corridors and forced stops. *High.*
 2. **Build higher than engine defaults.** The head reaches 3.48 m; a 3.0 m ceiling cuts a 9 m/s jump from 7.4 m to 4.8 m. *High.*
 3. **Size openings for a box that cannot slide round corners.** A jamb touched head-on kills all speed. *High.*
-4. **Every flush gap of 2.5–3.5 m is a climb.** Kicks gain about 1.4 m each, so stair wells, hoist shafts and courtyard gaps are the vertical spine; a ceiling says no. *High.*
+4. **Any flush gap under about 5 m is a climb; 2.5–3.5 m climbs best.** Kicks gain about 1.4 m each there, so stair wells, hoist shafts and courtyard gaps are the vertical spine; a ceiling is how a level says no. *High.*
 5. **Keep door-breaking a sword swing; add no break-on-contact.** Change one thing: the blade should break doors for the whole visible slash. *Swing: high. Change: medium.*
 6. **Use gothic logic, not gothic sizes.** Naves are 12–16 m wide; passages and stairs 0.4–1.2 m. Keep the stacking, rescale the widths. *Medium.*
 7. **Make the dark readable by rules, never lamps.** Note D assumed a 60–70° view; at the real 78°, a cue read at 13 m must be at least 0.3 m. *Medium.*
@@ -83,6 +83,8 @@ Note A inferred one city-wide rule, break on contact at speed; Note C recommende
 3. Shipped games break things with deliberate actions: punch or dash in Doom Eternal, strike or roll in Elden Ring (reported, [Twinfinite](https://twinfinite.net/guides/doom-eternal-break-walls/); [Fextralife](https://eldenring.wiki.fextralife.com/Illusory+Walls)). Dying Light 2's speed-bash, mistimed, leaves you "smooshed against the doorframe", and began as a player trick (verified, [PC Gamer](https://www.pcgamer.com/dying-light-2-lockpick-bash)).
 4. Breaking doors is the sword's first job (`docs/08-decision-log.md`).
 
+Mirror's Edge gives one button a breach that depends on state: punch standing, kick running, slide-kick, jump-kick (reported, [Destructoid](https://www.destructoid.com/pax-08-mirrors-edge-hands-on/)). Speedrunners always take the fastest form (verified, [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=159287675)). Bloodthief's mapping reference has one breakable entity, with debris, collision and reverb settings but no health or damage type, so what breaks it was not found; its doors are triggered movers (verified, [entity reference](https://blargis.github.io/bloodthief_docs/entity-reference)). A reviewer describes a crossbow blowing open shortcut walls (verified, [Indie Informer](https://theindieinformer.com/2025/09/22/bloodthief-impressions-bloodsucker/)).
+
 Contact-breaking would have offered: no extra input (on touch, slide and sword share the right thumb, and releasing a 13 m/s slide drops to 9 m/s in 0.08 s; inferred); no early-press failure; one rule for glass, which the code does not break.
 
 ## What this means for Lyghtfoot
@@ -118,7 +120,7 @@ Contact-breaking would have offered: no extra input (on touch, slide and sword s
 | Clock / bell tower | Kick chimney instead of 100-step runs | Kicks | Runs of 108 and 113 steps |
 | | Bell frame to the louvres | Pull up | Frame 1.8 m or more |
 | Cloister | Walk wall-run ending at a doorway, not the corner | 18.4 m run | Walks 33–34 m long; vault springing height not found |
-| | The 0.91 m wall tops | Precision run, ±0.15 m | Walls 0.91 m |
+| | Run along the arcade wall tops | Elevated run, wider than the 0.6 m box | Walls 0.91 m thick |
 
 ### (c) Doors: swing only; a clean break costs nothing
 

@@ -7,6 +7,7 @@ const SPEED_FOV = 14;       // extra degrees at FOV_FULL_SPEED
 const FOV_FULL_SPEED = 22;
 const WALL_ROLL = 0.26;     // radians of lean away from a wall being run on
 const WALL_FOV = 4;
+const JOLT = 0.03;          // radians the view dips when a blow lands
 // Footfalls per second rise gently with speed, so strides lengthen as you go faster:
 // about 3.6 m per step at a full run.
 const STEP_BASE = 1.3;
@@ -52,6 +53,7 @@ export class Player {
     this.bobX = 0;
     this.bobY = 0;
     this.mantleLift = 0;
+    this.punch = 0;
   }
 
   get speed() {
@@ -86,6 +88,11 @@ export class Player {
     this.updateView(dt, input);
   }
 
+  // A blow landing: the view kicks forward along the stroke and settles at once.
+  jolt() {
+    this.punch = 1;
+  }
+
   updateView(dt, input) {
     const body = this.body;
     for (const event of body.events) {
@@ -115,6 +122,8 @@ export class Player {
       this.mantleLift = Math.sin(Math.PI * clamp(m.t / m.duration, 0, 1));
       pitch -= 0.1 * this.mantleLift * Math.min(1, m.gain / 1.2);
     }
+    this.punch *= Math.exp(-dt * 16);
+    pitch -= JOLT * this.punch;
 
     const fov = BASE_FOV + (onWall ? WALL_FOV : 0)
       + SPEED_FOV * clamp((body.speed - T.groundSpeed) / (FOV_FULL_SPEED - T.groundSpeed), 0, 1);

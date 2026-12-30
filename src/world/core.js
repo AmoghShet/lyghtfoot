@@ -42,7 +42,7 @@ function timberHouse(L, rng, side, zA, zB, floors) {
       const z1 = zA - i * bayW;
       const roll = rng();
       const front = f === 0
-        ? (roll < 0.4 ? 'timberDoor' : roll < 0.7 ? 'timberWindow' : 'timberPlain')
+        ? (roll < 0.55 ? 'timberWindow' : roll < 0.8 ? 'timberBrace' : 'timberPlain')
         : (roll < 0.5 ? 'timberWindow' : roll < 0.8 ? 'timberBrace' : 'timberPlain');
       L.box([x0, f * FLOOR_H, z1 - bayW], [x1, (f + 1) * FLOOR_H, z1], {
         tex: 'timberPlain', tile: FLOOR_H, tint: 0.85,
@@ -60,7 +60,7 @@ function timberHouse(L, rng, side, zA, zB, floors) {
 // A run of 4 m bays along one side of the plaza; bay k spans z = 4-4k down to 4-4(k+1).
 // Below the ledge the wall is broken up by buttresses; above it the wall is flat.
 // `passages` lists bays that are open at street level, right through the block.
-function gothicBlock(L, side, k0, k1, height, { doors = [], glass = [], passages = [], alley } = {}) {
+function gothicBlock(L, side, k0, k1, height, { glass = [], passages = [], alley } = {}) {
   const X = side * PLAZA_X;
   const [x0, x1] = span(X, side * BLOCK_BACK);
   const street = side < 0 ? 'east' : 'west';
@@ -75,7 +75,7 @@ function gothicBlock(L, side, k0, k1, height, { doors = [], glass = [], passages
     } else {
       L.box([x0, 0, z0], [x1, LEDGE_Y, z1], {
         ...ASHLAR,
-        faces: { [street]: { tex: doors.includes(k) ? 'gothicDoor' : 'gothicWindow', fit: true }, top: null, ...(onAlley ? alleyFace : {}) },
+        faces: { [street]: { tex: 'gothicWindow', fit: true }, top: null, ...(onAlley ? alleyFace : {}) },
       });
     }
     if (glass.includes(k)) {
@@ -145,7 +145,7 @@ export function buildCore(L, rng) {
   L.box([-BLOCK_BACK, 0, 8], [-HOUSE_BACK, 26, 34], BACKDROP);
   L.box([HOUSE_BACK, 0, 8], [BLOCK_BACK, 26, 34], BACKDROP);
   L.box([-HOUSE_BACK, 0, 30], [HOUSE_BACK, 26, 34], { ...ASHLAR, tint: 0.78 });
-  L.quad('gothicDoor', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
+  L.quad('gothicWindow', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
   // Lean-to sheds: one storey up, with a crate on top as the step to the roof edge.
   L.box([-STREET_X, 0, 14.2], [-2.3, FLOOR_H, 16.6], PLANK);
   L.box([-3.03, FLOOR_H, 14.4], [-2.33, FLOOR_H + 0.7, 15.1], { tex: 'crate', fit: true });
@@ -177,10 +177,10 @@ export function buildCore(L, rng) {
   wallBanner(4.6, 3.95, 9.6, 1.4);
 
   // Plaza
-  gothicBlock(L, -1, 0, 2, 14, { doors: [1] });
-  gothicBlock(L, -1, 3, 5, 17, { doors: [4], glass: [3, 4, 5], passages: [5] });
+  gothicBlock(L, -1, 0, 2, 14);
+  gothicBlock(L, -1, 3, 5, 17, { glass: [3, 4, 5], passages: [5] });
   gothicBlock(L, -1, 6, 8, 13);
-  gothicBlock(L, -1, 9, 12, 16, { doors: [10], glass: [9, 10, 11, 12] });
+  gothicBlock(L, -1, 9, 12, 16, { glass: [9, 10, 11, 12] });
   gothicBlock(L, 1, 0, 3, 15, { glass: [0, 1, 2, 3], passages: [2] });
   gothicBlock(L, 1, 4, 6, 12, { alley: 'north' });
   gothicBlock(L, 1, 8, 10, 16, { glass: [8, 9, 10], passages: [9], alley: 'south' });

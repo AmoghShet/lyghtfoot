@@ -35,6 +35,7 @@ export const TUNING = {
   jumpSpeed: 8.2,
   // A jump pressed this long before landing still counts. Landing a jump inside it
   // keeps all your speed; pressing late costs you what friction took meanwhile.
+  stickHold: 0.3,            // how far a stick must be pushed for forward or back to count as held
   jumpBuffer: 0.15,
   coyote: 0.1,
 
@@ -51,6 +52,7 @@ export const TUNING = {
   wallMinHeight: 0.25,
   wallStickSpeed: 3,
   wallRunMinSpeed: 4,
+  wallRunMinAhead: 1.2,      // a wall must carry on at least this far ahead to be run on: not a door jamb or a pillar
   // Approaches more head-on than this run up the wall instead of along it
   // (1 = straight at it, 0 = alongside).
   wallRunMaxInto: 0.9,
