@@ -595,6 +595,29 @@ section(() => {
 });
 
 section(() => {
+  // A rail that is drawn is solid. A runner going up the foundry's inside stair, or the
+  // one outside, while drifting toward the open side is kept on it by the handrail and
+  // reaches the top. Pushed into square on, a handrail is vaulted like anything else
+  // its height. The churchyard's iron railings are solid too.
+  const up = (x, z, yaw) => {
+    const p = stand(x, 0.05, z);
+    run(p, 3, () => ({ yaw, forward: 1 }), (pl) => pl.py < 4.9);
+    return p;
+  };
+  const inside = up(41.8, -53.0, Math.atan2(-0.94, 0.34)), outside = up(63.2, -68.9, Math.atan2(-0.34, -0.94));
+  check("the handrail of the foundry's inside stair keeps a drifting runner on it", inside.py > 4.8, `${f(inside.px)}, ${f(inside.py)}, ${f(inside.pz)}`);
+  check('so does the handrail of the stair outside', outside.py > 4.8, `${f(outside.px)}, ${f(outside.py)}, ${f(outside.pz)}`);
+  const over = stand(46.6, 2.9, -53.2);
+  run(over, 1.5, () => ({ yaw: NORTH, forward: 1 }));
+  check('pushed into square on, a handrail is vaulted like anything its height', over.pz < -54.2 && over.py < 2.3, `${f(over.px)}, ${f(over.py)}, ${f(over.pz)}`);
+  const probe = newTrace();
+  world.trace(46.6, 3.42, -53.2, 46.6, 3.42, -55, 0.02, 0.02, 0.02, probe);
+  const rail = probe.fraction < 1 && Math.abs(-53.2 - 1.8 * probe.fraction + 53.94) < 0.06;
+  world.trace(34, 1.7, -80, 34, 1.7, -84, 0.02, 0.02, 0.02, probe);
+  check("a handrail is solid, and so are the churchyard's iron railings", rail && probe.fraction < 1 && Math.abs(-80 - 4 * probe.fraction + 82.2) < 0.1, `railings stop a probe at z ${f(-80 - 4 * probe.fraction)}`);
+});
+
+section(() => {
   // What the sword breaks besides doors: anything loose and made of wood or cloth. A
   // bench in a runner's way is vaulted, which costs a moment; cut down in time, it costs
   // nothing.

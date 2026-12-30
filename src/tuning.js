@@ -40,6 +40,9 @@ export const TUNING = {
   coyote: 0.1,
 
   slideEnterSpeed: 6,
+  // A slide starts on a press of crouch, not on a hold: the press counts for this long,
+  // so it can be made just before landing. A crouch held from longer ago starts nothing.
+  slideBuffer: 0.2,
   slideMinSpeed: 3.5,
   slideFriction: 0.55,
   slideBoost: 3.5,

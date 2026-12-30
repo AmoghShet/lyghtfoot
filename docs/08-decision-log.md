@@ -211,3 +211,8 @@ Asked for "a proper level of polish throughout": a roof joined wrongly, a hole i
 - **Washing lines** are tied to the walls really on either side. One by the canal had a wall on one side only and is gone.
 - Not faults: carts and the carriage stand on wheels that are drawn, chandeliers and the hoist's crate hang on ropes, the drying rails stand on drawn posts.
 
+## Rails that hold, and a slide that is asked for (31 December 2026)
+
+- **What is drawn as a rail is solid.** The handrails of timber stairs were drawn only, so a runner went through them and off the side; the churchyard's iron railings were pictures over a low wall. Both are solid now. Scaffolds had a rail drawn between their poles that held nothing; it is gone, because a scaffold holds nobody in and a solid rail there would put each stage a metre further out of reach. A handrail is 0.95 m, inside the height that is vaulted, so pushing square into one still goes over it.
+- **A slide starts on a press.** Holding slide and tapping jump at each landing chained hops with no timing and took the slide's boost every 1.5 s. Now a slide starts only on a press of slide made within 0.2 s; held from longer ago it starts nothing and the runner lands in a crouch, at 3.5 m/s. Measured over 5 s on the flat: holding slide and tapping jump a moment after each landing ends at 6 m/s, slower than running; pressing slide before each landing and jump out of each slide holds 13 m/s.
+

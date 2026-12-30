@@ -216,13 +216,18 @@ export function clothesline(L, [x, z], axis, y, reach = 9) {
 }
 
 // Iron railings along a line, standing on `y`.
+// They are solid, like anything drawn as a rail; light passes between the bars.
 export function railings(L, { axis, at, from, to, y = 0, h = 1.25 }) {
   const count = Math.max(1, Math.round((to - from) / 2));
-  for (let i = 0; i < count; i++) {
-    const a = from + ((to - from) * i) / count, b = from + ((to - from) * (i + 1)) / count;
-    if (axis === 'x') L.quad('railing', [a, y, at], [b, y, at], [b, y + h, at], [a, y + h, at]);
-    else L.quad('railing', [at, y, b], [at, y, a], [at, y + h, a], [at, y + h, b]);
-  }
+  const [end0, end1] = axis === 'x' ? ['west', 'east'] : ['north', 'south'];
+  const iron = { tex: 'railing', fit: true, faces: { top: IRONWORK, bottom: IRONWORK, [end0]: IRONWORK, [end1]: IRONWORK } };
+  L.fitting(() => {
+    for (let i = 0; i < count; i++) {
+      const a = from + ((to - from) * i) / count, b = from + ((to - from) * (i + 1)) / count;
+      if (axis === 'x') L.box([a, y, at - 0.03], [b, y + h, at + 0.03], iron);
+      else L.box([at - 0.03, y, a], [at + 0.03, y + h, b], iron);
+    }
+  });
 }
 
 // A mooring post.

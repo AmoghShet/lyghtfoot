@@ -9,7 +9,7 @@ These came out of testing routes with scripted players and from playtests.
 1. **Every climb is a flush wall.** A top is pulled up onto by running into the wall beneath it. Thin overhanging lips cannot be grabbed reliably: the player slides underneath before their head rises. Nothing on a route asks for that.
 2. **Heights respect reach.** 4 m is reachable with a jump and a pull-up; about 6.7 m is the most a run-up adds. See [03-movement.md](03-movement.md).
 3. **Wall-run surfaces are flat.** A wall broken up by buttresses reads as not runnable and is not.
-4. **Trim does not collide.** Anything thinner than a step, or overhanging the surface below by a few centimetres, is drawn but not solid, so it cannot snag a moving player.
+4. **Trim does not collide, but a rail holds.** Anything thinner than a step, or overhanging the surface below by a few centimetres, is drawn but not solid, so it cannot snag a moving player: posts, poles, braces, ropes, brackets. Anything drawn as a handrail, a railing or a parapet is solid, because it says it will hold you. Where nothing should hold you (a scaffold), no rail is drawn. A rail under 1.4 m is vaulted, like anything else that height, by pushing square into it.
 5. **Boundaries are built, not ruled.** The edge of a level is taller geometry out of reach, never a mechanic switched off.
 6. **No guidance.** No colour, marker or light is placed to tell the player where to go.
 7. **Districts differ underfoot.** Floor material changes between areas so the player can tell where they are in fog.

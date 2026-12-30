@@ -284,7 +284,7 @@ The sword breaks doors, and anything loose and made of wood or cloth: benches, t
 Stairs are walked on as one smooth incline, so that nothing catches a foot. They are drawn as they would be built (`stairs()` and `flights()` in `src/world/kit.js`):
 
 - Risers are 0.19 m, or as near as divides the climb evenly.
-- **A timber flight** is treads between two stringers, open underneath, with a handrail on posts down any side that has no wall. Where there is floor beneath it, the stringer on each open side stands on braced posts no more than 2.4 m apart. Rail, posts and braces are drawn only, like the poles of a scaffold.
+- **A timber flight** is treads between two stringers, open underneath, with a handrail on posts down any side that has no wall. Where there is floor beneath it, the stringer on each open side stands on braced posts no more than 2.4 m apart. The rail is solid: it keeps a runner who drifts toward the open side on the stair. Posts and braces are drawn only, like the poles of a scaffold.
 - **What hangs off a wall is carried:** the landings of the foundry's stairs stand on posts, its walkway on brackets off the walls, and the flights in the stack hang on a row of posts up the middle.
 - **A stone flight** is steps on a raking slab, or solid blocks down to the ground, with a low parapet down any open side. The parapet is solid.
 - **A long climb** is several flights with a landing between each. The flight up the north wall is three, with a parapet.

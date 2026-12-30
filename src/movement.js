@@ -46,6 +46,8 @@ export class PlayerController {
     this.jumpBuffer = 0;
     this.airLock = 0;
     this.slideBoostTimer = 0;
+    this.slideBuffer = 0;
+    this.crouchWasHeld = false;
     this.kickLock = 0;
     this.wall = null;      // wall being run on or climbed: { nx, nz, d }
     this.wallSpeed = 0;
@@ -88,6 +90,11 @@ export class PlayerController {
     this.wallCoyote = Math.max(0, this.wallCoyote - dt);
     this.airLock = Math.max(0, this.airLock - dt);
     this.slideBoostTimer = Math.max(0, this.slideBoostTimer - dt);
+    // A slide is asked for by pressing crouch, and the asking lasts T.slideBuffer while
+    // the key stays down. Holding it from before that asks for nothing.
+    const crouchPressed = input.crouchHeld && !this.crouchWasHeld;
+    this.crouchWasHeld = input.crouchHeld;
+    this.slideBuffer = crouchPressed ? T.slideBuffer : input.crouchHeld ? Math.max(0, this.slideBuffer - dt) : 0;
     this.kickLock = Math.max(0, this.kickLock - dt);
     this.jumpBuffer = input.jumpPressed ? T.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
     this.kickBuffer = input.jumpPressed && this.state === 'air' ? T.wallKickBuffer : Math.max(0, this.kickBuffer - dt);
@@ -146,7 +153,7 @@ export class PlayerController {
       this.jump();
       return this.stepAir(dt, input);
     }
-    if (input.crouchHeld && this.speed >= T.slideEnterSpeed) {
+    if (this.slideBuffer > 0 && this.speed >= T.slideEnterSpeed) {
       this.enterSlide();
       return this.stepSlide(dt, input);
     }
@@ -187,6 +194,7 @@ export class PlayerController {
   enterSlide() {
     this.state = 'slide';
     this.crouched = true;
+    this.slideBuffer = 0;
     if (this.slideBoostTimer === 0) {
       const s = this.speed;
       const boost = Math.max(s, Math.min(s + T.slideBoost, T.slideBoostCap)) / s;
@@ -305,7 +313,7 @@ export class PlayerController {
     this.kickBuffer = 0;
     this.forgetWalls();
     this.wallCoyote = 0;
-    if (input.crouchHeld && this.speed >= T.slideEnterSpeed) this.enterSlide();
+    if (this.slideBuffer > 0 && this.speed >= T.slideEnterSpeed) this.enterSlide();
     else this.state = 'ground';
   }
 

@@ -23,7 +23,7 @@ Every wall move comes from combining these with where you are and where you look
 | Move | W A S D |
 | Look | mouse |
 | Jump | Space |
-| Slide | Shift or C, held |
+| Slide | Shift or C: pressed to start, held to keep going |
 | Sword | left click |
 | Restart | R, pressed twice |
 | Pause | Esc |

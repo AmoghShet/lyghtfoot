@@ -41,8 +41,9 @@ Downhill and across a slope you keep full speed. Speed carried onto a slope abov
 
 ## Slide
 
-Hold slide while moving at 6 m/s or more.
+Press slide while moving at 6 m/s or more, and hold it to keep sliding.
 
+- **It starts on the press, not on the hold.** A press counts for 0.2 s, so it can be made just before landing. Slide held from longer ago starts nothing: you land in a crouch, and a crouch on the ground wears speed down to 3.5 m/s at once. So hops cannot be chained by holding slide and tapping jump; each slide wants its own press, timed to the landing, and each hop its own jump.
 - Adds 3.5 m/s on entry, up to 13 m/s, at most once every 1.5 s.
 - Very little friction, and real gravity along the slope: downhill slides speed up, uphill slides die.
 - Ends when you let go or drop below 3.5 m/s.

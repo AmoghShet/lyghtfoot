@@ -86,6 +86,49 @@ function hop(lateBy) {
 }
 
 {
+  // A slide is asked for by a press of crouch, not by a hold. Crouch held since just
+  // after the jump starts nothing on landing, and the runner comes down in a crouch;
+  // crouch pressed a tenth of a second before landing starts a slide.
+  const landing = (pressAfter) => {
+    const p = spawn(world());
+    run(p, 1, () => ({ forward: 1 }));
+    let t0 = null, down = null, state = '', later = 0;
+    run(p, 1.6, (t) => {
+      t0 ??= t;
+      return { forward: 1, jumpPressed: t === t0, crouchHeld: t - t0 >= pressAfter };
+    }, (pl, t) => {
+      if (down === null && t - t0 > 0.2 && pl.state !== 'air') { down = t; state = pl.state; }
+      if (down !== null && Math.abs(t - down - 0.3) < T.tick / 2) later = pl.speed;
+    });
+    return { state, later, flight: down - t0 };
+  };
+  const held = landing(0.05), pressed = landing(0.72);
+  check('crouch held from early in a jump starts no slide on landing', held.state === 'ground' && held.later < T.slideEnterSpeed, `landed in ${held.state} after ${f(held.flight)} s, ${f(held.later)} m/s a moment later`);
+  check('crouch pressed just before landing starts one', pressed.state === 'slide' && pressed.later > T.groundSpeed + 1.5, `landed in ${pressed.state}, ${f(pressed.later)} m/s a moment later`);
+
+  // So hops cannot be chained by holding crouch and tapping jump a moment after each
+  // landing; they can by pressing crouch before each landing and jump out of each slide.
+  const chain = (timed) => {
+    const p = spawn(world());
+    run(p, 1, () => ({ forward: 1 }));
+    let slides = 0, downAt = null;
+    run(p, 5, (t, pl) => {
+      if (pl.state === 'air') downAt = null; else downAt ??= t;
+      const coming = pl.state === 'air' && pl.vy < 0 && pl.py < 0.5;
+      const tap = timed ? pl.state !== 'air' : downAt !== null && Math.abs(t - downAt - 0.08) < T.tick / 2;
+      return { forward: 1, jumpPressed: tap, crouchHeld: timed ? coming || pl.state === 'slide' : true };
+    }, (pl) => {
+      for (const e of pl.events) if (e.type === 'slide') slides++;
+      pl.events.length = 0;
+    });
+    return { speed: p.speed, slides };
+  };
+  const lazy = chain(false), both = chain(true);
+  check('holding crouch and tapping jump a moment after each landing does not keep speed', lazy.slides <= 1 && lazy.speed < T.groundSpeed - 1, `${lazy.slides} slide, ${f(lazy.speed)} m/s after 5 s: slower than running`);
+  check('pressing crouch before each landing and jump out of each slide does', both.slides > 4 && both.speed > T.groundSpeed, `${both.slides} slides, ${f(both.speed)} m/s after 5 s`);
+}
+
+{
   // Holding the jump key does nothing by itself: one press, one jump.
   const p = spawn(world());
   let jumps = 0;

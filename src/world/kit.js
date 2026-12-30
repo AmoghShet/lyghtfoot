@@ -265,8 +265,8 @@ export function prop(L, x, z, y0, y1, toward, style) {
 //   thick  a flight that is open underneath, `thick` deep. In timber it is treads
 //          between two stringers; in stone it is steps on a raking slab
 //   open   the sides with no wall beside them ('north', 'south', 'east', 'west'). A
-//          timber flight has a handrail on posts there, drawn only; a stone one has a
-//          low parapet, which is solid
+//          timber flight has a handrail on posts there, a stone one a low parapet.
+//          Both are solid: a rail that is drawn holds whoever leans on it
 //   on     for a timber flight open underneath: the height of the floor below it. Its
 //          stringer on each open side then stands on posts, braced, no more than 2.4 m
 //          apart. Without it the flight hangs between whatever its two ends rest on
@@ -323,14 +323,16 @@ export function stairs(L, { min, max, low, high, rises, thick, base, style, open
       }
     }
     if (timber) {
+      // The rail is solid; its posts, flush with it, are drawn only. As a fitting it
+      // casts no shadow of its own.
       const [ra, rb] = [edge, edge + inward * 0.06].sort((p, q) => p - q);
-      L.trim(strip(ra, rb, RAIL, 0.07), dark);
+      L.fitting(() => L.solid(strip(ra, rb, RAIL, 0.07), dark));
       const posts = Math.max(2, Math.round((a1 - a0) / 1.3) + 1);
       for (let k = 0; k < posts; k++) {
         const a = a0 + 0.05 + ((a1 - a0 - 0.1) * k) / (posts - 1);
         const y = low + ((up ? a - a0 : a1 - a) / (a1 - a0)) * climb;
         const w = k === 0 || k === posts - 1 ? 0.05 : 0.025;
-        L.trimBox(...box(a - w, a + w, Math.min(edge, edge + inward * 2 * w), Math.max(edge, edge + inward * 2 * w), y - 0.1, y + RAIL + (w > 0.03 ? 0.08 : 0)), dark);
+        L.trimBox(...box(a - w, a + w, Math.min(edge, edge + inward * 0.06), Math.max(edge, edge + inward * 0.06), y - 0.1, y + RAIL + (w > 0.03 ? 0.08 : 0)), dark);
       }
     } else {
       // It stands a finger's width proud of the steps, so that its face and theirs are not one plane.
@@ -497,12 +499,12 @@ function erect(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.6 }) {
   stages.forEach((top, i) => {
     const a0 = from + i * bay, a1 = a0 + bay;
     L.box(...along(axis, a0, a1, b0, b1, 0, top), { ...PLANK, tint: i % 2 ? 0.78 : 0.86, faces: { top: { ...PLANK, tint: 0.95 } } });
-    // Poles at the outer corners, standing a little above the boards.
+    // Poles at the outer corners, standing a little above the boards. There is no rail
+    // between them: a scaffold holds nobody in, and nothing is drawn that says it does.
     const edge = out > 0 ? b1 : b0;
     for (const a of [a0, a1]) {
       L.trimBox(...along(axis, a - 0.06, a + 0.06, edge - 0.06, edge + 0.06, 0, top + 1.1), { ...PLANK, tint: 0.5 });
     }
-    L.trimBox(...along(axis, a0, a1, edge - 0.04, edge + 0.04, top + 0.95, top + 1.03), { ...PLANK, tint: 0.5 });
   });
 }
 
