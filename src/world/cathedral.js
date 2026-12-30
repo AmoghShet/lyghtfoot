@@ -115,6 +115,8 @@ function tower(L, side) {
   // The turret beside it, as before: too tall to be a way round.
   const [f0, f1] = span(side * 11.5, side * 14);
   L.box([f0, 0, z0], [f1, 26, CATHEDRAL_Z], BACKDROP);
+  L.trimBox([f0 - 0.12, 25.6, z0 - 0.12], [f1 + 0.12, 26, CATHEDRAL_Z + 0.12], { ...ASHLAR, tint: 0.9 });
+  L.gable({ x0: f0 - 0.12, x1: f1 + 0.12, z0: z0 - 0.12, z1: CATHEDRAL_Z + 0.12, y0: 26, ridge: 29.2, axis: 'z' }, { ...SLATE, faces: { north: stone, south: stone, bottom: SOOT } });
 }
 
 function body(L) {

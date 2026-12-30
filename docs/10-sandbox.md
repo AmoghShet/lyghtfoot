@@ -196,6 +196,7 @@ A runner steps over anything up to 0.35 m and vaults anything from 0.45 m to 1.4
 | Lower walk | 11 m up, 4 m wide, open to the city behind a parapet of merlons: a metre wide, a metre apart, 0.8 m high, the same as the gatehouse's, all the way round. There are none where a tower stands on the edge, at the head of the north flight, over the guardroom roof, or where the plaza's two ledges run into the gatehouse: those are ways up, and a merlon there puts the walk out of reach. Where a lane runs under the walk (north and south) it stands on deep arches with a flagged floor; the recesses hold stores, a watch hut and a walled-up postern. Reached by the corner tower stairs and by an open flight up the north wall from the lane behind the cathedral. |
 | Curtain | 22 m. Masonry with its scaffold holes showing; raised at some later date, in paler stone, from 15 m. |
 | Gallery | A roofed walk along the top of the curtain, closed to the outside by its own wall. One circuit of the city at 22 m. Nothing easy leads to it. |
+| Walls round the timber street | The three walls that close the street where the game begins are city wall like the rest: the same stone, the same seam at 15 m, the same gallery along the top. Their galleries join the south curtain's on either side of the gatehouse, so the high circuit goes all the way round. (They were plain 26 m boxes until 31 December 2026.) |
 | Wall towers (4) | Astride the walk and the curtain. The lower walk passes through under two arches; above them the tower is one shaft, 3.4 by 3.2 m, climbed by kicking from wall to wall up to the gallery floor. |
 | Turrets (8) | Small towers on the curtain only, which the gallery passes through. |
 | Mural stairs (2) | A flight inside the thickness of the curtain, from the lower walk to the gallery. Shut at the foot by an iron gate barred on the inside. |
@@ -321,6 +322,7 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 
 - drives scripted players along the old routes and the new ones (doors, stairs, chandelier line, both towers, the flue, the canal, a corner tower, the market hall jump, a run-up onto a low roof);
 - checks there is ground under every half metre of the city, from above the roofs and again from street level right up to the walls (which is what finds a floor missing under an arch);
+- checks that no mass 20 m or taller ends in a bare flat top: each has a roof, a gallery or a parapet on it;
 - looks out in 110 directions from each of 2,076 places at street level, and checks that whatever solid a look lands on has a drawn face there;
 - does the same under ground, from every place in every crypt, tunnel and passage, where a look downward that lands on nothing is a hole in the floor;
 - checks that wherever two lean-to roofs overlap or touch, their tops are at one height;

@@ -46,6 +46,7 @@ export function buildWorld() {
     ...WEST_ZONES,
     ...EAST_ZONES,
     { min: [PLAZA_X + 0.4, -8, -28.5], max: [22, 11, -23.5], name: 'alley' },
+    { min: [-15, 21, 7], max: [15, 60, 35], name: 'heights' },
     { min: [-14, -8, 6], max: [14, 60, 40], name: 'timber' },
     // The walls: the lower walk, the gallery and the towers.
     { min: [CITY.west - 10, 10.5, CITY.north - 10], max: [CITY.west, 60, CITY.south + 10], name: 'heights' },

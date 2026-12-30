@@ -282,6 +282,31 @@ section(() => {
 });
 
 section(() => {
+  // No tall mass ends as a bare box. Anything 20 m or higher and more than 2.5 m across
+  // each way has something on its top: a roof, a gallery, a parapet. A top counts as bare
+  // when nine tenths of it, edges included, is open to the sky.
+  const probe = newTrace(), bare = [];
+  for (const b of level.brushes) {
+    const w = b.max[0] - b.min[0], d = b.max[2] - b.min[2];
+    if (b.unseen || b.max[1] < 20 || w < 2.5 || d < 2.5 || b.max[1] - b.min[1] < 3) continue;
+    let flat = 0, open = 0, edge = 0, edgeOpen = 0;
+    for (let i = 0; i <= 10; i++) {
+      for (let j = 0; j <= 10; j++) {
+        const x = b.min[0] + 0.15 + ((w - 0.3) * i) / 10, z = b.min[2] + 0.15 + ((d - 0.3) * j) / 10, y = b.max[1];
+        if (!b.planes.every((p) => p.nx * x + p.ny * (y - 0.01) + p.nz * z - p.d < 1e-6)) continue;
+        flat++;
+        world.trace(x, y + 0.3, z, x, y + 0.3, z, 0.05, 0.2, 0.05, probe);
+        const sky = !probe.startSolid && (world.trace(x, y + 0.3, z, x, y + 6, z, 0.05, 0.2, 0.05, probe), probe.fraction === 1);
+        if (sky) open++;
+        if (i === 0 || j === 0 || i === 10 || j === 10) { edge++; if (sky) edgeOpen++; }
+      }
+    }
+    if (flat > 70 && open / flat > 0.9 && edgeOpen / edge > 0.9) bare.push(`${f(b.min[0])}..${f(b.max[0])}, ${f(b.min[2])}..${f(b.max[2])}, top ${f(b.max[1])} m`);
+  }
+  check('no mass 20 m or taller ends in a bare flat top', bare.length === 0, bare.join('; '));
+});
+
+section(() => {
   // Nothing floats. Every light that can be seen has something solid beside or under it
   // within 0.75 m, or over it within 1.6 m (a lamp hung from a beam). Every loose thing
   // has something directly under it, or stands on wheels that are drawn, or is the one

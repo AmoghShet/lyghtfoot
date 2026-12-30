@@ -1,5 +1,5 @@
 import { turnedBoxPlanes } from '../brush.js';
-import { span, wall, carve, ASHLAR, BACKDROP, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
+import { span, wall, carve, ASHLAR, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
 import { PORTER, PORTER_LINING } from './porter.js';
 
 // The first slice, now the middle of the city (metres; the player starts facing -Z):
@@ -143,9 +143,7 @@ export function buildCore(L, rng) {
   timberHouse(L, rng, 1, 30, 20.4, 2);
   timberHouse(L, rng, 1, 20.4, 14, 3);
   timberHouse(L, rng, 1, 14, 8, 2);
-  L.box([-BLOCK_BACK, 0, 8], [-HOUSE_BACK, 26, 34], BACKDROP);
-  L.box([HOUSE_BACK, 0, 8], [BLOCK_BACK, 26, 34], BACKDROP);
-  L.box([-HOUSE_BACK, 0, 30], [HOUSE_BACK, 26, 34], { ...ASHLAR, tint: 0.78 });
+  // The walls round the street are the city wall, and are built with it (perimeter.js).
   L.quad('gothicWindow', [2, 0, 29.97], [-2, 0, 29.97], [-2, 8, 29.97], [2, 8, 29.97]);
   // Lean-to sheds: one storey up, with a crate on top as the step to the roof edge.
   L.box([-STREET_X, 0, 14.2], [-2.3, FLOOR_H, 16.6], PLANK);

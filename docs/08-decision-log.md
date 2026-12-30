@@ -222,3 +222,11 @@ Asked for "a proper level of polish throughout": a roof joined wrongly, a hole i
 - **One wall could be scaled without end.** Running up a wall and kicking off it are each allowed once per wall, and the game knows a wall by where its face lies. That place was measured along the probe that found the wall, not square to the wall, so a wall met at a slant came out up to 0.4 m from where it was and was taken for a new one each time. A script alternating run-up and kick reached 73 m on one flat wall in 12 s. Measured square to the wall, the most that mashing jump at any angle gains over a run-up is one kick: 4.1 m against 3.6 m. Kick climbs between two walls are unchanged.
 - **The head of the stack is dressed.** It was a box with a flat rim. It now has a stone course stepping out under the parapet, merlons the size of the city wall's, and a turret at each corner standing out on its own corbel under a pointed slate cap. The deck is as it was.
 
+## The walls where the game begins (31 December 2026)
+
+The city wall had been given its gallery, its courses and its merlons everywhere except round the timber street, where the game starts: three plain boxes 26 m high. That was a miss, found by the player and not by any check. They are now built with the rest of the wall (`barbican()` in `src/world/perimeter.js`) and their galleries join the south curtain's, with the roofs meeting in a hip at each side of the gatehouse and in a valley at the two far corners. Two 26 m stubs beside the cathedral's front, which the same sweep found, have a course and a small gabled roof.
+
+A check now fails if any mass 20 m or taller ends in a bare flat top. Run against the old walls it lists exactly those five.
+
+Looked at and left: the first slice's plaza blocks have flat slate roofs that are run on; houses with flat roofs already have an eaves course.
+

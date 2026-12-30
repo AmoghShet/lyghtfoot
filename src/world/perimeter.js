@@ -1,6 +1,6 @@
 import { wall, carve, stairs, flights as longStair, slopePlanes, valley, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, banner, sacks, bench } from './props.js';
-import { BLOCK_BACK, GATE_TOP } from './core.js';
+import { BLOCK_BACK, HOUSE_BACK, GATE_TOP } from './core.js';
 import { PORTER, PORTER_LINING, buildPorter } from './porter.js';
 import { west as WEST, east as EAST } from './plan.js';
 
@@ -207,6 +207,44 @@ function muralStair(L, f, a0) {
   f.lantern(L, a0 + 9, d1, GATE_TOP + 8.2, { radius: 6, color: CANDLE_LIGHT });
 }
 
+// Where the south curtain's gallery meets the gallery of the walls round the timber
+// street: [the corner where both roofs' eaves are, the corner where both are highest].
+// The two roofs fall toward different sides here, so they meet in a hip: each is cut on
+// the same line as a valley would be, but keeps the other side of it.
+const ELBOW = {
+  west: [[-HOUSE_BACK - 0.7, CITY.south + 3.7], [-BLOCK_BACK - 0.3, CITY.south + 8.3]],
+  east: [[HOUSE_BACK + 0.7, CITY.south + 3.7], [BLOCK_BACK + 0.3, CITY.south + 8.3]],
+};
+
+// The walls round the timber street, outside the gate: city wall like the rest, 5 m
+// thick behind the houses and 4 m across the street's end, with the same gallery along
+// the top. Their galleries join the south curtain's at either side of the gatehouse,
+// which makes the high circuit whole.
+function barbican(L) {
+  const z0 = CITY.south + 4, z1 = 34, end = 30;
+  const sides = [[side('z', -HOUSE_BACK + 3, -1), -1], [side('z', HOUSE_BACK - 3, 1), 1]];
+  const across = side('x', end - 4, 1);
+  // `seen` is the stretch of the face that shows: its courses stop where it does.
+  const face = (f, a, d0, seen = a) => {
+    f.box(L, a, [d0, 8], [0, SEAM], OLD_STONE);
+    f.box(L, a, [d0, 8], [SEAM, UPPER], CURTAIN_STYLE);
+    f.trim(L, seen, [d0 - 0.1, d0], [SEAM - 0.12, SEAM + 0.12], { ...ASHLAR, tint: 0.95 });
+    f.trim(L, seen, [d0 - 0.12, d0], [UPPER - 0.9, UPPER - 0.5], { ...ASHLAR, tint: 0.95 });
+  };
+  for (const [f, sx] of sides) {
+    face(f, [z0, z1], 3, [z0, end]);
+    for (const a of [15, 25]) picture(L, 'stoneSlit', { axis: 'z', at: f.d(2.97), c: a, y0: 15, w: 3.4, h: 3.4, out: -f.out, tint: 0.74 });
+    const elbow = sx < 0 ? ELBOW.west : ELBOW.east;
+    const corner = [[sx * (HOUSE_BACK + 0.7), end - 0.3], [sx * (BLOCK_BACK + 0.3), z1 + 0.3]];
+    gallery(L, f, [z0 + 3, z1 - 1], [z0 + 4, end], [{ reach: elbow[0][1], cut: valley('z', ...elbow) }, { reach: corner[1][1], cut: valley('x', ...corner) }]);
+  }
+  face(across, [-HOUSE_BACK, HOUSE_BACK], 4);
+  gallery(L, across, [-BLOCK_BACK, BLOCK_BACK], [-HOUSE_BACK + 1, HOUSE_BACK - 1], [-1, 1].map((sx) => {
+    const corner = [[sx * (HOUSE_BACK + 0.7), end - 0.3], [sx * (BLOCK_BACK + 0.3), z1 + 0.3]];
+    return { reach: corner[1][0], cut: valley('z', ...corner) };
+  }));
+}
+
 export function buildPerimeter(L) {
   const { west, east, north, south } = CITY;
   const W = side('z', west, -1), E = side('z', east, 1), N = side('x', north, -1), S = side('x', south, 1);
@@ -276,14 +314,20 @@ export function buildPerimeter(L) {
       const inner = [X + sx * 3.7, Z + sz * 3.7], outer = [X + sx * 8.3, Z + sz * 8.3];
       return f.axis === 'x' ? { reach: outer[0], cut: valley('z', inner, outer) } : { reach: outer[1], cut: valley('x', inner, outer) };
     };
+    // The south curtain ends at the walls round the timber street, and its gallery
+    // turns the corner into theirs: there the two roofs meet in a hip (see below).
+    const westOfGate = f === S && curtain[0] < 0, eastOfGate = f === S && curtain[0] > 0;
     const [first, last] = f === W ? [corner(-1, -1), corner(-1, 1)] : f === E ? [corner(1, -1), corner(1, 1)]
-      : f === N ? [corner(-1, -1), corner(1, -1)] : curtain[0] < 0 ? [corner(-1, 1), null] : [null, corner(1, 1)];
+      : f === N ? [corner(-1, -1), corner(1, -1)]
+        : westOfGate ? [corner(-1, 1), { reach: ELBOW.west[0][0], cut: valley('x', ...ELBOW.west) }]
+          : [{ reach: ELBOW.east[0][0], cut: valley('x', ...ELBOW.east) }, corner(1, 1)];
     from = curtain[0];
+    const firstPost = eastOfGate ? HOUSE_BACK + 1 : Math.max(from, walk[0]);
     for (const [c, half] of towersHere) {
-      gallery(L, f, [from, c - half], [Math.max(from, walk[0]), c - half], [from === curtain[0] ? first : null, null]);
+      gallery(L, f, [from, c - half], [from === curtain[0] ? firstPost : from, c - half], [from === curtain[0] ? first : null, null]);
       from = c + half;
     }
-    gallery(L, f, [from, curtain[1]], [from, Math.min(curtain[1], walk[1])], [from === curtain[0] ? first : null, last]);
+    gallery(L, f, [from, curtain[1]], [from === curtain[0] ? firstPost : from, westOfGate ? -HOUSE_BACK - 1 : Math.min(curtain[1], walk[1])], [from === curtain[0] ? first : null, last]);
     // A course under the gallery, and loops in the curtain's face.
     f.trim(L, [walk[0], walk[1]], [3.88, 4], [UPPER - 0.9, UPPER - 0.5], { ...ASHLAR, tint: 0.95 });
     for (let a = Math.ceil((walk[0] + 6) / 16) * 16; a < walk[1] - 6; a += 16) {
@@ -301,6 +345,7 @@ export function buildPerimeter(L) {
   battlement(L, S, [west + TOWER, -BLOCK_BACK], [...towerGaps(S), [-16.4, -BLOCK_BACK]]);   // the guardroom's roof
   battlement(L, S, [BLOCK_BACK, east - TOWER], towerGaps(S));
   buildPorter(L);
+  barbican(L);
   for (const [f, c] of towers) wallTower(L, f, c);
   for (const [f, c] of turrets) turret(L, f, c);
   for (const [f, centres] of arcades) arcade(L, f, centres);
