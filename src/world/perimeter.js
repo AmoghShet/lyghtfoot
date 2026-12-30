@@ -1,6 +1,7 @@
-import { wall, stairs, flights as longStair, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, carve, stairs, flights as longStair, slopePlanes, windingStairs, span, wallLantern, brazier, crate, paving, picture, shed, ASHLAR, SLAB, SLATE, PLANK, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, banner, sacks, bench } from './props.js';
 import { BLOCK_BACK, GATE_TOP } from './core.js';
+import { PORTER, PORTER_LINING, buildPorter } from './porter.js';
 import { west as WEST, east as EAST } from './plan.js';
 
 // The city wall, built as a wall is.
@@ -226,17 +227,33 @@ export function buildPerimeter(L) {
     [S, [west - 8, -BLOCK_BACK], [west - 4, -BLOCK_BACK]], [S, [BLOCK_BACK, east + 8], [BLOCK_BACK, east + 4]],
   ];
 
+  // A stretch of the walk's mass, from `d0` out from its face to the curtain. The south
+  // walk west of the gatehouse has the porter's passage through it (porter.js), with a
+  // door from it at the back of the watch's recess.
+  const mass = (f, [a0, a1], d0, style) => {
+    if (f !== S || a1 <= PORTER.x0 || a0 >= 0) return f.box(L, [a0, a1], [d0, WALK], [0, GATE_TOP], style);
+    const lined = (face) => ({ ...style, faces: { ...style.faces, [face]: PORTER_LINING.wall } });
+    if (a0 < PORTER.x0) L.box([a0, 0, south + d0], [PORTER.x0, GATE_TOP, south + WALK], lined('east'));
+    const from = Math.max(a0, PORTER.x0), north = south + d0;
+    if (PORTER.niche > from && PORTER.niche < a1) {
+      wall(L, { axis: 'x', at: (north + PORTER.z0) / 2, from, to: a1, y0: 0, y1: GATE_TOP, thick: PORTER.z0 - north, style: lined('south'),
+        openings: [{ at: PORTER.niche, w: 1.2, y0: 0, y1: 2.4, door: true }] });
+    } else {
+      L.box([from, 0, north], [a1, GATE_TOP, PORTER.z0], lined('south'));
+    }
+    carve(L, [from, 0, PORTER.z0], [a1, GATE_TOP, south + WALK], { min: [from, 0, PORTER.z0], max: [a1, PORTER.top, PORTER.z1] }, style, PORTER_LINING);
+  };
   for (const [f, curtain, walk] of runs) {
     // The lower walk: solid, except where it stands on arches over a lane.
     const arched = arcades.filter(([g, centres]) => g === f && centres[0] > walk[0] && centres[0] < walk[1])
       .map(([, centres]) => [centres[0] - 3, centres[centres.length - 1] + 3]);
     let solid = walk[0];
     for (const [r0, r1] of arched) {
-      f.box(L, [solid, r0], [0, WALK], [0, GATE_TOP], WALK_STYLE);
-      f.box(L, [r0, r1], [1.8, WALK], [0, GATE_TOP], { ...WALK_STYLE, tint: 0.8 });
+      mass(f, [solid, r0], 0, WALK_STYLE);
+      mass(f, [r0, r1], 1.8, { ...WALK_STYLE, tint: 0.8 });
       solid = r1;
     }
-    f.box(L, [solid, walk[1]], [0, WALK], [0, GATE_TOP], WALK_STYLE);
+    mass(f, [solid, walk[1]], 0, WALK_STYLE);
     // The curtain, in stretches between the mural stairs; the gallery, between the towers.
     const stairsHere = flights.filter(([g]) => g === f).map(([, a0]) => [a0 - FLIGHT.landing, a0 + FLIGHT.run]).sort((p, q) => p[0] - q[0]);
     let from = curtain[0];
@@ -273,6 +290,7 @@ export function buildPerimeter(L) {
   battlement(L, N, [west + TOWER, east - TOWER], [...towerGaps(N), HEAD]);
   battlement(L, S, [west + TOWER, -BLOCK_BACK], [...towerGaps(S), [-16.4, -BLOCK_BACK]]);   // the guardroom's roof
   battlement(L, S, [BLOCK_BACK, east - TOWER], towerGaps(S));
+  buildPorter(L);
   for (const [f, c] of towers) wallTower(L, f, c);
   for (const [f, c] of turrets) turret(L, f, c);
   for (const [f, centres] of arcades) arcade(L, f, centres);

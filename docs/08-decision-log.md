@@ -191,3 +191,10 @@ Asked what was missing for level design, the answers were:
 - **Hidden links between districts:** more of them, as subtle as the one there is; not obvious or gamey.
 - **Bloodborne is a main inspiration.** The report on how its city connects was already written; no new research was started.
 
+## Hidden links, and what comes next (31 December 2026)
+
+- **No speed limit yet.** Proposed as the next step and turned down: there are other plans for speed.
+- **Two hidden links built**, each a real thing with ordinary ends. The porter's passage runs from a door in the side of the gate to a door at the back of the watch's recess in the west quarter's south lane. The ash hole goes through the foot of the stack, from the old alley's dead end to the yard behind, and takes a slide or a crouch. A third, between the market and the cloister, was looked at and left: the two are already open to each other through archways and the refectory.
+- **How a passage is cut:** `carve()` in `src/world/kit.js` takes a box and a hollow and leaves the solids around it.
+- **The task after this is to grow the map:** in breadth, in depth, and in density of routes and playable space, not of objects.
+

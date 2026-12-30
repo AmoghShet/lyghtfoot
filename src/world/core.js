@@ -1,5 +1,6 @@
 import { turnedBoxPlanes } from '../brush.js';
-import { span, ASHLAR, BACKDROP, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
+import { span, wall, carve, ASHLAR, BACKDROP, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
+import { PORTER, PORTER_LINING } from './porter.js';
 
 // The first slice, now the middle of the city (metres; the player starts facing -Z):
 //   timber street  x -3.5..3.5   z 8..30    houses back to x = +/-9
@@ -158,7 +159,10 @@ export function buildCore(L, rng) {
 
   // Gatehouse. The drawn opening is a pointed arch; unseen blocks fill its shoulders.
   const passage = { ...ASHLAR, faces: { east: { tint: 0.6 }, west: { tint: 0.6 }, bottom: SOOT, top: SLATE } };
-  L.box([-BLOCK_BACK, 0, 4], [-2, GATE_TOP, 8], passage);
+  // The west half has the porter's passage through it, and his door in the side of the gate.
+  carve(L, [-BLOCK_BACK, 0, 4], [PORTER.x1, GATE_TOP, 8], { min: [-BLOCK_BACK, 0, PORTER.z0], max: [PORTER.x1, PORTER.top, PORTER.z1] }, passage, PORTER_LINING);
+  wall(L, { axis: 'z', at: (PORTER.x1 - 2) / 2, from: 4, to: 8, y0: 0, y1: GATE_TOP, thick: -2 - PORTER.x1, style: passage,
+    openings: [{ at: PORTER.gate, w: 1.2, y0: 0, y1: 2.4, door: true }] });
   L.box([2, 0, 4], [BLOCK_BACK, GATE_TOP, 8], passage);
   L.box([-2, 7, 4], [2, GATE_TOP, 8], passage);
   for (const sx of [-1, 1]) {

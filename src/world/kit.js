@@ -159,6 +159,24 @@ function raiseWall(L, { axis, at, from, to, y0, y1, thick, style, openings = [] 
   flush();
 }
 
+// A box with a box-shaped hollow cut out of it: a passage through a mass, or a room in
+// one. What is left are solids like any other. The faces that look into the hollow are
+// drawn with `lining`: { wall, floor, ceiling }.
+export function carve(L, min, max, hole, style, lining) {
+  const lo = hole.min.map((v, k) => Math.max(v, min[k])), hi = hole.max.map((v, k) => Math.min(v, max[k]));
+  if (lo.some((v, k) => v >= hi[k])) throw new Error('The hollow lies outside the box it is cut from');
+  const piece = (a, b, face, with_) => {
+    if (a.some((v, k) => b[k] - v < 1e-6)) return;
+    L.box(a, b, { ...style, faces: { ...(style.faces ?? {}), [face]: with_ } });
+  };
+  piece(min, [lo[0], max[1], max[2]], 'east', lining.wall);
+  piece([hi[0], min[1], min[2]], max, 'west', lining.wall);
+  piece([lo[0], min[1], min[2]], [hi[0], max[1], lo[2]], 'south', lining.wall);
+  piece([lo[0], min[1], hi[2]], [hi[0], max[1], max[2]], 'north', lining.wall);
+  piece([lo[0], min[1], lo[2]], [hi[0], lo[1], hi[2]], 'top', lining.floor);
+  piece([lo[0], hi[1], lo[2]], [hi[0], max[1], hi[2]], 'bottom', lining.ceiling);
+}
+
 // The style for a wall whose two faces differ: `outside` on the face named, `inside` on
 // the other and on the cut edges of openings.
 export function faced(axis, outsideFace, outside, inside) {

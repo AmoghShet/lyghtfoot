@@ -216,6 +216,8 @@ The outer wall is still what keeps the player in the city. The research on real 
 | Crypt and tunnel | Cathedral west aisle | Burial chapel | As before |
 | Culvert | Canal bed, west wall | Up through the foundry floor | The foundry's drain |
 | Dry well | The well in the cloister | Cathedral crypt | Down only: the shaft is 4.3 m and cannot be jumped out of |
+| Porter's passage | A door in the west side of the gate | A door at the back of the watch's recess under the south walk, in the west quarter | 17 m inside the thickness of the gatehouse and the wall, 1.4 m wide. The two ends are 15 m apart and about 50 m by street. Both doors break like any other (`src/world/porter.js`) |
+| Ash hole | The dead end of the old alley | The yard behind the stack | A way 1.3 m high through the foot of the stack: room to slide or crouch, not to stand. The alley is no longer a dead end to whoever slides |
 
 **Streets, from the town research**
 
@@ -332,6 +334,6 @@ None of this replaces playing it. Nothing here has been felt by a person yet.
 
 ## Not done
 
-- Only one hidden link between districts (crypt to chapel); the research asks for one per pair.
+- A hidden link for every pair of districts. There are five; the market and the cloister, and the north green, have none, and are open to each other by street as it is. More are to come with new districts, where there are masses to put them through.
 - Sound of any kind.
 - The south-east and south-west corners beside the timber street are still solid masses.

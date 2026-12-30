@@ -59,6 +59,7 @@ Set on 31 December 2026:
 
 - **The city as it stands is the floor.** Anything new is at least as well made as what is there now: sized for what it is, furnished, and composed. It is a minimum, not a target.
 - **Bloodborne is a main inspiration** for how the city connects and how it feels to find a way through it. What is taken is in `research/bloodborne-level-design.md`: stacked ground, loops closed by one vertical move, places seen before they are reached, links hidden in fog. Nothing of its names, art or layouts.
+- **Next, the map grows again:** wider, deeper, and denser. Denser means more routes and more playable space for self-expression, not more objects.
 - **More hidden links between districts**, each as quiet as the one there is (the cathedral crypt to the graveyard chapel): found by going and looking, never signposted, never a thing that reads as a game's shortcut.
 
 Its design is recorded in [10-sandbox.md](10-sandbox.md) once the research it rests on is in.

@@ -1,4 +1,4 @@
-import { wall, stairs, post, picture, wallLantern, crate, BRICK, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, carve, stairs, post, picture, wallLantern, crate, BRICK, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, sacks } from './props.js';
 import { ALLEY_END } from './core.js';
 
@@ -8,12 +8,16 @@ import { ALLEY_END } from './core.js';
 // across from the gatehouse. A stair inside goes to the open top, the highest place to
 // stand in the city.
 export const STACK = { x0: ALLEY_END, x1: ALLEY_END + 4, z0: -32, z1: -20, sill: 16, deck: 28.9, top: 30, t: 0.5, door: -30.6 };
+// The ash hole: a low way through the foot of the stack, from the end of the alley to the
+// yard behind it. It is 1.3 m high: there is room to crouch or to slide, not to stand.
+export const ASH_HOLE = { z0: -25.6, z1: -24.2, top: 1.3 };
 
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
 export function buildStack(L) {
   const { x0, x1, z0, z1, sill, deck, top, t, door } = STACK;
-  L.box([x0, 0, z0], [x1, sill, z1], { ...BRICK, faces: { top: { ...SLAB, tint: 0.55 } } });
+  carve(L, [x0, 0, z0], [x1, sill, z1], { min: [x0, 0, ASH_HOLE.z0], max: [x1, ASH_HOLE.top, ASH_HOLE.z1] },
+    { ...BRICK, faces: { top: { ...SLAB, tint: 0.55 } } }, { wall: { ...BRICK, tint: 0.38 }, ceiling: SOOT, floor: SOOT });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0, to: z1, y0: sill, y1: top, thick: t, style: BRICK,
     openings: [{ at: door, w: 1.4, y0: sill, y1: sill + 2.8, arch: true }] });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0, to: z1, y0: sill, y1: top, thick: t, style: BRICK,
@@ -58,11 +62,12 @@ export function buildStack(L) {
   crate(L, ix0 + 0.6, -22.4, 0.9, 0.2, sill);
 
   // The yard side: the firing arch at its foot, behind a grating.
-  picture(L, 'brickArch', { axis: 'z', at: x1 + 0.02, c: -26, y0: 0, w: 4, h: 4, out: 1 });
+  picture(L, 'brickArch', { axis: 'z', at: x1 + 0.02, c: -28.7, y0: 0, w: 4, h: 4, out: 1 });
   L.trimBox([x0 - 0.12, sill - 0.14, door - 0.9], [x0 + 0.02, sill, door + 0.9], { tex: 'ashlar', tile: 2, tint: 1.05 });
 }
 
 export const STACK_ZONES = [
+  { min: [STACK.x0, -1, ASH_HOLE.z0 - 0.2], max: [STACK.x1 + 0.3, ASH_HOLE.top + 0.2, ASH_HOLE.z1 + 0.2], name: 'alley' },
   { min: [STACK.x0, STACK.sill, STACK.z0], max: [STACK.x1, STACK.deck - 0.3, STACK.z1], name: 'hall' },
   // The air at the top is the walls' clear air, from far enough round and below the deck
   // that nothing of the yard's smoke is mixed into it.

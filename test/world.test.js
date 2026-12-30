@@ -11,7 +11,8 @@ import { toWorld, toPlan } from './planview.js';
 import { canalFrame, foundryFrame } from '../src/world/plan.js';
 import { TUNNEL } from '../src/world/crypt.js';
 import { WELL } from '../src/world/under.js';
-import { STACK } from '../src/world/stack.js';
+import { STACK, ASH_HOLE } from '../src/world/stack.js';
+import { PORTER } from '../src/world/porter.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
 const NORTH = 0, WEST = Math.PI / 2, EAST = -Math.PI / 2, SOUTH = Math.PI; // yaw facing -Z, -X, +X, +Z
@@ -452,6 +453,49 @@ section(() => {
   const over = at(-41, 0, -22);
   run(over, 1.6, () => ({ yaw: EAST, forward: 1 }));
   check('a runner goes over a pile of sacks without being stopped', over.x > -32.5, where(over));
+});
+
+section(() => {
+  // The porter's passage: from a door in the side of the gate, through the thickness of
+  // the gatehouse and the wall, to a door at the back of the watch's recess under the
+  // south walk. Both doors are doors like any other.
+  const p = stand(-1.2, 0, PORTER.gate);
+  follow(p, [[-5, PORTER.gate]], 1.5);
+  check("the porter's door in the side of the gate is shut", p.px > -2.4, where(p));
+  const gate = things.strike(feet(p), heading(WEST));
+  check('a stroke opens it', gate.length === 1 && gate[0].kind === 'door', `${gate.length} broken`);
+  const along = follow(p, [[-6, PORTER.gate], [PORTER.niche, PORTER.gate]], 4);
+  check('behind it a passage runs west inside the wall', along && p.pz > PORTER.z0 && p.pz < PORTER.z1, where(p));
+  follow(p, [[PORTER.niche, 4.5]], 1.5);
+  check('to a second door, shut', p.pz > PORTER.z0 - 0.4, where(p));
+  const recess = things.strike(feet(p), heading(NORTH));
+  check('which a stroke opens', recess.length === 1 && recess[0].kind === 'door', `${recess.length} broken`);
+  run(p, 3, (t, pl) => ({ yaw: NORTH, forward: 1 }), (pl) => pl.pz > 2);
+  check("and the way out is the watch's recess under the south walk, in the west quarter", p.pz < 2.2 && p.px < -16.8 && p.px > -21.2 && near(p.py, 0), where(p));
+  // And back the other way, at a run, with both doors gone.
+  const back = stand(PORTER.niche, 0, 1.5);
+  const home = follow(back, [[PORTER.niche, PORTER.gate], [-6, PORTER.gate], [0, PORTER.gate]], 6);
+  check('with both doors gone it is a run from the lane to the gate', home && Math.abs(back.px) < 2 && back.pz > 4 && back.pz < 8, where(back));
+  things.restore();
+});
+
+section(() => {
+  // The ash hole through the foot of the stack, from the dead end of the alley to the
+  // yard behind: 1.3 m high, so a slide goes through and a runner on their feet does not.
+  const zc = (ASH_HOLE.z0 + ASH_HOLE.z1) / 2;
+  const runner = stand(11, 0, zc);
+  follow(runner, [[29, zc]], 3);
+  check('a runner on their feet is stopped by the foot of the stack', runner.px < STACK.x0, where(runner));
+  const slider = stand(9, 0, zc);
+  let fastest = 0, state = '';
+  run(slider, 4, (t, pl) => ({ yaw: EAST, forward: 1, crouchHeld: pl.px > 15 }), (pl) => {
+    if (pl.px > STACK.x0 && pl.px < STACK.x1) { fastest = Math.max(fastest, pl.speed); state = pl.state; }
+    return pl.px < STACK.x1 + 2;
+  });
+  check('a slide from the alley goes through it and out into the yard', slider.px > STACK.x1 + 1.5 && state === 'slide', `${where(slider)}, ${f(fastest)} m/s in the hole`);
+  const creeper = stand(STACK.x1 + 3, 0, zc);
+  run(creeper, 6, () => ({ yaw: WEST, forward: 1, crouchHeld: true }), (pl) => pl.px > STACK.x0 - 1);
+  check('and crouching goes back the other way', creeper.px < STACK.x0 - 0.5, where(creeper));
 });
 
 section(() => {
