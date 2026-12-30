@@ -1,4 +1,4 @@
-import { wall, stairs, post, picture, wallLantern, crate, BRICK, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
+import { wall, stairs, post, picture, wallLantern, crate, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, sacks } from './props.js';
 import { ALLEY_END } from './core.js';
 
@@ -7,19 +7,22 @@ import { ALLEY_END } from './core.js';
 // which is reached the way the roofs of the plaza always were: up the alley by kicks, or
 // across from the gatehouse. A stair inside goes to the open top, the highest place to
 // stand in the city.
-export const STACK = { x0: ALLEY_END, x1: ALLEY_END + 4, z0: -32, z1: -20, sill: 16, deck: 28.9, top: 30, t: 0.5, door: -30.6 };
+//   sill   where the solid foot ends and the hollow tower begins: the roof beside it
+//   deck   the floor of the open top; `rim` the sill of its parapet's crenels, `top`
+//          the tops of its merlons
+export const STACK = { x0: ALLEY_END, x1: ALLEY_END + 4, z0: -32, z1: -20, sill: 16, deck: 28.9, rim: 29.4, top: 30.2, t: 0.5, door: -30.6 };
 
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 
 export function buildStack(L) {
-  const { x0, x1, z0, z1, sill, deck, top, t, door } = STACK;
+  const { x0, x1, z0, z1, sill, deck, rim, top, t, door } = STACK;
   L.box([x0, 0, z0], [x1, sill, z1], { ...BRICK, faces: { top: { ...SLAB, tint: 0.55 } } });
-  wall(L, { axis: 'z', at: x0 + t / 2, from: z0, to: z1, y0: sill, y1: top, thick: t, style: BRICK,
+  wall(L, { axis: 'z', at: x0 + t / 2, from: z0, to: z1, y0: sill, y1: rim, thick: t, style: BRICK,
     openings: [{ at: door, w: 1.4, y0: sill, y1: sill + 2.8, arch: true }] });
-  wall(L, { axis: 'z', at: x1 - t / 2, from: z0, to: z1, y0: sill, y1: top, thick: t, style: BRICK,
+  wall(L, { axis: 'z', at: x1 - t / 2, from: z0, to: z1, y0: sill, y1: rim, thick: t, style: BRICK,
     openings: [{ at: -27, w: 0.5, y0: 19.4, y1: 21 }, { at: -27, w: 0.5, y0: 24.6, y1: 26.2 }] });
-  wall(L, { axis: 'x', at: z0 + t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: top, thick: t, style: BRICK });
-  wall(L, { axis: 'x', at: z1 - t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: top, thick: t, style: BRICK });
+  wall(L, { axis: 'x', at: z0 + t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: rim, thick: t, style: BRICK });
+  wall(L, { axis: 'x', at: z1 - t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: rim, thick: t, style: BRICK });
 
   // Inside: three flights, side by side in turn, with a landing at each end. The first
   // rises from just inside the door.
@@ -56,6 +59,33 @@ export function buildStack(L) {
   barrel(L, ix0 + 0.5, -24, sill);
   sacks(L, ix0 + 0.6, -26, 0.4, sill);
   crate(L, ix0 + 0.6, -22.4, 0.9, 0.2, sill);
+
+  // The head of the tower, in stone against the brick. A course steps out under the
+  // parapet; the parapet is merlons, the size of the city wall's; and at each corner a
+  // turret stands out from the wall on its own corbel and ends in a pointed cap.
+  const stone = { ...ASHLAR, tint: 0.82 }, pale = { ...ASHLAR, tint: 0.95 };
+  for (const [out, y0, y1] of [[0.12, deck - 0.75, deck - 0.45], [0.24, deck - 0.45, deck - 0.15]]) {
+    L.trimBox([x0 - out, y0, z0 - out], [x1 + out, y1, z0], pale);
+    L.trimBox([x0 - out, y0, z1], [x1 + out, y1, z1 + out], pale);
+    L.trimBox([x0 - out, y0, z0], [x0, y1, z1], pale);
+    L.trimBox([x1, y0, z0], [x1 + out, y1, z1], pale);
+  }
+  for (let z = z0 + 2; z <= z1 - 2 + 1e-9; z += 2) {
+    for (const [xa, xb] of [[x0, x0 + t], [x1 - t, x1]]) L.box([xa, rim, z - 0.5], [xb, top, z + 0.5], stone);
+  }
+  for (const [za, zb] of [[z0, z0 + t], [z1 - t, z1]]) L.box([(x0 + x1) / 2 - 0.5, rim, za], [(x0 + x1) / 2 + 0.5, top, zb], stone);
+  for (const cx of [x0 + 0.25, x1 - 0.25]) {
+    for (const cz of [z0 + 0.25, z1 - 0.25]) {
+      L.box([cx - 0.5, deck - 2.4, cz - 0.5], [cx + 0.5, top + 1.2, cz + 0.5], stone);
+      for (const [h, y] of [[0.38, deck - 2.8], [0.26, deck - 3.2]]) L.trimBox([cx - h, y, cz - h], [cx + h, y + 0.4, cz + h], pale);
+      L.trimBox([cx - 0.58, top + 1.0, cz - 0.58], [cx + 0.58, top + 1.2, cz + 0.58], pale);
+      L.pyramid([cx, cz], 0.58, top + 1.2, 1.9, SLATE);
+    }
+  }
+  // A course where the solid foot ends and the tower begins.
+  L.trimBox([x0 - 0.1, sill - 0.3, z0 - 0.1], [x1 + 0.1, sill, z0], pale);
+  L.trimBox([x0 - 0.1, sill - 0.3, z1], [x1 + 0.1, sill, z1 + 0.1], pale);
+  L.trimBox([x1, sill - 0.3, z0], [x1 + 0.1, sill, z1], pale);
 
   // The yard side: the firing arch at its foot, behind a grating.
   picture(L, 'brickArch', { axis: 'z', at: x1 + 0.02, c: -26, y0: 0, w: 4, h: 4, out: 1 });

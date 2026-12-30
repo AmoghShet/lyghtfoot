@@ -41,9 +41,10 @@ Downhill and across a slope you keep full speed. Speed carried onto a slope abov
 
 ## Slide
 
-Press slide while moving at 6 m/s or more, and hold it to keep sliding.
+Press slide while moving at 6 m/s or more, and hold it to keep sliding. Pressed at any time in the air, it starts the slide on landing.
 
-- **It starts on the press, not on the hold.** A press counts for 0.2 s, so it can be made just before landing. Slide held from longer ago starts nothing: you land in a crouch, and a crouch on the ground wears speed down to 3.5 m/s at once. So hops cannot be chained by holding slide and tapping jump; each slide wants its own press, timed to the landing, and each hop its own jump.
+- **One press, one slide.** The press is spent when you jump out of the slide. Slide still held from before that jump starts nothing on the next landing: the landing is taken in a crouch, at a crouch's 3.5 m/s, even if jump is pressed in perfect time. So a chain of slide-hops wants slide let go and pressed again in each jump; it cannot be done by holding slide down and pressing jump.
+- A slide that leaves the ground without a jump (off a kerb, over an edge) is the same slide when it lands.
 - Adds 3.5 m/s on entry, up to 13 m/s, at most once every 1.5 s.
 - Very little friction, and real gravity along the slope: downhill slides speed up, uphill slides die.
 - Ends when you let go or drop below 3.5 m/s.
@@ -80,7 +81,7 @@ Jump in the air next to any wall.
 - Always pushes you away from the wall (6.5 m/s) and up (7.5 m/s), keeping any speed along the wall, wherever you are looking.
 - A jump pressed in the air waits up to half a second for the next wall and fires when you reach it. Between two facing walls, tapping jump is enough to climb.
 - For 0.45 s after a kick, pushing back toward that wall is ignored, so holding forward cannot cancel it.
-- The same wall cannot be kicked twice in a row.
+- The same wall cannot be kicked twice in a row, nor run up again after a kick off it, however it is approached. (Until 31 December 2026 a wall met at a slant was taken for a different wall each time, and one flat wall could be scaled without end by running up it and kicking off it in turn.)
 - A press always kicks, even where holding forward alone would have pulled up or run up the wall. To climb, hold forward and do not press jump.
 
 ## Pull up and vault

@@ -86,9 +86,8 @@ function hop(lateBy) {
 }
 
 {
-  // A slide is asked for by a press of crouch, not by a hold. Crouch held since just
-  // after the jump starts nothing on landing, and the runner comes down in a crouch;
-  // crouch pressed a tenth of a second before landing starts a slide.
+  // One press of crouch is good for one slide. Pressed at any time in the air, it starts
+  // a slide on landing, with the slide's boost: this is how hops are chained.
   const landing = (pressAfter) => {
     const p = spawn(world());
     run(p, 1, () => ({ forward: 1 }));
@@ -100,32 +99,56 @@ function hop(lateBy) {
       if (down === null && t - t0 > 0.2 && pl.state !== 'air') { down = t; state = pl.state; }
       if (down !== null && Math.abs(t - down - 0.3) < T.tick / 2) later = pl.speed;
     });
-    return { state, later, flight: down - t0 };
+    return { state, later };
   };
-  const held = landing(0.05), pressed = landing(0.72);
-  check('crouch held from early in a jump starts no slide on landing', held.state === 'ground' && held.later < T.slideEnterSpeed, `landed in ${held.state} after ${f(held.flight)} s, ${f(held.later)} m/s a moment later`);
-  check('crouch pressed just before landing starts one', pressed.state === 'slide' && pressed.later > T.groundSpeed + 1.5, `landed in ${pressed.state}, ${f(pressed.later)} m/s a moment later`);
+  const early = landing(0.05), late = landing(0.72);
+  check('crouch pressed early in a jump starts a slide on landing, with its boost', early.state === 'slide' && early.later > T.groundSpeed + 1.5, `landed in ${early.state}, ${f(early.later)} m/s a moment later`);
+  check('so does crouch pressed just before landing', late.state === 'slide' && late.later > T.groundSpeed + 1.5, `landed in ${late.state}, ${f(late.later)} m/s a moment later`);
 
-  // So hops cannot be chained by holding crouch and tapping jump a moment after each
-  // landing; they can by pressing crouch before each landing and jump out of each slide.
-  const chain = (timed) => {
+  // The press is spent by jumping out of the slide. Crouch still held from that slide
+  // starts no second one: the next landing is taken in a crouch, at a crouch's pace,
+  // even with the jump pressed in perfect time.
+  const chain = (repress) => {
     const p = spawn(world());
     run(p, 1, () => ({ forward: 1 }));
-    let slides = 0, downAt = null;
-    run(p, 5, (t, pl) => {
-      if (pl.state === 'air') downAt = null; else downAt ??= t;
-      const coming = pl.state === 'air' && pl.vy < 0 && pl.py < 0.5;
-      const tap = timed ? pl.state !== 'air' : downAt !== null && Math.abs(t - downAt - 0.08) < T.tick / 2;
-      return { forward: 1, jumpPressed: tap, crouchHeld: timed ? coming || pl.state === 'slide' : true };
-    }, (pl) => {
-      for (const e of pl.events) if (e.type === 'slide') slides++;
+    let slides = 0, hops = 0, slowest = Infinity;
+    run(p, 6, (t, pl) => {
+      const rising = pl.state === 'air' && pl.vy > 0, landing = pl.state === 'air' && pl.vy < 0 && pl.py < 0.35;
+      return { forward: 1, jumpPressed: pl.state === 'slide' || (!repress && landing), crouchHeld: repress ? !rising : true };
+    }, (pl, t) => {
+      for (const e of pl.events) { if (e.type === 'slide') slides++; if (e.type === 'jump') hops++; }
       pl.events.length = 0;
+      if (t > 3) slowest = Math.min(slowest, pl.speed);
     });
-    return { speed: p.speed, slides };
+    return { speed: p.speed, slides, hops, slowest };
   };
-  const lazy = chain(false), both = chain(true);
-  check('holding crouch and tapping jump a moment after each landing does not keep speed', lazy.slides <= 1 && lazy.speed < T.groundSpeed - 1, `${lazy.slides} slide, ${f(lazy.speed)} m/s after 5 s: slower than running`);
-  check('pressing crouch before each landing and jump out of each slide does', both.slides > 4 && both.speed > T.groundSpeed, `${both.slides} slides, ${f(both.speed)} m/s after 5 s`);
+  const held = chain(false), pressed = chain(true);
+  check('holding crouch and jumping at every landing chains nothing: one slide, then a crouch', held.slides === 1 && held.hops > 3 && held.speed < T.slideEnterSpeed, `${held.slides} slide in ${held.hops} hops, ${f(held.speed)} m/s after 6 s`);
+  check('letting go and pressing crouch again in each jump chains slides and keeps their speed', pressed.slides > 5 && pressed.slowest > T.groundSpeed + 1.5, `${pressed.slides} slides, never under ${f(pressed.slowest)} m/s, ${f(pressed.speed)} m/s after 6 s`);
+}
+
+{
+  // One flat wall cannot be scaled. Run at it, jump, and mash jump while looking at it
+  // from any angle: the run up the wall happens once and the wall can be kicked off
+  // once, so the most that is gained over the run-up alone is one kick.
+  const w = world(box([-100, 0, -30], [100, 200, -10]));
+  const highest = (first, then, every) => {
+    const p = spawn(w);
+    let top = 0;
+    run(p, 9, (t) => ({ forward: 1, yaw: t < 1 ? 0 : t < 1.5 ? first : then, jumpPressed: Math.abs(t - 1) < 1e-9 || (t > 1.3 && Math.round(t / T.tick) % every === 0) }), (pl) => { top = Math.max(top, pl.py); });
+    return top;
+  };
+  const plain = highest(0, 0, 1e9);
+  let worst = 0, how = '';
+  for (const every of [2, 5, 8, 17]) {
+    for (let a = 0; a <= 64; a += 8) {
+      for (let b = 0; b <= 64; b += 8) {
+        const top = highest((a * Math.PI) / 180, (b * Math.PI) / 180, every);
+        if (top > worst) { worst = top; how = `jump every ${every} ticks, looking ${a} then ${b} degrees off square`; }
+      }
+    }
+  }
+  check('mashing jump at one flat wall, from any angle, gains no more than one kick over a run-up', plain > 3 && worst < plain + 1.5, `${f(plain)} m by the run-up alone, ${f(worst)} m at most (${how})`);
 }
 
 {

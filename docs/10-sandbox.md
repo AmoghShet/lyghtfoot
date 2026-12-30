@@ -59,7 +59,7 @@ Coordinates are metres; north is -z. The player starts in the timber street, sou
 | Chapel | door (break), four windows | benches, beams |
 | Corner towers | open doorways | stairs to the wall walk |
 | Crypt | stair in the cathedral's west aisle; stair in the chapel | pillars, tombs, the tunnel between the two |
-| The stack | a door onto the 16 m roof beside it, and no other | four flights of stairs to an open top at 28.9 m, the highest place to stand in the city |
+| The stack | a door onto the 16 m roof beside it, and no other | flights of stairs to an open top at 28.9 m, the highest place to stand in the city, inside a parapet of merlons between four capped corner turrets |
 
 ## Ways up, by difficulty
 

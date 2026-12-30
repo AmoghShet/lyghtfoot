@@ -46,7 +46,7 @@ export class PlayerController {
     this.jumpBuffer = 0;
     this.airLock = 0;
     this.slideBoostTimer = 0;
-    this.slideBuffer = 0;
+    this.slideArmed = false;   // a press of crouch that has not yet been spent on a slide
     this.crouchWasHeld = false;
     this.kickLock = 0;
     this.wall = null;      // wall being run on or climbed: { nx, nz, d }
@@ -90,11 +90,12 @@ export class PlayerController {
     this.wallCoyote = Math.max(0, this.wallCoyote - dt);
     this.airLock = Math.max(0, this.airLock - dt);
     this.slideBoostTimer = Math.max(0, this.slideBoostTimer - dt);
-    // A slide is asked for by pressing crouch, and the asking lasts T.slideBuffer while
-    // the key stays down. Holding it from before that asks for nothing.
-    const crouchPressed = input.crouchHeld && !this.crouchWasHeld;
+    // One press of crouch is good for one slide. Pressed on the ground at speed it starts
+    // one there; pressed at any time in the air it starts one on landing. The press is
+    // spent by jumping out of that slide (see stepSlide), and lost by letting go.
+    if (input.crouchHeld && !this.crouchWasHeld) this.slideArmed = true;
+    else if (!input.crouchHeld) this.slideArmed = false;
     this.crouchWasHeld = input.crouchHeld;
-    this.slideBuffer = crouchPressed ? T.slideBuffer : input.crouchHeld ? Math.max(0, this.slideBuffer - dt) : 0;
     this.kickLock = Math.max(0, this.kickLock - dt);
     this.jumpBuffer = input.jumpPressed ? T.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
     this.kickBuffer = input.jumpPressed && this.state === 'air' ? T.wallKickBuffer : Math.max(0, this.kickBuffer - dt);
@@ -153,7 +154,7 @@ export class PlayerController {
       this.jump();
       return this.stepAir(dt, input);
     }
-    if (this.slideBuffer > 0 && this.speed >= T.slideEnterSpeed) {
+    if (this.slideArmed && this.speed >= T.slideEnterSpeed) {
       this.enterSlide();
       return this.stepSlide(dt, input);
     }
@@ -168,6 +169,7 @@ export class PlayerController {
 
   stepSlide(dt, input) {
     if (this.jumpBuffer > 0) {
+      this.slideArmed = false;
       this.jump();
       return this.stepAir(dt, input);
     }
@@ -194,7 +196,6 @@ export class PlayerController {
   enterSlide() {
     this.state = 'slide';
     this.crouched = true;
-    this.slideBuffer = 0;
     if (this.slideBoostTimer === 0) {
       const s = this.speed;
       const boost = Math.max(s, Math.min(s + T.slideBoost, T.slideBoostCap)) / s;
@@ -313,8 +314,18 @@ export class PlayerController {
     this.kickBuffer = 0;
     this.forgetWalls();
     this.wallCoyote = 0;
-    if (this.slideBuffer > 0 && this.speed >= T.slideEnterSpeed) this.enterSlide();
-    else this.state = 'ground';
+    if (this.slideArmed && this.speed >= T.slideEnterSpeed) {
+      this.enterSlide();
+      return;
+    }
+    this.state = 'ground';
+    // Crouch held with no slide to go into: the landing is taken in a crouch, at a
+    // crouch's pace, before a waiting jump can carry the speed on.
+    const s = Math.hypot(this.vx, this.vz);
+    if (input.crouchHeld && s > T.crouchSpeed) {
+      this.vx *= T.crouchSpeed / s;
+      this.vz *= T.crouchSpeed / s;
+    }
   }
 
   // Standing on something makes every wall usable again.
@@ -365,7 +376,7 @@ export class PlayerController {
     const below = this.sweep(0, -T.wallMinHeight, 0, this.probe);
     if (below.fraction < 1 && below.ny >= T.walkableY) return null;
 
-    let nx = 0, ny = 0, nz = 0, gap = 0, found = false;
+    let nx = 0, ny = 0, nz = 0, gap = 0, ax = 0, az = 0, found = false;
     for (let i = 0; i < this.contacts.length; i += 3) {
       if (Math.abs(this.contacts[i + 1]) < T.walkableY) {
         nx = this.contacts[i];
@@ -378,12 +389,14 @@ export class PlayerController {
     if (!found && hs >= T.wallRunMinSpeed) {
       const reach = T.wallGrabReach;
       for (const side of [1, -1]) {
-        const tr = this.sweep((-pvz / hs) * side * reach, 0, (pvx / hs) * side * reach, this.probe);
+        const sx = (-pvz / hs) * side * reach, sz = (pvx / hs) * side * reach;
+        const tr = this.sweep(sx, 0, sz, this.probe);
         if (tr.fraction < 1 && Math.abs(tr.ny) < T.walkableY) {
           nx = tr.nx;
           ny = tr.ny;
           nz = tr.nz;
-          gap = tr.fraction * reach;
+          ax = sx * tr.fraction;
+          az = sz * tr.fraction;
           found = true;
           break;
         }
@@ -393,6 +406,10 @@ export class PlayerController {
     const nl = Math.hypot(nx, nz);
     nx /= nl;
     nz /= nl;
+    // The gap is measured square to the wall, not along the probe that found it: a probe
+    // that meets the wall at a slant travels further than the wall is away, and a wall
+    // placed by that distance would not be known for the same wall the next time.
+    gap = Math.abs(ax * nx + az * nz);
     if (!this.wallSpans(nx, nz)) return null;
     // lean: how far the wall falls away per metre climbed (0 for an upright wall).
     const lean = ny > 0 ? ny / Math.sqrt(1 - ny * ny) : 0;
@@ -454,20 +471,23 @@ export class PlayerController {
   }
 
   tryWallKick() {
-    let best = 1, nx = 0, nz = 0;
+    let best = 1, nx = 0, nz = 0, ax = 0, az = 0;
     for (const [dx, dz] of PROBE_DIRS) {
       const tr = this.sweep(dx * T.wallReach, 0, dz * T.wallReach, this.probe);
       if (tr.fraction < best && Math.abs(tr.ny) < T.walkableY) {
         best = tr.fraction;
         nx = tr.nx;
         nz = tr.nz;
+        ax = dx * T.wallReach * tr.fraction;
+        az = dz * T.wallReach * tr.fraction;
       }
     }
     if (best === 1) return false;
     const nl = Math.hypot(nx, nz);
     nx /= nl;
     nz /= nl;
-    return this.wallJump({ nx, nz, d: this.wallPlane(nx, nz, best * T.wallReach) });
+    // As in findWall: the gap square to the wall, not along the probe.
+    return this.wallJump({ nx, nz, d: this.wallPlane(nx, nz, Math.abs(ax * nx + az * nz)) });
   }
 
   // Off the wall's face and up, keeping any speed along it, wherever the player is
