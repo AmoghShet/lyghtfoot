@@ -34,7 +34,8 @@ Things not yet decided or not yet built.
 
 Settled on 30 December 2026: barred gates stay; a restart puts back every door, bar and gate; ledges at the height only a fast run-up reaches are built (see `10-sandbox.md`).
 
-- **Should a jump press ever take a climb away?** A second press of jump on the way to a wall, up to half a second early, kicks off the wall the moment it is reached, even when holding forward alone would have pulled up or run up it: at a 3.2 m shed, forward alone ends on top, and the same run with a second press ends 3 m back on the ground. The proposal is that a press never fires a kick while a pull-up is within reach or the run-up is unused and the player is facing the wall with forward held. Not changed yet.
+Settled on 31 December 2026: jump always means jump. A press in the air by a wall kicks off it, even where holding forward alone would have climbed it; that is not to be made to depend on what is in reach.
+
 - **Are 15 m/s and the cost of sliding through things right?** Both are in `tuning.js` (`ramSpeed`, `ramCost`, `ramCostPerWeight`). The break has no sound; sound is to be done properly later.
 - **Should steps be breakable?** Crate stacks and booths are ways up, and they break like everything else. If losing a route to a careless stroke is annoying more than it is interesting, the choice is between an exception and putting things back after a time.
 - **Is each place now the right size and fullness?** Streets 1.35 times wider; market large and full; churchyard large and full; foundry and canal at their first size. Each is a line or two in `plan.js` or its builder.

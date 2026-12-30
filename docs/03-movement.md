@@ -80,6 +80,7 @@ Jump in the air next to any wall.
 - A jump pressed in the air waits up to half a second for the next wall and fires when you reach it. Between two facing walls, tapping jump is enough to climb.
 - For 0.45 s after a kick, pushing back toward that wall is ignored, so holding forward cannot cancel it.
 - The same wall cannot be kicked twice in a row.
+- A press always kicks, even where holding forward alone would have pulled up or run up the wall. To climb, hold forward and do not press jump.
 
 ## Pull up and vault
 
