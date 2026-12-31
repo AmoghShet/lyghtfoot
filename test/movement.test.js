@@ -182,7 +182,43 @@ function hop(lateBy) {
   };
   const held = chain(false), pressed = chain(true);
   check('holding crouch and jumping at every landing chains nothing: one slide, then a crouch', held.slides === 1 && held.hops > 3 && held.speed < T.slideEnterSpeed, `${held.slides} slide in ${held.hops} hops, ${f(held.speed)} m/s after 6 s`);
-  check('letting go and pressing crouch again in each jump chains slides and keeps their speed', pressed.slides > 5 && pressed.slowest > T.groundSpeed + 1.5, `${pressed.slides} slides, never under ${f(pressed.slowest)} m/s, ${f(pressed.speed)} m/s after 6 s`);
+  check('letting go and pressing crouch again in each jump chains slides, each faster than the last', pressed.slides > 5 && pressed.slowest > T.groundSpeed + 1.5 && pressed.speed > 24, `${pressed.slides} slides, never under ${f(pressed.slowest)} m/s, ${f(pressed.speed)} m/s after 6 s`);
+}
+
+// Building speed by rhythm, on the flat: slide pressed as each jump stops rising, and the
+// next jump pressed either just before the landing or some way into the slide. Pressed
+// before, the jump takes the whole landing with it and the chain has no ceiling; each hop
+// adds less than the last, so the speed is slow to come. Pressed late, the slide's
+// friction takes its share first, and the chain settles where the two are equal.
+{
+  const hopChain = (seconds, late) => {
+    const p = spawn(world(box([-4, -1, -3000], [4, 0, 200])));
+    run(p, 1, () => ({ forward: 1 }));
+    const off = [];
+    let pressed = false, slid = 0, first = true;
+    run(p, seconds, (t, pl) => {
+      const air = pl.state === 'air', falling = air && pl.vy <= 0;
+      if (!air) pressed = false;
+      slid = pl.state === 'slide' ? slid + 1 : 0;
+      let jump = first;
+      first = false;
+      if (late === null) {
+        if (falling && !pressed && pl.py < -pl.vy * 0.05) jump = pressed = true;
+      } else if (slid === Math.round(late / T.tick)) jump = true;
+      return { forward: 1, jumpPressed: jump, crouchHeld: falling || pl.state === 'slide' };
+    }, (pl) => {
+      for (const e of pl.events) if (e.type === 'jump') off.push(pl.speed);
+      pl.events.length = 0;
+    });
+    return off;
+  };
+  const early = hopChain(16, null), late = hopChain(14, 0.15);
+  const at = (n) => f(early[n]);
+  check('a jump pressed before landing takes the landing with it: 22 m/s at the fifth hop, 30 at the twelfth, 40 past the twentieth',
+    early[1] > 14 && early[1] < 15 && early[3] < 20.5 && early[5] > 21 && early[5] < 24 && early[12] > 29 && early[12] < 32 && early[22] > 39,
+    `${at(1)}, ${at(3)}, ${at(5)}, ${at(12)}, ${at(22)} m/s after 1, 3, 5, 12 and 22 hops`);
+  const settled = late.slice(-4);
+  check('a jump 0.15 s into each slide pays for the wait and settles near 20 m/s', Math.min(...settled) > 18 && Math.max(...settled) < 21.5, settled.map(f).join(', ') + ' m/s at the last four jumps');
 }
 
 {

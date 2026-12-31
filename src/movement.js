@@ -328,17 +328,20 @@ export class PlayerController {
     this.forgetWalls();
     this.wallCoyote = 0;
     if (this.slideArmed && this.speed >= T.slideEnterSpeed) {
-      // A landing into a slide carries the speed of the fall into the slide: the slide's
-      // first step turns it along the ground. Whether the ground was met by touching it
-      // or by coming within reach of it must make no difference, so the fall is put back
-      // if touching the ground has already taken it away. The slide's own push goes to
-      // the run alone, and a fall hurried by the slide key carries no more than the
-      // height it fell would have given it: that key brings the ground sooner, not faster.
+      // A landing into a slide carries the speed of the fall into the slide, turned along
+      // the ground here and not by the slide's first step: a jump already waiting leaves
+      // before that step and must take the fall with it. Whether the ground was met by
+      // touching it or by coming within reach of it must make no difference, so the fall
+      // is put back if touching the ground has already taken it away. The slide's own
+      // push goes to the run alone, and a fall hurried by the slide key carries no more
+      // than the height it fell would have given it: that key brings the ground sooner,
+      // not faster.
       let fall = Math.min(this.vy, this.fall);
       if (this.dived) fall = Math.max(fall, -Math.sqrt(2 * T.gravity * Math.max(0, this.top - this.py)));
       this.vy = 0;
       this.enterSlide();
       this.vy = fall;
+      this.alignToGround();
       return;
     }
     this.state = 'ground';
