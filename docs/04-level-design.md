@@ -35,14 +35,15 @@ Rules added while building the sandbox:
 
 A wall is part of what is played with, so what stands out from it is real or is not drawn as standing out. `src/world/relief.js` holds the rule and the numbers.
 
-- **A ledge is real.** A house front draws a string course at the head of its ground storey. Where a front has a ledge, that course is built: 0.6 m deep (a pull-up needs half a metre to stand on), its top at 3.75 m, 0.5 m thick.
-- **Why half a metre thick.** A ledge is caught by its face. A jump from the street brings the head level with a course that deep and no higher: a thin slab at 3.75 m is never caught, this one is, at a run from about 3 to 5 m out, standing from about a metre out.
-- **What a ledge takes away.** The wall under a ledge cannot be run up, and a ledge straight overhead cannot be pulled up onto. So no ledge is built close over another, and a way up a wall goes from side to side: along a ledge into the flank of something taller.
-- **How much, by what the place is for.** A way narrower than 5.5 m is a kick lane and a side-to-side wall run: its walls stay flat. A front on a wider way may have a ledge, and about six in ten do, unless the house's own entry says which faces have one. A great blank wall with open ground before it and nothing run along it gets the most (the cathedral's north end). Never the same amount everywhere.
+- **A ledge is real, and nothing else looks like one.** No picture of a house front draws a string course. Where a storey has a course it is built: a slab 0.2 m thick and 0.6 m deep (a pull-up needs half a metre to stand on), carried on corbels, its top a quarter of a metre under the storey line (3.75 m, 7.75 m, 11.75 m).
+- **Why slab and corbels are half a metre.** A ledge is caught by its face. A jump from the street brings the head level with a face that deep and no higher: a thin slab at 3.75 m is never caught, this is, at a run from about 3 to 5 m out. The corbels stand closer together than a body is wide, so they are met as one face and are collided with as one.
+- **What a ledge takes away.** The wall under a ledge cannot be run up, and a ledge straight overhead cannot be pulled up onto. A way up a wall goes from side to side: along a ledge into the flank of something taller.
+- **One rule, no dice.** A front that looks onto a way 5.5 m wide or wider has a ledge at every storey line below its eaves. A front on a narrower way has none: that is a kick lane and a side-to-side wall run, and its walls are flat and look flat. A house has all of its ledges or none. The backs of the plaza's blocks follow the same rule. Three things are left out by name, each for a stated reason: the east quay's wall row (kept as a run and a kick, as asked), the cloister's west range (a wall to run up; its ledge is in two stretches), and the stack (climbed from inside only).
 - **Clear of what is there.** A ledge gives way to a lantern, an oriel, a shed, a neighbour: it is built only along the stretches where nothing stands in its place.
 - **A shape made for play shows its cause.** A wall that is low so that it can be run along is a broken wall, with broken courses. A roof edge that is pulled up onto has a stone gutter.
 - **Small things break.** Whatever is small, loose and of wood, wicker or cloth can be cut down or slid through. Stone and iron stay.
-- **A passage and an inside show how they are made.** Arches, imposts, joists, braces: structure before furniture.
+- **A passage and an inside show how they are made.** Arches, imposts, beams, joists: structure before furniture, all of it above the head of anyone jumping through.
+- **One thing is not put in another's way.** A light stands on a floor, at the side of its street, never in a stair or before the mouth of a passage. A window is open right across or is a recess: no buttress, stair, beam or cupboard stands across it. A stair is clear from foot to head. Each of these is a check in `test/world.test.js`, run over every light, window, doorway, stair and passage in the city.
 
 ## The first slice
 

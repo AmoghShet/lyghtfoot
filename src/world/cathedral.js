@@ -23,6 +23,9 @@ export const NAVE = { x: 6, wallX: 7, aisleX: 12.2, outerX: 13, south: -52, nort
 const GALLERY = 5.6;
 const BEAMS = 12.6;
 const AISLE_EAVE = 9.5;
+const BUTTRESS = 7.8;
+const SILL = GALLERY + 0.9;                              // of the gallery windows
+const STEPS = [-64, -82];                              // the buttresses a gallery window opens onto
 const BAYS = [-55, -61, -67, -73, -79, -85];          // centres of the arcade openings
 const PIERS = [-58, -64, -70, -76, -82, -88];         // lines between them
 // One running jump apart (7.4 m at a run), starting one jump from the south gallery.
@@ -92,15 +95,13 @@ function tower(L, side) {
   const toNave = [{ at: zc - 0.75, w: 1.5, y0: BEAMS, y1: 15.8, arch: true }];
   // Directly above the passage doorway, which then serves as a rest half-way up.
   if (side > 0) toNave.push({ at: zc - 0.75, w: 1.5, y0: 17.6, y1: 20.8, arch: true });
-  const south = [], away = [];
-  if (side < 0) {
-    south.push({ at: xc, w: 2, y0: 26, y1: 30, arch: true });
-    away.push({ at: zc, w: 2, y0: 26, y1: 30, arch: true });
-  }
+  // The west tower's belfry opens south, over the plaza. Its west face has the turret's
+  // roof against it.
+  const south = side < 0 ? [{ at: xc, w: 2, y0: 26, y1: 30, arch: true }] : [];
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: top, thick: t, style: stone, openings: north });
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: top, thick: t, style: stone, openings: south });
   wall(L, { axis: 'z', at: inner, from: z0 + t, to: z1 - t, y0: 0, y1: top, thick: t, style: stone, openings: toNave });
-  wall(L, { axis: 'z', at: outer, from: z0 + t, to: z1 - t, y0: 0, y1: top, thick: t, style: stone, openings: away });
+  wall(L, { axis: 'z', at: outer, from: z0 + t, to: z1 - t, y0: 0, y1: top, thick: t, style: stone });
   // The plaza's own paving runs a metre under the tower's south end.
   L.box([x0, -1, z0], [x1, 0, CATHEDRAL_Z], FLOOR);
   L.box([side > 0 ? 8 : x0, -1, CATHEDRAL_Z], [side > 0 ? x1 : -8, 0, z1], FLOOR);
@@ -155,14 +156,15 @@ function body(L) {
     // of the buttresses.
     const stairBays = side < 0 ? [-55, -61] : [-85];
     const low = BAYS.filter((z) => z !== -73 && !stairBays.includes(z)).map((z) => ({ at: z, w: 1.4, y0: 1.2, y1: 4.4, arch: true }));
-    const high = [-64, -82].map((z) => ({ at: z, w: 1.4, y0: GALLERY + 0.9, y1: 8.8, arch: true }));
+    const high = STEPS.map((z) => ({ at: z, w: 1.4, y0: SILL, y1: 8.8, arch: true }));
     // The wall stops just under the roof's edge, so the two do not share a face.
     wall(L, { axis: 'z', at: side * 12.6, from: north, to: south, y0: 0, y1: AISLE_EAVE - 0.42, thick: 0.8,
       style: { ...DARK, faces: { [face]: ASHLAR, top: null } },
       openings: [...low, ...high, { at: -73, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
+    // The buttress under a gallery window stops at its sill: the window opens onto its head.
     for (const z of PIERS) {
       const [b0, b1] = span(side * 13, side * 14.2);
-      L.box([b0, 0, z - 0.6], [b1, 7.8, z + 0.6], { ...ASHLAR, tint: 1.04 });
+      L.box([b0, 0, z - 0.6], [b1, STEPS.includes(z) ? SILL : BUTTRESS, z + 0.6], { ...ASHLAR, tint: 1.04 });
     }
 
     // Gallery floor over the aisle, with the stair coming up through it.
@@ -179,7 +181,10 @@ function body(L) {
       { ...SLATE, faces: { slope: SLATE, bottom: CEILING } });
 
     for (const z of [-58, -70, -82]) candles(L, side * 7.45, z + 1, 0, 7);
-    candles(L, side * 11.6, -93, 0, 7);
+    // The east aisle's stair starts where the west aisle has its last candles: these
+    // stand in the corner beside its foot.
+    if (side < 0) candles(L, -11.6, -93, 0, 7);
+    else candles(L, 7.28, -95.55, 0, 7);
     wallLantern(L, side * 7, GALLERY + 2.2, -64, side, 0, { radius: 7, color: CANDLE_LIGHT });
     wallLantern(L, side * 7, GALLERY + 2.2, -82, side, 0, { radius: 7, color: CANDLE_LIGHT });
   }
@@ -245,11 +250,11 @@ function furnish(L) {
   // to side, a tier at a time. No ledge has another close over it, and every pull from
   // a ledge is onto something a run along it meets side on (see relief.js).
   const F = north - 1, TIER = 3.25, face = { axis: 'x', at: F, out: -1 };
-  const mass = { ...ASHLAR, tint: 0.9, faces: { top: { ...SLAB, tint: 0.95 } } }, course = { thick: 0.5, tint: 1.1 };
+  const mass = { ...ASHLAR, tint: 0.9, faces: { top: { ...SLAB, tint: 0.95 } } };
   picture(L, 'gothicWindow', { axis: 'x', at: F - 0.03, c: 0, y0: TIER, w: 3, h: 6, out: -1 });
   picture(L, 'rose', { axis: 'x', at: F - 0.04, c: 0, y0: 10, w: 5, h: 5, out: -1 });
-  ledge(L, face, -3.1, 3.1, { ...course, top: TIER });
-  ledge(L, face, -3.1, 3.1, { ...course, top: 3 * TIER });
+  ledge(L, face, -3.1, 3.1, TIER);
+  ledge(L, face, -3.1, 3.1, 3 * TIER);
   for (const s of [-1, 1]) {
     const [i0, i1] = span(s * 3.1, s * 4.9), [o0, o1] = span(s * 11.2, s * 13), [b0, b1] = span(s * 4.9, s * 11.2), [u0, u1] = span(s * 5.8, s * 11.2), [p0, p1] = span(s * 5.8, s * 6.4);
     // Each buttress has a foot that stands further out, as high as the first ledge.
@@ -257,8 +262,8 @@ function furnish(L) {
       L.box([x0, 0, F - 1.2], [x1, top, F], mass);
       L.box([x0, 0, F - 1.8], [x1, TIER, F - 1.2], mass);
     }
-    ledge(L, face, b0, b1, { ...course, top: 2 * TIER });
-    ledge(L, face, u0, u1, { ...course, top: 4 * TIER });
+    ledge(L, face, b0, b1, 2 * TIER);
+    ledge(L, face, u0, u1, 4 * TIER);
     // The upper ledge's near end stands on a pier that comes down to head height above
     // the inner buttress: a face to jump at from there, clear of anyone on the ledge below.
     L.box([p0, 10.3, F - 1.2], [p1, 4 * TIER - 0.5, F - 0.6], { ...mass, faces: { bottom: SOOT } });
@@ -323,13 +328,14 @@ function furnish(L) {
   L.box([2.4, 0, south - 0.9], [5.8, 4.4, south], { ...OAK, tint: 0.6, faces: { north: { tex: 'organ', fit: true } } });
   bench(L, [3.2, south - 1.9], [5, south - 1.5]);
 
-  // West aisle: a tomb under a window, a confessional, a press of books.
+  // West aisle: a tomb under a window, a confessional against the wall between two
+  // windows, a press of books.
   tomb(L, -11.5, -66.6, '-z');
-  L.box([-12.2, 0, -80.1], [-11, 2.5, -77.9], OAK);
-  L.trimBox([-12.2, 2.5, -80.2], [-10.92, 2.62, -77.8], { ...OAK, tint: 1.15 });
+  L.box([-12.2, 0, -77.1], [-11, 2.5, -74.9], OAK);
+  L.trimBox([-12.2, 2.5, -77.2], [-10.92, 2.62, -74.8], { ...OAK, tint: 1.15 });
   bookcase(L, { axis: 'z', at: -12.2, from: -84.4, to: -82.4, out: 1 });
   picture(L, 'tapestry', { axis: 'z', at: -12.17, c: -70, y0: 1.3, w: 1.7, h: 2.55, out: 1 });
-  picture(L, 'tapestryNight', { axis: 'z', at: -12.17, c: -76, y0: 1.3, w: 1.7, h: 2.55, out: 1 });
+  picture(L, 'tapestryNight', { axis: 'z', at: -12.17, c: -88, y0: 1.3, w: 1.7, h: 2.55, out: 1 });
 
   // East aisle: two tombs, a side altar at its north end, stores by the tower door.
   tomb(L, 11.5, -61, '-z');
@@ -370,13 +376,15 @@ function outside(L) {
     L.trimBox([p0, 1.06, north], [p1, 1.2, south], { ...ASHLAR, tint: 1.1 });
     PIERS.forEach((z, i) => {
       const [b0, b1] = span(side * 12.94, side * 14.3);
-      L.trimBox([b0, 7.8, z - 0.68], [b1, 8.02, z + 0.68], { ...ASHLAR, tint: 1.14 });
+      const head = STEPS.includes(z) ? SILL : BUTTRESS;
+      if (head === BUTTRESS) L.trimBox([b0, head, z - 0.68], [b1, head + 0.22, z + 0.68], { ...ASHLAR, tint: 1.14 });
+      else L.trimBox([b0, head - 0.22, z - 0.68], [b1, head - 0.02, z + 0.68], { ...ASHLAR, tint: 1.14 });
       L.trimBox([b0, 3.9, z - 0.66], [b1, 4.1, z + 0.66], { ...ASHLAR, tint: 1.1 });
       if (i % 2 === 0) picture(L, 'niche', { axis: 'z', at: side * 14.23, c: z, y0: 0.6, w: 1.1, h: 2.2, out: side });
       const [g0, g1] = span(side * 13, side * 13.8);
       L.trimBox([g0, 9.05, z + 2.9], [g1, 9.25, z + 3.1], { ...ASHLAR, tint: 0.8 });
       // A pinnacle on every buttress except the two that are steps to the aisle roof.
-      if (z !== -64 && z !== -82) L.pyramid([side * 13.6, z], 0.6, 7.8, 3.2, ASHLAR);
+      if (!STEPS.includes(z)) L.pyramid([side * 13.6, z], 0.6, BUTTRESS, 3.2, ASHLAR);
     });
     // Clerestory: a strip up the wall over every pier, a corbel course under the eave.
     const [c0, c1] = span(side * 7, side * 7.14);

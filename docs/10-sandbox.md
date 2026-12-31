@@ -78,7 +78,7 @@ Each is a place where a harder move pays, with an easier way beside it.
 | Nave | walk the floor | from the south gallery, one jump onto each of four chandeliers in rhythm |
 | Nave roof beams | reached only through a tower | cross the nave 12.6 m up on beams 0.6 m wide |
 | East tower | climb to the gallery or the passage and stop | carry on to the door onto the nave roof at 17.6 m |
-| West tower | same | the belfry windows at 26 m, then a jump down onto the plaza roofs |
+| West tower | same | the belfry window at 26 m, then a jump down onto the plaza roofs |
 | Market booths | climb one | run the line of four, a jump on each landing |
 | Market hall roof | run over it | from the ridge, run down the east slope, slide, jump from the lip: 15 m/s and a 13 m jump onto the roofs across the square |
 | Canal | bridges, water stairs | the wall run across on the old wall; a jump from a barge and a slide under its grate (3 m clear); a slide jump clear across |
@@ -97,8 +97,8 @@ Asked for after a walk through the city with coordinates: the expanded quarters 
 
 | Where (x, z) | What is built out | What it gives |
 |---|---|---|
-| House fronts on ways wider than 5.5 m, about six in ten | A ledge at 3.75 m, 0.6 m deep | A line above the street, a perch, a launch; reached at a run, or from a shop's lean-to roof or a door's steps |
-| Back Lane west (-21, -60) | Ledges on the stone and the dark house, none on the brick one between | The lane's west side at two heights |
+| Every house front on a way 5.5 m wide or wider, and the backs of the plaza's blocks | A ledge on corbels at every storey line below the eaves: 3.75 m, 7.75 m, 11.75 m | A line above the street at each storey; the lowest is reached at a run, the upper ones from a roof across the way or beside them |
+| Back Lane west (-21, -60) | Ledges on every house of the row and on the block backs opposite | Both sides of the lane at two and three heights |
 | Drying ground (-84, -100) | Ledges on the wall row; on the cloister's west range in two stretches, the wall between left to run up | Lines over the washing rails |
 | Narrow lane (-87, -55) and the east quay (86, -70) | Nothing: left flat | Kicks from wall to wall, wall runs side to side |
 | Cathedral's north end (0, -97) | Buttresses of two heights with feet, ledges, a gallery under the rose, piers, corner turrets | Six pulls from the green to the roof's shoulder at 17 m, on either side of the rose |

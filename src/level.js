@@ -121,6 +121,10 @@ export class LevelBuilder {
     this.later = [];
     this.fronts = [];
     this.hung = [];
+    this.stood = [];
+    this.flights = [];
+    this.openings = [];
+    this.ways = [];
     this.ray = newTrace();
   }
 
@@ -320,6 +324,12 @@ export class LevelBuilder {
       brushes: [...this.brushes, ...breakables.flatMap((b) => [...b.brushes, ...b.releases.map((gate) => gate.brush)])],
       lamps: this.lamps,
       halos: this.halos,
+      // What was put where, for the checks that look for one thing standing in another's way.
+      stood: this.stood,
+      flights: this.flights,
+      openings: this.openings,
+      ways: this.ways,
+      fronts: this.fronts,
     };
   }
 

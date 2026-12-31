@@ -45,7 +45,7 @@ Press slide while moving at 6 m/s or more, and hold it to keep sliding. Pressed 
 
 - **One press, one slide.** The press is spent when you jump out of the slide. Slide still held from before that jump starts nothing on the next landing: the landing is taken in a crouch, at a crouch's 3.5 m/s, even if jump is pressed in perfect time. So a chain of slide-hops wants slide let go and pressed again in each jump; it cannot be done by holding slide down and pressing jump.
 - A slide that leaves the ground without a jump (off a kerb, over an edge) is the same slide when it lands.
-- **Pressed in the air, slide pulls you down at once:** 2.5 m/s, once per time off the ground. From the top of a jump the landing comes a tenth of a second sooner.
+- **Pressed in the air, slide pulls you down:** 4 m/s at once, once per time off the ground, and for as long as it stays held in that fall gravity pulls one and a half times as hard. From the top of a running jump the ground comes in 0.22 s instead of 0.39 s; an 8 m drop takes about 0.6 s instead of 0.9 s. The fall is carried into the slide it ends in, as any fall is, so the faster way down also gives more: 19 m/s out of a running jump with the press at its top (a jump and a slide without the press give 16.5 m/s).
 - **A landing into a slide carries the fall into it.** The downward speed you land with is turned along the ground, on top of the boost: a jump from a run at 9 m/s lands sliding at about 16.5 m/s. The later slide is pressed, the more the pull adds to it.
 - Adds 3.5 m/s on entry, up to 13 m/s, at most once every 1.5 s.
 - Very little friction, and real gravity along the slope: downhill slides speed up, uphill slides die.

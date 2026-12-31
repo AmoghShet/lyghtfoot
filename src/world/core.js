@@ -65,6 +65,7 @@ function timberHouse(L, rng, side, zA, zB, floors) {
 // with joists between; a walled-up doorway in one wall, a slit in the other, a lantern.
 // Nothing stands on its floor.
 function passage(L, x0, x1, z0, z1) {
+  L.ways.push({ from: [x0 - 3.5, (z0 + z1) / 2], to: [x1 + 3.5, (z0 + z1) / 2] });
   const SPRING = 4.1, REACH = 1.1, slope = (PASSAGE_H - SPRING) / REACH, len = Math.hypot(1, slope);
   const mid = (x0 + x1) / 2, stone = { ...ASHLAR, tint: 0.9 }, joist = { ...PLANK, tint: 0.42 };
   const ribs = [[x0, x0 + 0.5], [mid - 0.25, mid + 0.25], [x1 - 0.5, x1]];

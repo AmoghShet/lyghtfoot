@@ -362,7 +362,7 @@ export class PlayerController {
       else if (!this.facesLedge(input)) this.tryWallKick();
     }
     const pvx = this.vx, pvy = this.vy, pvz = this.vz;
-    this.vy -= T.gravity * dt;
+    this.vy -= T.gravity * (this.dived && input.crouchHeld ? T.slideFall : 1) * dt;
     this.airAccelerate(dt);
     // Steering would bend a fresh wall jump back toward where the player is looking.
     if (this.kickLock === 0) this.airSteer(dt);

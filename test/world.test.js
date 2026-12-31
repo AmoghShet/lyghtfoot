@@ -910,5 +910,160 @@ section(() => {
   check('a house ledge is caught at a run from three to five metres out, and not from under it', caught === 4 && !street(0.4, 0.4), `${caught} of 4 take-offs caught; from under it: ${street(0.4, 0.4)}`);
 });
 
+// A house front has a ledge at every storey it has, or at none: never at one and not at
+// the next. (No picture draws a course, so a front without ledges shows none.)
+section(() => {
+  const ledgesOn = (face, top) => level.brushes.filter((b) => {
+    if (!b.unseen || b.planes.length !== 6) return false;
+    const lo = [0, 0, 0], hi = [0, 0, 0];
+    for (const p of b.planes) {
+      const n = [p.nx, p.ny, p.nz], i = n.findIndex((v) => Math.abs(v) > 0.99);
+      if (n[i] > 0) hi[i] = p.d; else lo[i] = -p.d;
+    }
+    const [a, d] = face.axis === 'x' ? [0, 2] : [2, 0];
+    return near(hi[1], top) && near(hi[1] - lo[1], 0.5) && near(Math.min(Math.abs(lo[d] - face.at), Math.abs(hi[d] - face.at)), 0) && near(hi[d] - lo[d], 0.6)
+      && lo[a] >= face.from - 0.01 && hi[a] <= face.to + 0.01;
+  }).length;
+  const uneven = [];
+  let ledged = 0, flat = 0;
+  for (const { faces, lines } of level.fronts) {
+    for (const face of faces) {
+      const counts = lines.map((line) => ledgesOn(face, line - 0.25));
+      if (counts.some((c) => c > 0)) ledged++; else flat++;
+      if (counts.some((c) => c > 0) && counts.some((c) => c === 0)) {
+        const [x, z] = face.axis === 'x' ? [(face.from + face.to) / 2, face.at] : [face.at, (face.from + face.to) / 2];
+        uneven.push(`${f(x)}, ${f(z)} (${counts.join('/')} at ${lines.join('/')} m)`);
+      }
+    }
+  }
+  check('a house front has a ledge at every storey line or at none', uneven.length === 0, `${ledged} fronts with ledges, ${flat} flat${uneven.length ? `; uneven at ${uneven.join(' | ')}` : ''}`);
+});
+
+// A gallery window opens onto the head of the buttress under it, level with its sill, and
+// the aisle roof is a jump and a pull-up above that. All four windows.
+section(() => {
+  const ways = [];
+  for (const side of [1, -1]) {
+    for (const z of [-64, -82]) {
+      const out = side > 0 ? EAST : WEST, back = side > 0 ? WEST : EAST;
+      const p = stand(side * (side > 0 && z === -64 ? 11.7 : 10.2), 5.7, z);
+      let pressed = false, jumped = false, up = false;
+      run(p, 3, (t, pl) => {
+        const press = !pressed && side * pl.px > 11.2;
+        pressed ||= press;
+        return { yaw: out, forward: side * pl.px < 12.9 ? 1 : 0, jumpPressed: press };
+      }, (pl) => !(side * pl.px > 13.4 && pl.state === 'ground' && Math.hypot(pl.vx, pl.vz) < 0.5));
+      const onHead = p.state === 'ground' && near(p.py, 6.5) && side * p.px > 13.3;
+      run(p, 0.3, () => ({ yaw: back }));
+      run(p, 3, () => {
+        const press = !jumped;
+        jumped = true;
+        return { yaw: back, forward: 1, jumpPressed: press };
+      }, (pl) => !(up = pl.state === 'ground' && pl.py > 9.4));
+      if (!onHead || !up) ways.push(`${side > 0 ? 'east' : 'west'} ${z}: ${onHead ? 'no way up from the head' : 'not onto the head'}, ${where(p)}`);
+    }
+  }
+  check('gallery -> out of a window onto the buttress head (6.5 m) -> aisle roof, at all four windows', ways.length === 0, ways.join(' | '));
+});
+
+// Things put where the plan said, without regard to what else stands there: a light in a
+// flight of stairs, something across a window. Each kind is looked for everywhere.
+section(() => {
+  const built = new CollisionWorld(level.brushes.filter((b) => !b.fitting)), tr = newTrace();
+  const buried = level.stood.filter(({ at: [x, z], y }) => {
+    built.trace(x, y + 0.6, z, x, y - 0.3, z, 0.1, 0.1, 0.1, tr);
+    return tr.startSolid || tr.fraction === 1 || Math.abs(y + 0.5 - 0.9 * tr.fraction - y) > 0.06;
+  });
+  check('every standing light stands on a floor: none in a stair, none on nothing', buried.length === 0,
+    `${level.stood.length} lights${buried.length ? `; wrong at ${buried.map(({ at: [x, z], y }) => `${f(x)}, ${f(y)}, ${f(z)}`).join(' | ')}` : ''}`);
+
+  // In a street or a lane a light stands at the side, by a wall: never out in the way.
+  const walls = new CollisionWorld(level.brushes.filter((b) => !b.fitting && !b.breakable));
+  const reach = (x, y, z, dx, dz) => {
+    walls.trace(x + dx * 0.3, y, z + dz * 0.3, x + dx * 12, y, z + dz * 12, 0.05, 0.05, 0.05, tr);
+    return tr.startSolid ? 0 : 0.3 + tr.fraction * 11.7;
+  };
+  const amid = level.stood.filter(({ at: [x, z], y }) => {
+    const e = reach(x, y + 1.6, z, 1, 0), w = reach(x, y + 1.6, z, -1, 0), s = reach(x, y + 1.6, z, 0, 1), n = reach(x, y + 1.6, z, 0, -1);
+    return Math.min(e, w, s, n) > 1.2 && [[e, w], [s, n]].some(([a, b]) => a < 12 && b < 12 && a + b <= 9);
+  });
+  check('in a street or a lane every light stands at the side, by a wall', amid.length === 0, amid.map(({ at: [x, z], y }) => `${f(x)}, ${f(y)}, ${f(z)}`).join(' | '));
+
+  // A way through a building is run from one side to the other down its middle without
+  // meeting anything: nothing in it, and nothing standing before either mouth.
+  const met = level.ways.filter(({ from, to }) => {
+    const p = stand(from[0], 0, from[1]), length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const dx = (to[0] - from[0]) / length, dz = (to[1] - from[1]) / length, yaw = Math.atan2(-dx, -dz);
+    let off = false;
+    run(p, length / T.groundSpeed + 1.5, () => ({ yaw, forward: 1 }), (pl) => {
+      const gone = (pl.px - from[0]) * dx + (pl.pz - from[1]) * dz, aside = Math.abs((pl.px - from[0]) * dz - (pl.pz - from[1]) * dx);
+      if (pl.state !== 'ground' || aside > 0.05) off = true;
+      return !off && gone < length;
+    });
+    return off || (p.px - from[0]) * dx + (p.pz - from[1]) * dz < length;
+  });
+  check('every way through a building is clear down its middle, mouth to mouth and beyond', met.length === 0, `${level.ways.length} ways${met.length ? `; not from ${met.map(({ from }) => from.map(f).join(', ')).join(' | ')}` : ''}`);
+
+  // Every flight is walked from foot to head along its middle and along each side: the
+  // walker stays on its feet the whole way, which it does not if anything stands in the
+  // flight to be stepped round, vaulted or stopped by.
+  const blocked = [];
+  for (const { min, max, low, high, rises } of level.flights) {
+    const alongX = rises[1] === 'x', up = rises[0] === '+';
+    const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]], [b0, b1] = alongX ? [min[1], max[1]] : [min[0], max[0]];
+    const yaw = alongX ? (up ? EAST : WEST) : (up ? SOUTH : NORTH), length = a1 - a0, slope = (high - low) / length;
+    const lanes = b1 - b0 >= 1.5 ? [b0 + 0.55, (b0 + b1) / 2, b1 - 0.55] : [(b0 + b1) / 2];
+    for (const b of lanes) {
+      const a = up ? a0 + 0.5 : a1 - 0.5;
+      let p;
+      try {
+        p = stand(alongX ? a : b, low + (0.5 + T.hullHalf) * slope + 0.03, alongX ? b : a);
+      } catch {
+        blocked.push(`${f(alongX ? a : b)}, ${f(low)}, ${f(alongX ? b : a)} (no room to stand on it)`);
+        continue;
+      }
+      let off = null;
+      run(p, length / 5 + 1, () => ({ yaw, forward: 1 }), (pl) => {
+        const gone = up ? (alongX ? pl.px : pl.pz) - a0 : a1 - (alongX ? pl.px : pl.pz);
+        if (gone >= length - 0.35) return false;
+        if (pl.state !== 'ground') off = pl.state;
+        return off === null;
+      });
+      const gone = up ? (alongX ? p.px : p.pz) - a0 : a1 - (alongX ? p.px : p.pz);
+      if (off !== null || gone < length - 0.35) blocked.push(`${f(p.px)}, ${f(p.py)}, ${f(p.pz)} (${off ?? 'stopped'})`);
+    }
+  }
+  check('every flight of stairs is clear from foot to head, across its width', blocked.length === 0, `${level.flights.length} flights${blocked.length ? `; not at ${blocked.join(' | ')}` : ''}`);
+
+  // A window or a doorway is open right across. An opening with the wall carried on
+  // behind it is a recess, and things may be kept in a recess; any other opening has
+  // nothing standing in it or in front of it, on either side. Nine points of each are
+  // looked through, to half a metre beyond each face of the wall.
+  const stopped = [];
+  for (const { axis, at: plane, thick, a0, a1, y0, y1, door } of level.openings) {
+    const sides = [-1, 1].map((out) => {
+      const start = door ? 0.13 : 0.02, reach = thick / 2 + 0.5;
+      const hits = [];
+      for (const ka of [0.25, 0.5, 0.75]) {
+        for (const ky of [0.15, 0.4, 0.65]) {
+          const a = a0 + (a1 - a0) * ka, y = y0 + (y1 - y0) * ky;
+          const [x, z] = axis === 'x' ? [a, plane + out * start] : [plane + out * start, a];
+          const [x1, z1] = axis === 'x' ? [a, plane + out * reach] : [plane + out * reach, a];
+          built.trace(x, y, z, x1, y, z1, 0.02, 0.02, 0.02, tr);
+          if (tr.startSolid || tr.fraction < 1) hits.push(tr.startSolid ? 0 : start + tr.fraction * (reach - start));
+        }
+      }
+      return { out, hits, backed: hits.length === 9 && Math.max(...hits) < thick / 2 + 0.6 };
+    });
+    if (sides.some((side) => side.backed)) continue;
+    for (const { out, hits } of sides) {
+      if (!hits.length) continue;
+      const [x, z] = axis === 'x' ? [(a0 + a1) / 2, plane] : [plane, (a0 + a1) / 2];
+      stopped.push(`${f(x)}, ${f((y0 + y1) / 2)}, ${f(z)} ${out > 0 ? '+' : '-'}${axis === 'x' ? 'z' : 'x'} (${hits.length} of 9, ${f(Math.min(...hits))} m from the wall's middle)`);
+    }
+  }
+  check('nothing stands across a window or a doorway', stopped.length === 0, `${level.openings.length} openings${stopped.length ? `; blocked at ${stopped.join(' | ')}` : ''}`);
+});
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);

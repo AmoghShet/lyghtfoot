@@ -180,9 +180,9 @@ function foundry(L) {
   L.trimBox([x0, walk, z1], [x1, walk + 0.22, z1 + 0.07], { ...ASHLAR, tint: 0.8 });
   L.trimBox([36.1, 4, z1], [39.9, 4.4, z1 + 0.1], { ...ASHLAR, tint: 0.9 });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
-    openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
+    openings: [...high([30, 46]), { at: 48.1, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } },
-    openings: [-56, -49, -42].map((z) => ({ at: z, w: 2, y0: 6.5, y1: 8.6 })) });
+    openings: [-56, -42].map((z) => ({ at: z, w: 2, y0: 6.5, y1: 8.6 })) });
   // The west wall faces a lane now, not the backs of houses: buttresses between its
   // windows, tie-plates in the bays, a lantern.
   for (const z of [-59.5, -52.5, -45.5, -38.5]) {
@@ -355,7 +355,7 @@ function yard(L, rng) {
   houses(L, rng, [
     // (the two on Back Lane have the foundry against their backs)
     [...BACK_HOUSE, 3, 'brick', 'x'],
-    [20, -13, 33, -1, 2, 'brick', 'x', { ledge: ['north', 'south'] }],
+    [20, -13, 33, -1, 2, 'brick', 'x'],
     // wall row: their backs are against the city wall. Their fronts are left flat: the
     // quay under them is a narrow way, run along and kicked up as it is.
     [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'], ledge: false }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
@@ -373,10 +373,10 @@ function yard(L, rng) {
   shed(L, [67.4, -54], [69, -50]);
   shed(L, [17.6, -12], [20, -8]);
   lampPost(L, 16.5, 0);
-  lampPost(L, 16.5, -42);
+  lampPost(L, 14.05, -42.8);
   lampPost(L, 54, -8);
-  lampPost(L, 67.5, -50);
-  lampPost(L, 40, 1.5);
+  lampPost(L, 67.5, -49.4);
+  lampPost(L, 40, 4.55);
   wallLantern(L, 37, 3.2, -8, -1, 0);
   L.native(() => yardWorks(L));
 }
@@ -468,8 +468,8 @@ function store(L) {
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
   stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 }, open: ['north'], on: 0 });
   crate(L, 38.6, -10.5, 1.0, 0.2);
-  for (const x of [38.3, 39.1, 39.9]) barrel(L, x, -2.1, 0);
-  barrel(L, 38.7, -2.2, 0.95);
+  for (const x of [37.95, 38.7]) barrel(L, x, -2.1, 0);
+  barrel(L, 38.3, -2.2, 0.95);
   sacks(L, 43.2, -11.6, 0.1);
   sacks(L, 49.9, -9.4, 1.3);
   sacks(L, 46.6, -3, 0.4, 3);

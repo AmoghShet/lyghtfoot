@@ -30,9 +30,10 @@ export function buildStack(L) {
   // stone courses round it. Drawn only.
   const rng = mulberry32(2626), course = { ...ASHLAR, tint: 0.82 };
   // (At the foot of the yard face, between them, is the alley's walled-up arch: below.)
-  for (const [from, to] of [[z0, -28], [-24, z1]]) front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from, to, out: 1 }, 4, 0, 0.1);
-  front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from: z0, to: z1, out: 1 }, sill, 4, 0.1);
-  front(L, rng, 'brick', { axis: 'x', at: z0 - 0.02, from: x0, to: x1, out: -1 }, sill, 0, 0.1);
+  // No house's ledges: the stack is climbed from inside, by its door and no other way.
+  for (const [from, to] of [[z0, -28], [-24, z1]]) front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from, to, out: 1 }, 4, 0, 0.1, false);
+  front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from: z0, to: z1, out: 1 }, sill, 4, 0.1, false);
+  front(L, rng, 'brick', { axis: 'x', at: z0 - 0.02, from: x0, to: x1, out: -1 }, sill, 0, 0.1, false);
   for (const y of [8, sill, 22.6]) {
     L.trimBox([x1, y - 0.12, z0], [x1 + 0.07, y + 0.12, z1], course);
     L.trimBox([x0, y - 0.12, z0 - 0.07], [x1 + 0.07, y + 0.12, z0], course);

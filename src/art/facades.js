@@ -3,19 +3,15 @@ import { INK, BONE, STONE, STONE_DARK, BRICK, WOOD, GLASS, rgb, rgba, pick, canv
 
 // House fronts are assembled from these: one picture per bay per storey. A bay is 4 m
 // wide and a storey 4 m high, as in the plaza, and the pictures are 128 px square: the
-// same 32 px to the metre as everything else. A string course runs along the top of
-// each, so stacked storeys read as storeys.
+// same 32 px to the metre as everything else.
 const S = 128;
 const GLOW = [[240, 228, 170], [214, 200, 140], [250, 240, 196], [190, 176, 120]];
 
-function course(g, color) {
-  g.fillStyle = rgb(color, 1.12);
-  g.fillRect(0, 0, S, 8);
-  g.fillStyle = rgb(INK);
-  g.fillRect(0, 8, S, 1);
-  g.fillStyle = rgba(INK, 0.3);
-  g.fillRect(0, 9, S, 2);
-  g.fillStyle = rgba(BONE, 0.18);
+// Where one storey's picture meets the next there is only the joint between two courses
+// of the wall. A string course is never painted: a house that has one has it built
+// (world/relief.js), so that what looks like a ledge is one.
+function course(g) {
+  g.fillStyle = rgba(INK, 0.35);
   g.fillRect(0, 0, S, 1);
 }
 

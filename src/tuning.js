@@ -41,8 +41,11 @@ export const TUNING = {
 
   slideEnterSpeed: 6,
   // Slide pressed in the air pulls down by this much at once, once per time off the
-  // ground, so that the press is felt when it is made and not only on landing.
-  slideDive: 2.5,
+  // ground, so that the press is felt when it is made and not only on landing. While it
+  // stays held for the rest of that fall, gravity pulls this many times as hard: the way
+  // down is as fast as the slide it ends in. All of it is carried into that slide.
+  slideDive: 4,
+  slideFall: 1.5,
   slideMinSpeed: 3.5,
   slideFriction: 0.55,
   slideBoost: 3.5,

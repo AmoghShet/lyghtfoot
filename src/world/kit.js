@@ -127,6 +127,7 @@ function raiseWall(L, { axis, at, from, to, y0, y1, thick, style, openings = [] 
       L.door(...along(axis, cut.a0, cut.a1, at - leaf / 2, at + leaf / 2, cut.y0, cut.y1), DOOR);
     }
     if (cut.arch) archHead(L, axis, at, thick, cut, style);
+    L.openings.push({ axis, at, thick, a0: cut.a0, a1: cut.a1, y0: cut.y0, y1: cut.y1, door: !!cut.door });
   }
   // Work upward in bands between the heights where any opening starts or stops; in each
   // band the wall is whatever lies between the openings that pass through it.
@@ -274,6 +275,7 @@ export function prop(L, x, z, y0, y1, toward, style) {
 const RISER = 0.19, RAIL = 0.95, PARAPET = 0.8;
 export function stairs(L, { min, max, low, high, rises, thick, base, style, open = [], on }) {
   L.solid(slopePlanes({ min, max, low, high, rises, thick, base }), null);
+  L.flights.push({ min: L.map(...min), max: L.map(...max), low, high, rises });
   const alongX = rises[1] === 'x', up = rises[0] === '+';
   const [a0, a1] = alongX ? [min[0], max[0]] : [min[1], max[1]];
   const [b0, b1] = alongX ? [min[1], max[1]] : [min[0], max[0]];
@@ -400,6 +402,7 @@ export function windingStairs(L, { min: [x0, z0], max: [x1, z1], y0, y1, width, 
 
 // A street lamp on a post. The fitting casts no shadow of its own.
 export function lampPost(L, x, z, y = 0) {
+  L.stood.push({ at: L.map(x, z), y });
   L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.16, y, z - 0.16], [x + 0.16, y + 0.35, z + 0.16], IRONWORK);
@@ -414,6 +417,7 @@ export function lampPost(L, x, z, y = 0) {
 }
 
 export function brazier(L, x, z, y = 0) {
+  L.stood.push({ at: L.map(x, z), y });
   L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.22, y, z - 0.22], [x + 0.22, y + 0.12, z + 0.22], IRONWORK);
@@ -447,6 +451,7 @@ export function wallLantern(L, x, y, z, nx, nz, { radius = 8, color = LAMP_LIGHT
 
 // A cluster of candles on a stand: a small warm light for indoors.
 export function candles(L, x, z, y = 0, radius = 6) {
+  L.stood.push({ at: L.map(x, z), y });
   L.place(x, z, () => {
   L.fitting(() => {
     L.box([x - 0.12, y, z - 0.12], [x + 0.12, y + 0.08, z + 0.12], IRONWORK);

@@ -107,7 +107,7 @@ function wallTower(L, f, c) {
   // The watch's things in the upper room.
   const [bx, , bz] = f.at(c - 1.2, 6.5, 0);
   barrel(L, bx, bz, UPPER);
-  const [sx, , sz] = f.at(c + 1.1, 6.4, 0);
+  const [sx, , sz] = f.at(c + 1.1, 7, 0);
   sacks(L, sx, sz, 0.3, UPPER);
   // Lit windows and loops on the face the city sees.
   picture(L, 'stoneSlit', { axis: f.axis, at: d(-0.02), c, y0: 15, w: 3.4, h: 3.4, out: -f.out, tint: 0.9 });

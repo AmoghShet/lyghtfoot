@@ -102,9 +102,24 @@ function bays(L, rng, pictures, { axis, at, from, to, out }, y0, y1, width, tint
 
 // The face of something that is not one of these houses (the back of a block, a long
 // wall) dressed as their fronts are: ground bays to 4 m and upper bays above them, up to
-// `top`. Pictures only; nothing is added at its foot.
-export function front(L, rng, kind, side, top, y0 = 0, lit = 0.22) {
+// `top`. Nothing is added at its foot. `ledges` false leaves it without a house's ledges.
+export function front(L, rng, kind, side, top, y0 = 0, lit = 0.22, ledges = true) {
   const k = KINDS[kind];
+  // It has a house's ledges too, where relief.js gives a house any: one stretch with the
+  // face beside it, if that is dressed the same way.
+  const lines = [];
+  for (let y = Math.max(y0, STOREY); ledges && y < top - 0.5; y += STOREY) lines.push(y);
+  const [x0, z0] = side.axis === 'x' ? L.map(side.from, side.at) : L.map(side.at, side.from);
+  const [x1, z1] = side.axis === 'x' ? L.map(side.to, side.at) : L.map(side.at, side.to);
+  const face = { axis: side.axis, out: side.out, at: side.axis === 'x' ? z0 : x0, from: side.axis === 'x' ? x0 : z0, to: side.axis === 'x' ? x1 : z1, name: 'face' };
+  const beside = L.fronts.find((other) => other.dressed === kind && other.lines.join() === lines.join() && other.faces[0].axis === face.axis && other.faces[0].out === face.out
+    && Math.abs(other.faces[0].at - face.at) < 1e-6 && (Math.abs(other.faces[0].to - face.from) < 1e-6 || Math.abs(other.faces[0].from - face.to) < 1e-6));
+  if (beside) {
+    beside.faces[0].from = Math.min(beside.faces[0].from, face.from);
+    beside.faces[0].to = Math.max(beside.faces[0].to, face.to);
+  } else if (lines.length) {
+    L.fronts.push({ faces: [face], tint: k.eaves.tint, lines, dressed: kind });
+  }
   if (y0 < STOREY) bays(L, rng, k.ground, side, 0, STOREY, STOREY, k.tint, lit);
   for (let y = Math.max(y0, STOREY); y + STOREY <= top + 1e-6; y += STOREY) bays(L, rng, k.upper, side, y, y + STOREY, STOREY, k.tint, lit);
 }
@@ -131,8 +146,8 @@ const SIDES = (x0, z0, x1, z1) => ({
 //   lit      share of windows with a light behind them
 //   edge     false for a house with nothing standing at the foot of its walls
 //   shops    false for a house that keeps no shop or yard gate (a cloister's range)
-//   ledge    the faces that have a real ledge at the head of the ground storey, or false
-//            for none; left out, relief.js decides (see there)
+//   ledge    false for a house whose fronts are left flat whatever they look onto; left
+//            out, relief.js gives it ledges where it stands on a wide way (see there)
 // Brick and dark stone houses with a ridge have stepped gables: stairs from eave to
 // ridge for anyone already on the roof.
 // A house is built whole at the size the plan gives it: more bays on a longer front, the
@@ -152,8 +167,12 @@ function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', 
   const lowTop = k.timber ? STOREY : eave;
   L.box([x0, 0, z0], [x1, lowTop, z1], { ...k.wall, faces: { ...hidden, top: !k.timber && roof === 'flat' ? SLATE : null, bottom: null } });
   const low = SIDES(x0, z0, x1, z1);
-  // A stone or brick house says which of its faces are open, for relief.js.
-  if (!k.timber) L.fronts.push({ faces: open.map((name) => ({ ...low[name], name })), tint: k.eaves.tint, ledge });
+  // A stone or brick house says which of its faces are open and where its storeys meet,
+  // for relief.js. The head of the top storey is the eaves, which have their own course.
+  if (!k.timber) {
+    L.fronts.push({ faces: open.map((name) => ({ ...low[name], name })), tint: k.eaves.tint, ledge,
+      lines: Array.from({ length: storeys - 1 }, (_, s) => (s + 1) * STOREY) });
+  }
   for (const name of open) {
     bays(L, rng, k.ground, low[name], 0, STOREY, STOREY, k.tint, lit, edge, shops);
     for (let s = 1; !k.timber && s < storeys; s++) bays(L, rng, k.upper, low[name], s * STOREY, (s + 1) * STOREY, STOREY, k.tint, lit);

@@ -1,7 +1,7 @@
 import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, post, brace, LAMP_LIGHT, LAMP_HALO, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, BASKET, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
-import { house, houses, oriel } from './houses.js';
-import { ledge } from './relief.js';
+import { house, houses, oriel, STOREY } from './houses.js';
+import { ledge, LEDGE } from './relief.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, clothesline, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
@@ -28,7 +28,7 @@ function rows(L, rng) {
     // east row, backing onto Back Lane
     // (their fronts do not line up: each stands a little forward of or behind its neighbour)
     [-27, -9, -18.7, -1, 3, 'stone', 'flat'], [-27, -16, -19.3, -9, 2, 'brick', 'z'],
-    [-27, -29.5, -18.6, -20, 3, 'stone', 'flat', { ledge: ['east'] }], [-27, -39, -19, -29.5, 2, 'brick', 'z', { ledge: false }], [-27, -47, -19.4, -39, 3, 'dark', 'flat', { ledge: ['east', 'north'] }],
+    [-27, -29.5, -18.6, -20, 3, 'stone', 'flat'], [-27, -39, -19, -29.5, 2, 'brick', 'z'], [-27, -47, -19.4, -39, 3, 'dark', 'flat'],
     // west row
     [-66.3, -9, -58, -1, 4, 'stone', 'flat'], [-65.7, -22, -58, -9, 3, 'brick', 'z'],
     [-66.2, -39, -58, -26, 4, 'stone', 'flat'], [-65.8, -47, -58, -39, 3, 'dark', 'x'],
@@ -49,6 +49,28 @@ function rows(L, rng) {
   L.box([-66, 4, -26], [-58, 9, -22], over);
   for (const [x, out] of [[-27, -1], [-19, 1]]) picture(L, 'brickBay', { axis: 'z', at: x + out * 0.02, c: -18, y0: 4.6, w: 4, h: 4, out });
   for (const [x, out] of [[-66, -1], [-58, 1]]) picture(L, 'brickBay', { axis: 'z', at: x + out * 0.02, c: -24, y0: 4.6, w: 4, h: 4, out });
+  // What carries each room is seen from under it: a beam across each mouth on stone
+  // corbels, a plate along each wall, the joists of its floor, and a lantern. All of it
+  // is above the head of anyone jumping through, and nothing stands on the ground.
+  // (The lantern hangs on the wall that has no shop front under the room.)
+  for (const [x0, x1, z0, z1, lit] of [[-27, -19, -20, -16, 1], [-66, -58, -26, -22, -1]]) {
+    const beam = { ...PLANK, tint: 0.4 }, joist = { ...PLANK, tint: 0.5 }, stone = { ...ASHLAR, tint: 1.05 };
+    L.ways.push({ from: L.map(x0 - 2.6, (z0 + z1) / 2), to: L.map(x1 + 2.6, (z0 + z1) / 2) });
+    for (const [xa, xb] of [[x0, x0 + 0.24], [x1 - 0.24, x1]]) {
+      L.box([xa, 3.68, z0], [xb, 4, z1], beam);
+      for (const [za, zb] of [[z0, z0 + 0.22], [z1 - 0.22, z1]]) {
+        L.trimBox([xa - 0.03, 3.4, za], [xb + 0.03, 3.68, zb], stone);
+        L.trimBox([xa, 3.2, za === z0 ? za : zb - 0.12], [xb, 3.4, za === z0 ? za + 0.12 : zb], stone);
+      }
+    }
+    for (const [za, zb] of [[z0, z0 + 0.09], [z1 - 0.09, z1]]) L.trimBox([x0 + 0.24, 3.62, za], [x1 - 0.24, 3.8, zb], beam);
+    const count = Math.round((x1 - x0 - 0.48) / 0.9);
+    for (let i = 1; i < count; i++) {
+      const x = x0 + 0.24 + ((x1 - x0 - 0.48) * i) / count;
+      L.box([x - 0.08, 3.8, z0], [x + 0.08, 4, z1], joist);
+    }
+    wallLantern(L, (x0 + x1) / 2, 2.9, lit > 0 ? z0 : z1, 0, lit, { radius: 6 });
+  }
 
   // Washing across the lanes, and what gets left outside.
   for (const z of [-33, -56, -77]) clothesline(L, [-68, z], 'x', 6.4);
@@ -100,12 +122,12 @@ function rows(L, rng) {
   crate(L, -51, 0.6, 1.0, 0.5);
   crate(L, -17.6, -32, 1.0, 0.2);
 
-  lampPost(L, -56.5, -24);
+  lampPost(L, -57.3, -21);
   lampPost(L, -28.5, -11.5);
   lampPost(L, -44, -37.5);
-  lampPost(L, -16.5, -6);
-  lampPost(L, -16.5, -30);
-  lampPost(L, -50, 1.5);
+  lampPost(L, -14.75, -6);
+  lampPost(L, -14.75, -30);
+  lampPost(L, -50, 4.55);
   lampPost(L, -62, -50.5);
   lampPost(L, -36, -50.5);
   wallLantern(L, -69.6, 3.2, -45, 1, 0);
@@ -250,16 +272,16 @@ function cloister(L, rng) {
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
-  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false, shops: false, ledge: ['north'] });
+  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false, shops: false });
   // The west range stands a little taller than a run-up reaches without extra speed.
   house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false, shops: false, ledge: false });
   // Its ledge over the drying ground is in two stretches; the wall between and beyond
   // them is left to run up.
   L.native(() => {
-    for (const [a, b] of [[-128, -112], [-100, -86]]) ledge(L, { axis: 'z', at: west.x(-62), out: -1 }, a, b, { tint: 0.95 });
+    for (const [a, b] of [[-128, -112], [-100, -86]]) ledge(L, { axis: 'z', at: west.x(-62), out: -1 }, a, b, STOREY - LEDGE.drop, 0.95);
   });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false, ledge: false });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false, ledge: ['east'] });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
   L.box([w1, 4, -75], [-20, 8, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the
@@ -351,7 +373,7 @@ function refectory(L) {
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { south: ASHLAR, top: null } },
     openings: [...lancets([-52, -48, -38, -34]), { at: -43, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: stone,
-    openings: [...lancets([-49, -37]), { at: -43, w: 2.2, y0: 0, y1: 3.6, arch: true }] });
+    openings: [...lancets([-38, -34]), { at: -43, w: 2.2, y0: 0, y1: 3.6, arch: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: stone });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: stone,
     openings: [{ at: (z0 + z1) / 2, w: 1.4, y0: 4.6, y1: 6.8 }] });

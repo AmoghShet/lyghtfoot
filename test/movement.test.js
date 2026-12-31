@@ -119,8 +119,8 @@ function hop(lateBy) {
     return down;
   };
   const plain = flight(null), dive = flight(0.41), twice = flight(0.41, true);
-  check('slide pressed at the top of a jump brings the landing forward a little', dive < plain - 0.05 && dive > plain - 0.2, `${f(plain)} s in the air without, ${f(dive)} s with`);
-  check('pressing it again in the same jump pulls no further', Math.abs(twice - dive) < 0.02, `${f(twice)} s`);
+  check('slide pressed at the top of a jump brings the landing forward by about a fifth of the jump', dive < plain - 0.14 && dive > plain - 0.24, `${f(plain)} s in the air without, ${f(dive)} s with`);
+  check('let go and pressed again in the same jump, it kicks no second time', twice >= dive && twice < dive + 0.03, `${f(twice)} s`);
 
   // A landing into a slide carries the speed of the fall into the slide, and does so the
   // same however the ground happens to be met: jumping down onto floors a few centimetres
