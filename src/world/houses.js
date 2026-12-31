@@ -91,6 +91,15 @@ function bays(L, rng, pictures, { axis, at, from, to, out }, y0, y1, width, tint
   }
 }
 
+// The face of something that is not one of these houses (the back of a block, a long
+// wall) dressed as their fronts are: ground bays to 4 m and upper bays above them, up to
+// `top`. Pictures only; nothing is added at its foot.
+export function front(L, rng, kind, side, top, y0 = 0, lit = 0.22) {
+  const k = KINDS[kind];
+  if (y0 < STOREY) bays(L, rng, k.ground, side, 0, STOREY, STOREY, k.tint, lit);
+  for (let y = Math.max(y0, STOREY); y + STOREY <= top + 1e-6; y += STOREY) bays(L, rng, k.upper, side, y, y + STOREY, STOREY, k.tint, lit);
+}
+
 // A chimney stack: something to run round or stand on.
 export function chimney(L, x, z, y0, y1) {
   L.box([x - 0.5, y0, z - 0.5], [x + 0.5, y1, z + 0.5], { ...BRICK, tint: 0.9, faces: { top: SOOT } });

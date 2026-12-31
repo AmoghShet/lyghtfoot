@@ -46,21 +46,86 @@ function canal(L) {
   L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
   L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
 
-  // Two bridges and a pipe.
-  for (const z of [-26, -72]) {
+  // What is along the canal's edge, as plan z: two bridges, the old wall, the pipe, and
+  // four flights of water stairs. The coping and the mooring posts give way to them.
+  const BRIDGES = [-26, -72], WALL = -40, PIPE = -80;
+  const STAIRS = [[x0, -18], [x0, -88], [x1 - 1.2, -64], [x1 - 1.2, -10]];   // [x of the flight, z of its head]
+  const broken = [...BRIDGES.map((z) => [z, z + 4]), [WALL - 0.75, WALL + 0.75]];
+  const clear = (side) => [...broken, ...STAIRS.filter(([x]) => (x === x0) === (side < 0)).map(([, z]) => [z - 0.15, z + 0.95])].sort((p, q) => p[0] - q[0]);
+
+  // A stone coping along both edges and across both ends: low enough to step over at a
+  // run, so the quay is still left and gained anywhere.
+  const coping = { ...ASHLAR, tint: 1.04 };
+  for (const [side, xa, xb] of [[-1, x0 - 0.4, x0], [1, x1, x1 + 0.4]]) {
+    let from = z0 - 0.4;
+    for (const [g0, g1] of [...clear(side), [z1 + 0.4, z1 + 0.4]]) {
+      if (g0 - from > 0.05) L.box([xa, 0, from], [xb, 0.3, g0], coping);
+      from = g1;
+    }
+  }
+  L.box([x0, 0, z0 - 0.4], [x1, 0.3, z0], coping);
+  L.box([x0, 0, z1], [x1, 0.3, z1 + 0.4], coping);
+  // Mooring posts in facing pairs, every 9 m.
+  for (let z = -95; z <= -5; z += 9) {
+    if (Math.abs(z - PIPE) < 2) continue;
+    for (const side of [-1, 1]) {
+      if (!clear(side).some(([g0, g1]) => z > g0 - 1 && z < g1 + 1)) bollard(L, side < 0 ? x0 - 0.75 : x1 + 0.75, z);
+    }
+  }
+  // Water stairs: a stone flight down the quay wall to the bed, at its own size.
+  for (const [x, z] of STAIRS) {
+    L.place(x, z, () => stairs(L, { min: [x, z], max: [x + 1.2, z + 5.5], low: floor, high: 0, rises: '-z', base: floor - 1, style: { ...ASHLAR, tint: 0.85 } }));
+  }
+
+  // Two bridges, each with a parapet, and a pipe.
+  for (const z of BRIDGES) {
     L.box([x0, -0.5, z], [x1, 0, z + 4], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
-    for (const zp of [z, z + 3.6]) L.box([x0, 0, zp], [x1, 0.5, zp + 0.4], { ...ASHLAR, tint: 1.05 });
+    for (const zp of [z, z + 3.6]) L.box([x0 - 0.4, 0, zp], [x1 + 0.4, 0.9, zp + 0.4], { ...ASHLAR, tint: 1.05 });
   }
   // The pipe runs from one stone housing on the quay to the other.
-  L.box([x0 - 0.9, 0.3, -80.3], [x1 + 0.9, 0.9, -79.7], IRONWORK);
-  for (const [a, b] of [[x0 - 1.7, x0 - 0.7], [x1 + 0.7, x1 + 1.7]]) L.box([a, 0, -80.55], [b, 1.1, -79.45], { ...ASHLAR, tint: 0.85 });
-  // The water gate: a wall straight across the canal, an arch over each quay. Its south
-  // face is a wall run from quay to quay; its top is a way across at 9 m.
-  const gate = { ...ASHLAR, tint: 0.9, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } };
-  L.box([x0 - 0.5, -0.5, -40.75], [x1 + 0.5, 9, -39.25], gate);
-  L.box([x0 - 6, 3.4, -40.75], [x0 - 0.5, 9, -39.25], gate);
-  L.box([x0 - 6, 0, -40.75], [x0 - 4.5, 3.4, -39.25], gate);
-  L.box([x1 + 0.5, 3.4, -40.75], [x1 + 3, 9, -39.25], gate);
+  L.box([x0 - 0.9, 0.3, PIPE - 0.3], [x1 + 0.9, 0.9, PIPE + 0.3], IRONWORK);
+  for (const [a, b] of [[x0 - 1.7, x0 - 0.7], [x1 + 0.7, x1 + 1.7]]) L.box([a, 0, PIPE - 0.55], [b, 1.1, PIPE + 0.55], { ...ASHLAR, tint: 0.85 });
+
+  // The old wall. Before the town grew out to the canal's far bank its wall ran here,
+  // and this is the stretch that is left: from the foundry, which was built against it,
+  // across both quays and the water to the houses of the east row, which were built
+  // over it. Each quay passes under an arch, and the canal under the water gate, whose
+  // iron grate hangs where it was last raised. Its south face is still a wall to run
+  // along from quay to quay, and its top a way across at 9 m.
+  const old = { tex: 'ashlarHoles', tile: 4, tint: 0.66, faces: { top: { ...SLAB, tint: 0.8 } } };
+  const wallWest = canalFrame.xBack(foundryFrame.x(FOUNDRY.x1)) - 0.3, wallEast = canalFrame.xBack(east.x(69)) + 0.6;
+  wall(L, { axis: 'x', at: WALL, from: wallWest, to: wallEast, y0: 0, y1: 9, thick: 1.5, style: old,
+    openings: [{ at: x0 - 2.5, w: 4, y0: 0, y1: 4.2, arch: true }, { at: x1 + 1.75, w: 2.5, y0: 0, y1: 3.6, arch: true }] });
+  for (let x = x0; x < x1 - 1e-6; x += (x1 - x0) / 7) {
+    L.box([x, -1.4, WALL - 0.07], [x + (x1 - x0) / 7, 0, WALL + 0.07], { tex: 'ironGate', fit: true, tint: 0.8 });
+  }
+  for (const out of [-1, 1]) {
+    const zf = WALL + out * 0.75;
+    L.trimBox([wallWest, 7.5, Math.min(zf, zf + out * 0.1)], [wallEast, 7.8, Math.max(zf, zf + out * 0.1)], { ...ASHLAR, tint: 0.9 });
+    L.trimBox([wallWest, 8.8, Math.min(zf, zf + out * 0.12)], [wallEast, 9, Math.max(zf, zf + out * 0.12)], { ...ASHLAR, tint: 0.95 });
+  }
+  picture(L, 'niche', { axis: 'x', at: WALL + 0.77, c: (x0 + x1) / 2, y0: 3.2, w: 1.1, h: 2.2, out: 1, tint: 0.8 });
+  picture(L, 'stoneBricked', { axis: 'x', at: WALL + 0.77, c: wallWest + 3.2, y0: 0, w: 4, h: 4, out: 1, tint: 0.7 });
+
+  // The crane stands where a crane is wanted: on the quay, its jib out over a barge. The
+  // jib is still a beam to run along, and now it ends over the canal.
+  const timber = { ...PLANK, tint: 0.5 }, cz = -12;
+  L.box([x0 - 1.9, 0, cz - 0.3], [x0 - 1.1, 7, cz + 0.3], timber);
+  L.box([x0 - 3.4, 6.4, cz - 0.19], [x0 + 4.6, 7, cz + 0.19], timber);
+  brace(L, [x0 - 1.1, 4.4, cz], [x0 + 0.9, 6.4, cz], timber);
+  brace(L, [x0 - 1.9, 5, cz], [x0 - 3.1, 6.4, cz], timber);
+  L.trimBox([x0 + 3.97, -0.4, cz - 0.03], [x0 + 4.03, 6.4, cz + 0.03], ROPE);
+  L.trimBox([x0 + 3.8, -0.9, cz - 0.15], [x0 + 4.2, -0.4, cz + 0.15], IRONWORK);
+
+  // Why the canal is dry: the sluice at its head is shut. A board gate between two stone
+  // posts closes the arch the water came in by; at the foot an iron grate closes the
+  // arch it left by.
+  const mid = (x0 + x1) / 2;
+  picture(L, 'archStone', { axis: 'x', at: z0 + 0.02, c: mid, y0: floor + 2.4, w: 3.2, h: 1.9, out: 1, tint: 0.7 });
+  L.box([mid - 1.6, floor, z0], [mid + 1.6, floor + 2.6, z0 + 0.12], { ...PLANK, tint: 0.45 });
+  for (const sx of [-1, 1]) L.box([mid + sx * 1.6 - (sx < 0 ? 0.4 : 0), floor, z0], [mid + sx * 1.6 + (sx > 0 ? 0.4 : 0), floor + 3.1, z0 + 0.35], { ...ASHLAR, tint: 0.75 });
+  picture(L, 'archStone', { axis: 'x', at: z1 - 0.02, c: mid, y0: floor + 1.9, w: 2.6, h: 1.56, out: -1, tint: 0.7 });
+  L.box([mid - 1.3, floor, z1 - 0.1], [mid + 1.3, floor + 1.9, z1], { tex: 'ironGate', fit: true, tint: 0.7 });
 
   // Barges aground on the mud, and two banks of silt to launch from.
   const hull = { ...PLANK, tint: 0.5 };
@@ -76,11 +141,6 @@ function canal(L) {
       barrel(L, x - 0.7, z - 0.2, deck);
     }
   });
-  for (let z = -92; z < -4; z += 11) {
-    if (Math.abs(z + 40) < 3) continue;
-    bollard(L, x0 - 0.7, z);
-    bollard(L, x1 + 0.7, z + 5);
-  }
   ramp(L, { min: [x0, -34], max: [x1, -29], low: floor, high: floor + 1.6, rises: '+z', base: floor - 1 }, MUD);
   ramp(L, { min: [x0, -57], max: [x1, -52], low: floor, high: floor + 1.6, rises: '-z', base: floor - 1 }, MUD);
   wallLantern(L, x0, -1.2, -24, 1, 0, { radius: 9 });
@@ -227,11 +287,6 @@ function yard(L, rng) {
   ramp(L, { min: [28.5, -31], max: [36.5, -28.6], low: 0, high: 1.8, rises: '-z', base: -1 }, coal);
   ramp(L, { min: [43, -22], max: [47, -17], low: 0, high: 2, rises: '+x', base: -1 }, coal);
   ramp(L, { min: [47, -22], max: [51, -17], low: 0, high: 2, rises: '-x', base: -1 }, coal);
-  // Crane: a post and a jib to run along.
-  L.box([41.6, 0, -30.4], [42.4, 7, -29.6], { ...PLANK, tint: 0.5 });
-  L.box([42.4, 6.4, -30.25], [50, 7, -29.75], { ...PLANK, tint: 0.5 });
-  L.trimBox([48.97, 2.4, -30.03], [49.03, 6.4, -29.97], ROPE);
-  L.trimBox([48.8, 1.9, -30.2], [49.2, 2.4, -29.8], IRONWORK);
   cart(L, 31.5, -20.5, 0.9, 'sacks');
   cart(L, 53.4, -30.6, -0.4, 'barrels');
   barrel(L, 28, -13.8, 0);

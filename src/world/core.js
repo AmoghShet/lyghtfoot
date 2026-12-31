@@ -1,6 +1,8 @@
 import { turnedBoxPlanes } from '../brush.js';
 import { span, wall, carve, ASHLAR, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
 import { PORTER, PORTER_LINING } from './porter.js';
+import { front } from './houses.js';
+import { mulberry32 } from '../rng.js';
 
 // The first slice, now the middle of the city (metres; the player starts facing -Z):
 //   timber street  x -3.5..3.5   z 8..30    houses back to x = +/-9
@@ -90,7 +92,18 @@ function gothicBlock(L, side, k0, k1, height, { glass = [], passages = [], alley
   const [lip0, lip1] = span(X, X - side * 0.3);
   L.box([lip0, height - 0.45, zEnd], [lip1, height, zTop], { ...ASHLAR, tint: 1.08, faces: { top: SLATE } });
   for (const z of [zTop - 0.35, zEnd + 0.35]) L.pyramid([X + side * 0.35, z], 0.3, height, 2.4, ASHLAR);
+
+  // The back, which is one side of a lane in the quarter behind: windows and doorways
+  // like any house there, bay by bay below the ledge and in one run above it.
+  const back = (from, to) => ({ axis: 'z', at: side * (BLOCK_BACK + 0.02), from, to, out: side });
+  for (let k = k0; k <= k1; k++) {
+    if (!passages.includes(k)) front(L, BACKS, 'stone', back(4 - BAY * (k + 1), 4 - BAY * k), LEDGE_Y);
+  }
+  front(L, BACKS, 'stone', back(zEnd, zTop), height, LEDGE_Y);
 }
+// What is drawn on the blocks' backs is picked by its own dice, so that the rest of the
+// city is as it was.
+const BACKS = mulberry32(1414);
 
 export function buildCore(L, rng) {
   const shrine = (side, z) => {
