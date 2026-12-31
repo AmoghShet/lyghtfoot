@@ -187,9 +187,10 @@ function hop(lateBy) {
 
 // Building speed by rhythm, on the flat: slide pressed as each jump stops rising, and the
 // next jump pressed either just before the landing or some way into the slide. Pressed
-// before, the jump takes the whole landing with it and the chain has no ceiling; each hop
-// adds less than the last, so the speed is slow to come. Pressed late, the slide's
-// friction takes its share first, and the chain settles where the two are equal.
+// before, the jump takes the whole landing with it. Above the speed of a slide from a run
+// a landing counts for more the faster the run, so each hop adds more than the one before
+// and a long chain is worth more than a short one. Pressed late, the slide's friction
+// takes its share first: the chain still climbs, at about half the pace.
 {
   const hopChain = (seconds, late) => {
     const p = spawn(world(box([-4, -1, -3000], [4, 0, 200])));
@@ -212,13 +213,16 @@ function hop(lateBy) {
     });
     return off;
   };
-  const early = hopChain(16, null), late = hopChain(14, 0.15);
-  const at = (n) => f(early[n]);
-  check('a jump pressed before landing takes the landing with it: 22 m/s at the fifth hop, 30 at the twelfth, 40 past the twentieth',
-    early[1] > 14 && early[1] < 15 && early[3] < 20.5 && early[5] > 21 && early[5] < 24 && early[12] > 29 && early[12] < 32 && early[22] > 39,
-    `${at(1)}, ${at(3)}, ${at(5)}, ${at(12)}, ${at(22)} m/s after 1, 3, 5, 12 and 22 hops`);
-  const settled = late.slice(-4);
-  check('a jump 0.15 s into each slide pays for the wait and settles near 20 m/s', Math.min(...settled) > 18 && Math.max(...settled) < 21.5, settled.map(f).join(', ') + ' m/s at the last four jumps');
+  const early = hopChain(9, null), late = hopChain(12, 0.15);
+  const gains = (c, n) => Array.from({ length: n }, (_, i) => c[i + 2] - c[i + 1]);
+  const eg = gains(early, 10), lg = gains(late, 10);
+  check('a jump pressed before landing takes the landing with it: under 15 m/s after one hop, 30 after six, 60 after twelve',
+    early[1] > 14 && early[1] < 15 && early[3] < 22 && early[6] > 30 && early[6] < 36 && early[12] > 58 && early[12] < 72,
+    [1, 3, 6, 12].map((n) => f(early[n])).join(', ') + ' m/s after 1, 3, 6 and 12 hops');
+  check('each of those hops adds more than the one before', eg.every((g, i) => i === 0 || g > eg[i - 1]) && eg[9] > eg[0] + 2, eg.map(f).join(', ') + ' m/s');
+  check('a jump 0.15 s into each slide pays for the wait: about half as much a hop, and what it adds does not shrink',
+    lg.every((g, i) => g > 1.2 && g < 0.65 * eg[i]) && lg[9] > lg[0],
+    lg.map(f).join(', ') + ' m/s a hop; ' + f(late[11]) + ' m/s after 11 hops');
 }
 
 {

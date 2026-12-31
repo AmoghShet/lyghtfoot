@@ -335,12 +335,13 @@ export class PlayerController {
       // is put back if touching the ground has already taken it away. The slide's own
       // push goes to the run alone, and a fall hurried by the slide key carries no more
       // than the height it fell would have given it: that key brings the ground sooner,
-      // not faster.
+      // not faster. Above the speed of a slide from a run the fall counts for more (see
+      // landingRise), so that a landing adds as much to a fast run as to a slow one.
       let fall = Math.min(this.vy, this.fall);
       if (this.dived) fall = Math.max(fall, -Math.sqrt(2 * T.gravity * Math.max(0, this.top - this.py)));
       this.vy = 0;
       this.enterSlide();
-      this.vy = fall;
+      this.vy = fall * Math.pow(Math.max(1, this.speed / (T.groundSpeed + T.slideBoost)), T.landingRise);
       this.alignToGround();
       return;
     }

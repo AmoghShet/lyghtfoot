@@ -47,6 +47,12 @@ export const TUNING = {
   // what the height gave it.
   slideDive: 4,
   slideFall: 1.5,
+  // A landing into a slide turns the fall along the ground. Turned as it is, the same
+  // fall adds less speed the faster the run. So above the speed of a slide from a run
+  // the fall is counted for more, by (speed / that speed) to this power. 0 is the bare
+  // turn, each landing adding less than the last; 0.5 keeps each about the same; above
+  // that each adds more than the last.
+  landingRise: 0.8,
   slideMinSpeed: 3.5,
   slideFriction: 0.55,
   slideBoost: 3.5,
