@@ -132,7 +132,36 @@ function hop(lateBy) {
     run(p, 1.4, (t) => { t0 ??= t; return { forward: 1, jumpPressed: t === t0, crouchHeld: t - t0 > 0.3 }; }, (pl) => { if (pl.state === 'slide') best = Math.max(best, pl.speed); });
     return best;
   });
-  check('a landing into a slide carries the fall into it, however the ground is met', Math.min(...carried) > 15 && Math.max(...carried) - Math.min(...carried) < 1.5, carried.map(f).join(', ') + ' m/s');
+  check('a landing into a slide carries the fall into it, however the ground is met', Math.min(...carried) > 14.5 && Math.max(...carried) - Math.min(...carried) < 0.5, carried.map(f).join(', ') + ' m/s');
+
+  // What the slide gets from a fall is what the height gave it. The slide key in the air
+  // brings the ground sooner; it does not make the slide faster, whenever it is pressed.
+  const hop = (pressAt) => {
+    const p = spawn(world());
+    run(p, 1, () => ({ forward: 1 }));
+    let t0 = null, best = 0;
+    run(p, 1.4, (t) => { t0 ??= t; return { forward: 1, jumpPressed: t === t0, crouchHeld: t - t0 >= pressAt }; }, (pl) => { if (pl.state === 'slide') best = Math.max(best, pl.speed); });
+    return best;
+  };
+  const hops = [0.41, 0.55, 0.72].map(hop);
+  check('a jump at a run landed into a slide gives 14 to 15 m/s, whenever slide is pressed on the way down', Math.min(...hops) > 14 && Math.max(...hops) < 15 && Math.max(...hops) - Math.min(...hops) < 0.3, hops.map(f).join(', ') + ' m/s');
+
+  const HIGH = 6;
+  const drop = (pressAfter) => {
+    const p = spawn(world(box([-2, 0, 20], [2, HIGH, 60])), 0, HIGH, 30);
+    let off = null, down = null, best = 0;
+    run(p, 3.5, (t, pl) => {
+      if (off === null && pl.state === 'air') off = t;
+      return { forward: 1, crouchHeld: off !== null && t - off >= pressAfter };
+    }, (pl, t) => {
+      if (off !== null && down === null && pl.state !== 'air') down = t - off;
+      if (pl.state === 'slide') best = Math.max(best, pl.speed);
+    });
+    return { down, best };
+  };
+  const soon = drop(0.05), last = drop(0.6), given = Math.hypot(T.groundSpeed + T.slideBoost, Math.sqrt(2 * T.gravity * HIGH));
+  check('off a 6 m drop the slide key brings the ground sooner', soon.down < last.down - 0.15, `${f(soon.down)} s against ${f(last.down)} s`);
+  check('and the slide it lands in is as fast as the height makes it, no faster', Math.abs(soon.best - given) < 0.4 && Math.abs(last.best - given) < 0.4, `${f(soon.best)} and ${f(last.best)} m/s; the height gives ${f(given)}`);
 
   // The press is spent by jumping out of the slide. Crouch still held from that slide
   // starts no second one: the next landing is taken in a crouch, at a crouch's pace,

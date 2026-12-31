@@ -48,6 +48,7 @@ export class PlayerController {
     this.slideBoostTimer = 0;
     this.slideArmed = false;   // a press of crouch that has not yet been spent on a slide
     this.dived = false;        // that press has already pulled this jump down
+    this.top = 0;              // the height a plain fall would have had to start from, since that press
     this.fall = 0;             // downward speed in the air, before the ground can take it away
     this.crouchWasHeld = false;
     this.kickLock = 0;
@@ -100,6 +101,7 @@ export class PlayerController {
       this.slideArmed = true;
       // Pressed in the air it also starts the way down at once.
       if (this.state === 'air' && !this.dived) {
+        this.top = this.py + (this.vy < 0 ? this.vy * this.vy / (2 * T.gravity) : 0);
         this.vy -= T.slideDive;
         this.dived = true;
       }
@@ -329,9 +331,14 @@ export class PlayerController {
       // A landing into a slide carries the speed of the fall into the slide: the slide's
       // first step turns it along the ground. Whether the ground was met by touching it
       // or by coming within reach of it must make no difference, so the fall is put back
-      // if touching the ground has already taken it away.
-      this.vy = Math.min(this.vy, this.fall);
+      // if touching the ground has already taken it away. The slide's own push goes to
+      // the run alone, and a fall hurried by the slide key carries no more than the
+      // height it fell would have given it: that key brings the ground sooner, not faster.
+      let fall = Math.min(this.vy, this.fall);
+      if (this.dived) fall = Math.max(fall, -Math.sqrt(2 * T.gravity * Math.max(0, this.top - this.py)));
+      this.vy = 0;
       this.enterSlide();
+      this.vy = fall;
       return;
     }
     this.state = 'ground';
@@ -369,6 +376,7 @@ export class PlayerController {
     this.contacts.length = 0;
     this.fall = this.vy;
     this.slideMove(dt, this.contacts);
+    if (this.dived) this.top = Math.max(this.top, this.py);
     this.leanWall = null;
     for (let i = 0; i < this.contacts.length; i += 3) {
       const ny = this.contacts[i + 1];
@@ -520,6 +528,7 @@ export class PlayerController {
     this.vx += nx * (Math.max(into, T.wallJumpOut) - into) + this.wx * T.wallJumpInput;
     this.vz += nz * (Math.max(into, T.wallJumpOut) - into) + this.wz * T.wallJumpInput;
     this.vy = Math.max(this.vy, T.wallJumpUp);
+    this.top = this.py;        // a push off a wall is a new rise: the height counts from here
     this.climbUsed = false;
     this.wallCoyote = 0;
     this.jumpBuffer = this.kickBuffer = 0;
