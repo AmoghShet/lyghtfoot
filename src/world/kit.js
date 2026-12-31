@@ -510,5 +510,5 @@ function erect(L, { axis, at, from, out, stages, bay = 2.8, depth = 1.6 }) {
 
 // A lean-to shed against a wall: the first step up from the street.
 export function shed(L, [x0, z0], [x1, z1], height = 3.2) {
-  L.box([x0, 0, z0], [x1, height, z1], { ...PLANK, tint: 0.8 });
+  L.box([x0, 0, z0], [x1, height, z1], { ...PLANK, tint: 0.8, faces: { top: { ...SLATE, tint: 0.7 } } });
 }

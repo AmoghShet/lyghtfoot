@@ -128,6 +128,8 @@ The first build of the city had layout and routes and little else: tiled stone b
 | North lane | The cloister's kitchen garden along the north range: six beds edged with boards, a step high; bean poles; water butts |
 | Cloister Street | Stone benches against the refectory, either side of its door |
 | Churchyard and chapel | The path goes round the chapel to its door and out by the east gate; a bellcote on the gable over the door, a cross on the other |
+| Canal | What crossed it as an iron pipe is a timber launder on trestles, carrying the conduit's water from its stone head to a trough: the same top to run along |
+| Sheds | Slate roofs |
 | Under the wall's arches | Every eighth bay holds split wood where there was a walled-up doorway: six of those are left, not twelve |
 | Brick faces | The store has a plinth, piers and tie-beam plates. The foundry's front has a plinth, piers, a stone course and a stone head over its doors. The stack has bays up its foot and stone courses |
 | Store | Shelving down the walls, tie beams and posts, a weighing table, sack piles, barrels, crates on the loft, hoist rope |

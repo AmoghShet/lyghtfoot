@@ -83,7 +83,14 @@ function canal(L) {
     for (const zp of [z, z + 3.6]) L.box([x0 - 0.4, 0, zp], [x1 + 0.4, 0.9, zp + 0.4], { ...ASHLAR, tint: 1.05 });
   }
   // The pipe runs from one stone housing on the quay to the other.
-  L.box([x0 - 0.9, 0.3, PIPE - 0.3], [x1 + 0.9, 0.9, PIPE + 0.3], IRONWORK);
+  // The launder: a timber trough that carries the conduit's water over the canal, from
+  // its stone head on the west quay to the trough on the east. Its trestles stand in the
+  // bed, drawn only.
+  L.box([x0 - 0.9, 0.3, PIPE - 0.3], [x1 + 0.9, 0.9, PIPE + 0.3], { ...PLANK, tint: 0.45, faces: { top: { tex: 'flat', tile: 1, tint: [0.1, 0.13, 0.14] } } });
+  for (const x of [x0 + 2.6, x1 - 2.6]) {
+    for (const z of [PIPE - 0.24, PIPE + 0.24]) L.trimBox([x - 0.07, CANAL.floor, z - 0.05], [x + 0.07, 0.3, z + 0.05], { ...PLANK, tint: 0.4 });
+    L.trimBox([x - 0.05, -1.6, PIPE - 0.24], [x + 0.05, -1.48, PIPE + 0.24], { ...PLANK, tint: 0.4 });
+  }
   for (const [a, b] of [[x0 - 1.7, x0 - 0.7], [x1 + 0.7, x1 + 1.7]]) L.box([a, 0, PIPE - 0.55], [b, 1.1, PIPE + 0.55], { ...ASHLAR, tint: 0.85 });
 
   // The old wall. Before the town grew out to the canal's far bank its wall ran here,
