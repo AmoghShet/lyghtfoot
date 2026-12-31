@@ -3,6 +3,7 @@ import { west as WEST, east as EAST } from './plan.js';
 import { pew, table, bench, bookcase, tomb, altar, barrel, sacks, banner, runner, booth, deadTree, OAK, BOARD, DARK_BOARD } from './props.js';
 import { CATHEDRAL_Z } from './core.js';
 import { CRYPT_HOLES } from './crypt.js';
+import { ledge } from './relief.js';
 
 // The cathedral, front at z = CATHEDRAL_Z facing the plaza, running north to z = -97.
 //
@@ -237,10 +238,39 @@ function furnish(L) {
     }
   }
 
-  // The north end from the lane behind: blind windows between buttresses, a rose above.
-  for (const x of [-8, 0, 8]) picture(L, 'gothicWindow', { axis: 'x', at: north - 1.03, c: x, y0: 0, w: 4, h: 8, out: -1 });
-  for (const x of [-12.4, -4, 4, 12.4]) L.box([x - 0.6, 0, north - 2.1], [x + 0.6, 9, north - 1], { ...ASHLAR, tint: 1.04 });
-  picture(L, 'rose', { axis: 'x', at: north - 1.04, c: 0, y0: 10, w: 5, h: 5, out: -1 });
+  // The north end, from the green: the one great wall in the city with open ground in
+  // front of it and nothing run along it, so it is the one most built out. Buttresses of
+  // two heights, each with a foot to start from, a ledge from the lower to the taller, a
+  // gallery under the rose and a turret at each corner make a way up that goes from side
+  // to side, a tier at a time. No ledge has another close over it, and every pull from
+  // a ledge is onto something a run along it meets side on (see relief.js).
+  const F = north - 1, TIER = 3.25, face = { axis: 'x', at: F, out: -1 };
+  const mass = { ...ASHLAR, tint: 0.9, faces: { top: { ...SLAB, tint: 0.95 } } }, course = { thick: 0.5, tint: 1.1 };
+  picture(L, 'gothicWindow', { axis: 'x', at: F - 0.03, c: 0, y0: TIER, w: 3, h: 6, out: -1 });
+  picture(L, 'rose', { axis: 'x', at: F - 0.04, c: 0, y0: 10, w: 5, h: 5, out: -1 });
+  ledge(L, face, -3.1, 3.1, { ...course, top: TIER });
+  ledge(L, face, -3.1, 3.1, { ...course, top: 3 * TIER });
+  for (const s of [-1, 1]) {
+    const [i0, i1] = span(s * 3.1, s * 4.9), [o0, o1] = span(s * 11.2, s * 13), [b0, b1] = span(s * 4.9, s * 11.2), [u0, u1] = span(s * 5.8, s * 11.2), [p0, p1] = span(s * 5.8, s * 6.4);
+    // Each buttress has a foot that stands further out, as high as the first ledge.
+    for (const [x0, x1, top] of [[i0, i1, 3 * TIER], [o0, o1, 2 * TIER]]) {
+      L.box([x0, 0, F - 1.2], [x1, top, F], mass);
+      L.box([x0, 0, F - 1.8], [x1, TIER, F - 1.2], mass);
+    }
+    ledge(L, face, b0, b1, { ...course, top: 2 * TIER });
+    ledge(L, face, u0, u1, { ...course, top: 4 * TIER });
+    // The upper ledge's near end stands on a pier that comes down to head height above
+    // the inner buttress: a face to jump at from there, clear of anyone on the ledge below.
+    L.box([p0, 10.3, F - 1.2], [p1, 4 * TIER - 0.5, F - 0.6], { ...mass, faces: { bottom: SOOT } });
+    L.box([p0, 10.3, F - 0.6], [p1, 4 * TIER - 0.5, F], { ...mass, faces: { bottom: SOOT, top: null } });
+    L.box([p0, 4 * TIER - 0.5, F - 1.2], [p1, 4 * TIER, F - 0.6], mass);
+    L.trimBox([p0 + 0.15, 9.8, F - 0.7], [p1 - 0.15, 10.3, F], { ...ASHLAR, tint: 0.85 });
+    // The corner turret, corbelled out over the lower buttress: its top is a step below the roof.
+    L.box([o0, 4 * TIER - 0.5, F - 0.6], [o1, 5 * TIER, F], mass);
+    for (const x of [o0 + 0.3, o1 - 0.3]) L.trimBox([x - 0.15, 4 * TIER - 1.1, F - 0.4], [x + 0.15, 4 * TIER - 0.5, F], { ...ASHLAR, tint: 0.9 });
+    picture(L, 'gothicWindow', { axis: 'x', at: F - 0.03, c: s * 8.05, y0: 1.6, w: 1.9, h: 3.8, out: -1 });
+    picture(L, 'niche', { axis: 'x', at: F - 0.03, c: s * 8.05, y0: 2 * TIER + 0.4, w: 1.1, h: 2.2, out: -1, tint: 0.9 });
+  }
 
   // Carpet from the door to the altar steps; grave slabs let into the floor.
   runner(L, 0, north + 6, south, 2);

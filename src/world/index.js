@@ -11,6 +11,7 @@ import { buildCrypt, CRYPT_ZONES, CRYPT_HOLES } from './crypt.js';
 import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
 import { buildStack, STACK_ZONES } from './stack.js';
 import { PORTER_ZONES } from './porter.js';
+import { ledges } from './relief.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
 // quarters either side, all inside the city wall.
@@ -25,6 +26,7 @@ export function buildWorld() {
   buildEast(L, rng);
   buildCrypt(L);
   buildUnder(L);
+  ledges(L);
 
   const ground = { ...COBBLE, show: ['top'] };
   slab(L, [CITY.west, CITY.north], [-14, CITY.south], -1, 0, ground, [UNDER_HOLES.cloister]);

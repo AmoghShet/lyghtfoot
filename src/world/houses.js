@@ -36,7 +36,7 @@ export function eaveOf(kind, storeys) {
 // A trade sign hung out over the street from a bracket.
 export function tradeSign(L, tex, { axis, at, c, y, out }) {
   const p = (a, b, yy) => (axis === 'x' ? [a, yy, b] : [b, yy, a]);
-  const b0 = at + out * 0.25, b1 = at + out * 1.1;
+  const b0 = at + out * 0.7, b1 = at + out * 1.55;
   L.trimBox(p(c - 0.03, Math.min(at, b1), y + 0.9), p(c + 0.03, Math.max(at, b1), y + 0.96), IRONWORK);
   L.quad(tex, p(c, b0, y), p(c, b1, y), p(c, b1, y + 0.85), p(c, b0, y + 0.85));
 }
@@ -131,6 +131,8 @@ const SIDES = (x0, z0, x1, z1) => ({
 //   lit      share of windows with a light behind them
 //   edge     false for a house with nothing standing at the foot of its walls
 //   shops    false for a house that keeps no shop or yard gate (a cloister's range)
+//   ledge    the faces that have a real ledge at the head of the ground storey, or false
+//            for none; left out, relief.js decides (see there)
 // Brick and dark stone houses with a ridge have stepped gables: stairs from eave to
 // ridge for anyone already on the roof.
 // A house is built whole at the size the plan gives it: more bays on a longer front, the
@@ -140,7 +142,7 @@ export function house(L, rng, spec) {
   L.native(() => raise(L, rng, { ...spec, min, max }));
 }
 
-function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true, shops = true }) {
+function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true, shops = true, ledge }) {
   const k = KINDS[kind];
   const eave = eaveOf(kind, storeys);
   const open = Object.keys(SIDES(0, 0, 0, 0)).filter((name) => !bare.includes(name));
@@ -150,6 +152,8 @@ function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', 
   const lowTop = k.timber ? STOREY : eave;
   L.box([x0, 0, z0], [x1, lowTop, z1], { ...k.wall, faces: { ...hidden, top: !k.timber && roof === 'flat' ? SLATE : null, bottom: null } });
   const low = SIDES(x0, z0, x1, z1);
+  // A stone or brick house says which of its faces are open, for relief.js.
+  if (!k.timber) L.fronts.push({ faces: open.map((name) => ({ ...low[name], name })), tint: k.eaves.tint, ledge });
   for (const name of open) {
     bays(L, rng, k.ground, low[name], 0, STOREY, STOREY, k.tint, lit, edge, shops);
     for (let s = 1; !k.timber && s < storeys; s++) bays(L, rng, k.upper, low[name], s * STOREY, (s + 1) * STOREY, STOREY, k.tint, lit);

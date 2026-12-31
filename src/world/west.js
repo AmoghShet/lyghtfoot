@@ -1,6 +1,7 @@
 import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, BASKET, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
+import { ledge } from './relief.js';
 import { WELL } from './under.js';
 import { table, bench, booth, well, cart, barrel, sacks, deadTree, washing, clothesline, banner, bookcase, BOARD, DARK_BOARD } from './props.js';
 
@@ -27,7 +28,7 @@ function rows(L, rng) {
     // east row, backing onto Back Lane
     // (their fronts do not line up: each stands a little forward of or behind its neighbour)
     [-27, -9, -18.7, -1, 3, 'stone', 'flat'], [-27, -16, -19.3, -9, 2, 'brick', 'z'],
-    [-27, -29.5, -18.6, -20, 3, 'stone', 'flat'], [-27, -39, -19, -29.5, 2, 'brick', 'z'], [-27, -47, -19.4, -39, 3, 'dark', 'flat'],
+    [-27, -29.5, -18.6, -20, 3, 'stone', 'flat', { ledge: ['east'] }], [-27, -39, -19, -29.5, 2, 'brick', 'z', { ledge: false }], [-27, -47, -19.4, -39, 3, 'dark', 'flat', { ledge: ['east', 'north'] }],
     // west row
     [-66.3, -9, -58, -1, 4, 'stone', 'flat'], [-65.7, -22, -58, -9, 3, 'brick', 'z'],
     [-66.2, -39, -58, -26, 4, 'stone', 'flat'], [-65.8, -47, -58, -39, 3, 'dark', 'x'],
@@ -218,11 +219,16 @@ function cloister(L, rng) {
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
-  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false, shops: false });
+  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false, shops: false, ledge: ['north'] });
   // The west range stands a little taller than a run-up reaches without extra speed.
-  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false, shops: false });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
+  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false, shops: false, ledge: false });
+  // Its ledge over the drying ground is in two stretches; the wall between and beyond
+  // them is left to run up.
+  L.native(() => {
+    for (const [a, b] of [[-128, -112], [-100, -86]]) ledge(L, { axis: 'z', at: west.x(-62), out: -1 }, a, b, { tint: 0.95 });
+  });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false, ledge: false });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false, ledge: ['east'] });
   L.box([w1, 4, -75], [-20, 8, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the

@@ -355,12 +355,13 @@ function yard(L, rng) {
   houses(L, rng, [
     // (the two on Back Lane have the foundry against their backs)
     [...BACK_HOUSE, 3, 'brick', 'x'],
-    [20, -13, 33, -1, 2, 'brick', 'x'],
-    // wall row: their backs are against the city wall
-    [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'] }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
-    [69, -46, 76, -34, 3, 'stone', 'flat', { bare: ['east'] }], [69, -58, 76, -46, 2, 'brick', 'z', { bare: ['east'] }],
-    [68.7, -70, 76, -58, 3, 'brick', 'flat', { bare: ['east'] }], [69, -82, 76, -70, 4, 'stone', 'flat', { bare: ['east'] }],
-    [69.35, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
+    [20, -13, 33, -1, 2, 'brick', 'x', { ledge: ['north', 'south'] }],
+    // wall row: their backs are against the city wall. Their fronts are left flat: the
+    // quay under them is a narrow way, run along and kicked up as it is.
+    [69.3, -22, 76, -10, 3, 'brick', 'flat', { bare: ['east'], ledge: false }], [69, -34, 76, -22, 2, 'plaster', 'x', { bare: ['east'], jetty: ['west'] }],
+    [69, -46, 76, -34, 3, 'stone', 'flat', { bare: ['east'], ledge: false }], [69, -58, 76, -46, 2, 'brick', 'z', { bare: ['east'], ledge: false }],
+    [68.7, -70, 76, -58, 3, 'brick', 'flat', { bare: ['east'], ledge: false }], [69, -82, 76, -70, 4, 'stone', 'flat', { bare: ['east'], ledge: false }],
+    [69.35, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'], ledge: false }],
   ]);
   scaffold(L, { axis: 'z', at: 69, from: -81.4, out: -1, stages: [4.4, 8.4, 12.4], depth: 1.4 });
   oriel(L, { axis: 'z', at: 69, c: -36.5, out: -1 });

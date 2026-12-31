@@ -119,6 +119,8 @@ export class LevelBuilder {
     this.lamps = [];
     this.halos = [];
     this.later = [];
+    this.fronts = [];
+    this.hung = [];
     this.ray = newTrace();
   }
 

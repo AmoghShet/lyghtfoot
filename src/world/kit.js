@@ -432,6 +432,7 @@ export function brazier(L, x, z, y = 0) {
 // stand a little forward of that or back from it, and refuses to hang on nothing.
 export function wallLantern(L, x, y, z, nx, nz, { radius = 8, color = LAMP_LIGHT } = {}) {
   const [X, Z] = L.map(x, z);
+  L.hung.push({ x: X, y, z: Z });
   L.afterSolids((world) => L.native(() => {
     const hit = world.trace(X + nx * 0.6, y, Z + nz * 0.6, X - nx * 0.9, y, Z - nz * 0.9, 0.02, 0.02, 0.02, newTrace());
     if (hit.startSolid || hit.fraction === 1) throw new Error(`The lantern at ${X.toFixed(2)}, ${y}, ${Z.toFixed(2)} has no wall behind it to hang on`);

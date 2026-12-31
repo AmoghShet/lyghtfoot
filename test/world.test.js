@@ -870,5 +870,45 @@ section(() => {
     problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play, top speed ${f(top)} m/s`);
 });
 
+section(() => {
+  // The cathedral's north end is climbed from the green, on either side of the rose: up a
+  // buttress by its foot, along a ledge into the flank of a taller one, from that to the
+  // upper ledge by the pier at its end, into the corner turret, and onto the roof's
+  // shoulder at 17 m. Six pulls, each from where the last one ended.
+  const pull = (p, yaw, when, y) => {
+    let pressed = false, done = false;
+    run(p, 0.3, () => ({}));
+    run(p, 4, (t, pl) => {
+      const press = !pressed && when(pl);
+      pressed ||= press;
+      return { yaw, forward: 1, jumpPressed: press };
+    }, (pl) => !(done = pl.state === 'ground' && Math.abs(pl.py - y) < 0.05));
+    return done;
+  };
+  const reached = [-1, 1].map((s) => {
+    const p = stand(s * 12.1, 0, -101.5), out = s > 0 ? EAST : WEST, back = s > 0 ? WEST : EAST;
+    const pulls = [[SOUTH, (pl) => pl.pz > -99.6, 3.25], [SOUTH, () => true, 6.5], [back, (pl) => s * pl.px < 6.7, 9.75],
+      [out, (pl) => s * pl.px > 4.3, 13], [out, (pl) => s * pl.px > 9.4, 16.25], [SOUTH, () => true, 17]];
+    return pulls.findIndex(([yaw, when, y]) => !pull(p, yaw, when, y));
+  });
+  check("the green -> up the cathedral's north end -> the roof's shoulder (17 m), on either side", reached.every((i) => i === -1),
+    reached.every((i) => i === -1) ? 'six pulls each side' : `stopped at pull ${reached.map((i) => i + 1).join(' and ')}`);
+  // A house's ledge is caught at a run by jumping at its face from a few metres out, and
+  // never from close under it: the north range's, over the lane under the city wall.
+  const FACE = -135.65;
+  const street = (from, takeOff) => {
+    const p = stand(-60, 0, FACE - from);
+    let on = false, pressed = false;
+    run(p, 3, (t, pl) => {
+      const press = !pressed && pl.pz > FACE - takeOff;
+      pressed ||= press;
+      return { yaw: SOUTH, forward: 1, jumpPressed: press };
+    }, (pl) => !(on = pl.state === 'ground' && Math.abs(pl.py - 3.75) < 0.05));
+    return on;
+  };
+  const caught = [3, 3.6, 4.2, 4.8].filter((takeOff) => street(7, takeOff)).length;
+  check('a house ledge is caught at a run from three to five metres out, and not from under it', caught === 4 && !street(0.4, 0.4), `${caught} of 4 take-offs caught; from under it: ${street(0.4, 0.4)}`);
+});
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);
