@@ -122,6 +122,9 @@ The first build of the city had layout and routes and little else: tiled stone b
 | Cloister | Grass, paths, well, a bare tree, benches, grave slabs in the walk wall, washing on the drying rails |
 | Refectory | Tables, benches and wares, high table on a step, wall painting, hearth, tapestries, barrels, books on the gallery |
 | Foundry and yard | A bell mould on the casting floor and a finished bell on a sledge; flues up through the roof; bellows; pig iron; sand moulds; quench trough; brick piers; tool racks, anvils, bench, barrels, coal bin, chains; carts, crane rope and hook |
+| The yard itself | Against the foundry's front: pig iron, a quench trough, a finished bell on its sledge, split wood. Coal in bunkers (boards across the heaps' ends). A drain from the doors to the canal. Slag tipped against the old wall. Crates in stacks, timber on bearers. Goods landed at the crane. A horse trough inside the gate. A 1.2 m wall on Back Lane with a cart gate between piers: low enough to vault. The middle is left to the carts |
+| The green | The old burial ground: a low wall and gate on the lane, the cross on a paved square, grave slabs level with the grass near the choir, two chest tombs |
+| Brick faces | The store has a plinth, piers and tie-beam plates. The foundry's front has a plinth, piers, a stone course and a stone head over its doors. The stack has bays up its foot and stone courses |
 | Store | Shelving down the walls, tie beams and posts, a weighing table, sack piles, barrels, crates on the loft, hoist rope |
 | Canal | Barges with cabins and cargo, mooring posts |
 | Graveyard and chapel | Grass, railings, slabs and effigies, headstones, bare trees; benches, altar, wall slabs, banners |

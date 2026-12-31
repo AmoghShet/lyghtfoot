@@ -169,6 +169,13 @@ function foundry(L) {
   const high = (xs) => xs.map((x) => ({ at: x, w: 2, y0: 6.5, y1: 8.6 }));
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { south: BRICK, top: null } },
     openings: [...high([30, 46]), { at: 37.2, w: 1.6, y0: 0, y1: 4, door: true }, { at: 38.8, w: 1.6, y0: 0, y1: 4, door: true }] });
+  // The front to the yard: a plinth, piers between the windows, a stone course at the
+  // walkway's height and a stone head over the doors. Drawn only.
+  const frontPier = { ...BRICK, tint: 0.62 };
+  for (const x of [x0 + 0.35, 32.6, 35.7, 40.3, 43.4, x1 - 0.35]) L.trimBox([x - 0.35, 0, z1], [x + 0.35, eave, z1 + 0.12], frontPier);
+  for (const [xa, xb] of [[x0, 36.3], [39.7, x1]]) L.trimBox([xa, 0, z1], [xb, 0.6, z1 + 0.06], { ...BRICK, tint: 0.55 });
+  L.trimBox([x0, walk, z1], [x1, walk + 0.22, z1 + 0.07], { ...ASHLAR, tint: 0.8 });
+  L.trimBox([36.1, 4, z1], [39.9, 4.4, z1 + 0.1], { ...ASHLAR, tint: 0.9 });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0, to: x1, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { north: BRICK, top: null } },
     openings: [...high([30, 46]), { at: 47.5, w: 2, y0: 0, y1: 3.6, door: true, arch: true }] });
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } },
@@ -298,6 +305,18 @@ function yard(L, rng) {
   ramp(L, { min: [28.5, -31], max: [36.5, -28.6], low: 0, high: 1.8, rises: '-z', base: -1 }, coal);
   ramp(L, { min: [43, -22], max: [47, -17], low: 0, high: 2, rises: '+x', base: -1 }, coal);
   ramp(L, { min: [47, -22], max: [51, -17], low: 0, high: 2, rises: '-x', base: -1 }, coal);
+  // Each heap is kept in by boards across its ends, a little above the coal: a bunker.
+  const boards = { ...PLANK, tint: 0.45 };
+  for (const x of [28.35, 36.5]) {
+    ramp(L, { min: [x, -33.4], max: [x + 0.15, -31], low: 0.25, high: 2.05, rises: '+z', base: -1 }, boards);
+    ramp(L, { min: [x, -31], max: [x + 0.15, -28.6], low: 0.25, high: 2.05, rises: '-z', base: -1 }, boards);
+    for (const [z, h] of [[-33.4, 0.5], [-31, 2.25], [-28.6, 0.5]]) L.trimBox([x - 0.04, 0, z - 0.07], [x + 0.19, h, z + 0.07], DARK_BOARD);
+  }
+  for (const z of [-22.15, -17]) {
+    ramp(L, { min: [43, z], max: [47, z + 0.15], low: 0.25, high: 2.25, rises: '+x', base: -1 }, boards);
+    ramp(L, { min: [47, z], max: [51, z + 0.15], low: 0.25, high: 2.25, rises: '-x', base: -1 }, boards);
+    for (const [x, h] of [[43, 0.5], [47, 2.45], [51, 0.5]]) L.trimBox([x - 0.07, 0, z - 0.04], [x + 0.07, h, z + 0.19], DARK_BOARD);
+  }
   cart(L, 31.5, -20.5, 0.9, 'sacks');
   cart(L, 53.4, -30.6, -0.4, 'barrels');
   barrel(L, 28, -13.8, 0);
@@ -307,9 +326,24 @@ function yard(L, rng) {
   clothesline(L, [16.5, -8], 'x', 6.4);
   // Crates stepping up to the store's roof.
   crate(L, 44, -14, 1.0, 0);
-  L.breakable('wood', () => L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true }));
-  L.breakable('wood', () => L.box([47, 0, -15.6], [50, 3.2, -13], { tex: 'crate', fit: true }));
-  L.box([27, 0, -19], [29.4, 1.4, -15], { ...PLANK, tint: 0.6 });
+  // Stacks of crates, each stack one thing to the sword, in the outlines the climb uses.
+  const stack = ([x0, z0], [x1, z1], h, [nx, ny, nz]) => L.breakable('wood', () => {
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < nz; j++) {
+        for (let k = 0; k < ny; k++) {
+          L.box([x0 + ((x1 - x0) * i) / nx, (h * k) / ny, z0 + ((z1 - z0) * j) / nz],
+            [x0 + ((x1 - x0) * (i + 1)) / nx, (h * (k + 1)) / ny, z0 + ((z1 - z0) * (j + 1)) / nz], { tex: 'crate', fit: true });
+        }
+      }
+    }
+  });
+  stack([45, -15], [47, -13], 2, [2, 2, 2]);
+  stack([47, -15.6], [50, -13], 3.2, [3, 3, 3]);
+  // Baulks of timber on bearers, three courses, each set a little off the one below.
+  for (const z of [-18.7, -17, -15.3]) L.box([27, 0, z - 0.12], [29.4, 0.18, z + 0.12], DARK_BOARD);
+  for (const [k, off] of [[0, 0], [1, 0.08], [2, 0]]) {
+    L.box([27 + off, 0.18 + k * 0.407, -19], [29.32 + off, 0.18 + (k + 1) * 0.407, -15], { ...PLANK, tint: 0.6 - k * 0.05, faces: { north: DARK_BOARD, south: DARK_BOARD } });
+  }
   brazier(L, 39, -20);
   lampPost(L, 27.5, -34);
   lampPost(L, 50.5, -34);
@@ -340,6 +374,54 @@ function yard(L, rng) {
   lampPost(L, 67.5, -50);
   lampPost(L, 40, 1.5);
   wallLantern(L, 37, 3.2, -8, -1, 0);
+  L.native(() => yardWorks(L));
+}
+
+// What a bell foundry keeps in its yard, set out in the city's own metres: the foundry's
+// south wall is at z -50, its doors from x 49 to 52.2. The middle of the yard is left to
+// the carts.
+function yardWorks(L) {
+  const iron = { tex: 'flat', tile: 1, tint: [0.17, 0.18, 0.17] };
+  const bronze = { tex: 'flat', tile: 1, tint: [0.3, 0.28, 0.18] };
+  // West of the doors: pig iron as it was carted in, and the trough.
+  L.box([40.2, 0, -49.95], [41.8, 0.6, -49], iron);
+  L.box([42.2, 0, -49.95], [43.6, 0.9, -49], iron);
+  L.box([42.4, 0.9, -49.85], [43.4, 1.15, -49.1], iron);
+  L.box([44.4, 0, -49.95], [47.4, 0.7, -48.95], { ...ASHLAR, tint: 0.9, faces: { top: SOOT } });
+  // East of them: a bell cast, cleaned and waiting on its sledge for the cart, and the
+  // split wood the furnaces are lit with.
+  L.box([54.2, 0, -48.7], [56.8, 0.3, -46.3], DARK_BOARD);
+  octagon(L, [55.5, -47.5], 1.05, 0.3, 2.05, { tex: 'bell', fit: true, faces: { top: bronze } });
+  octagon(L, [55.5, -47.5], 0.42, 2.05, 2.4, bronze);
+  for (const x of [57.6, 61.6]) L.trimBox([x - 0.07, 0, -49.9], [x + 0.07, 1.6, -49.76], DARK_BOARD);
+  L.box([57.67, 0, -49.95], [61.53, 1.3, -49.1], { ...PLANK, tint: 0.42, faces: { top: { ...PLANK, tint: 0.5 } } });
+  // The drain: from the doors to the middle of the yard, and along it to the canal.
+  paving(L, 'slab', [50.2, -49.9], [51, -36.9], 3, 0.6, 0.024);
+  paving(L, 'slab', [50.2, -36.9], [73.7, -36.1], 3, 0.6, 0.024);
+  // Slag, tipped against what is left of the old wall.
+  L.pyramid([66, -54.4], 2, 0, 1.2, { tex: 'earth', tile: 2, tint: [0.32, 0.29, 0.27] });
+  // Landed at the crane and not yet carried in.
+  barrel(L, 70.5, -19.8, 0);
+  barrel(L, 71.3, -20.1, 0);
+  barrel(L, 70.9, -19.9, 0.95);
+  crate(L, 69.6, -15.4, 1.0, 0.3);
+  sacks(L, 70.9, -14.6, 1.1);
+  // A trough for the cart horses, inside the gate.
+  L.box([23, 0, -41.6], [25.6, 0.6, -40.7], { ...ASHLAR, tint: 0.95, faces: { top: SOOT } });
+
+  // The yard's wall on Back Lane: low enough to vault at a run, with a cart gate whose
+  // leaves are long gone. The yard is still left and gained anywhere.
+  const yardWall = { ...BRICK, tint: 0.78, faces: { top: { ...ASHLAR, tint: 1.04 } } };
+  for (const [za, zb] of [[-50, -39.9], [-33.1, -32]]) {
+    L.box([20.75, 0, za], [21.25, 1.2, zb], yardWall);
+    for (const x of [20.71, 21.25]) L.trimBox([x, 1.08, za], [x + 0.04, 1.2, zb], { ...ASHLAR, tint: 0.98 });
+  }
+  for (const z of [-39.55, -33.45]) {
+    L.box([20.65, 0, z - 0.35], [21.35, 2.6, z + 0.35], { ...ASHLAR, tint: 0.92 });
+    L.trimBox([20.6, 2.45, z - 0.4], [21.4, 2.6, z + 0.4], { ...ASHLAR, tint: 1.05 });
+    L.pyramid([21, z], 0.4, 2.6, 0.4, { ...ASHLAR, tint: 1 });
+    L.trimBox([21.35, 1.7, z - 0.05], [21.45, 1.85, z + 0.05], IRONWORK);
+  }
 }
 
 // A store that can be entered: a loft over half of it, a hoist door in the gable.
@@ -355,6 +437,23 @@ function store(L) {
     openings: [{ at: -7, w: 1.4, y0: 3.7, y1: 5.3 }] });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
+  // Outside, as a brick store is built: a plinth, piers, and an iron plate where each
+  // tie beam comes through the wall. All of it clear of the doors and windows.
+  const pier = { ...BRICK, tint: 0.64 }, plinth = { ...BRICK, tint: 0.58 };
+  for (const z of [z0 + 0.3, -9.1, -4.9, z1 - 0.3]) {
+    L.trimBox([x0 - 0.1, 0, z - 0.3], [x0, eave, z + 0.3], pier);
+    L.trimBox([x1, 0, z - 0.3], [x1 + 0.1, eave, z + 0.3], pier);
+  }
+  for (const x of [x0 + 0.3, 43.3, 46, x1 - 0.3]) L.trimBox([x - 0.3, 0, z0 - 0.1], [x + 0.3, eave, z0], pier);
+  for (const x of [x0 + 0.3, 43.3, 45.8, x1 - 0.3]) L.trimBox([x - 0.3, 0, z1], [x + 0.3, eave, z1 + 0.1], pier);
+  L.trimBox([x0 - 0.05, 0, z0 + 0.6], [x0, 0.5, z1 - 0.6], plinth);
+  L.trimBox([x1, 0, z0 + 0.6], [x1 + 0.05, 0.5, z1 - 0.6], plinth);
+  for (const [xa, xb] of [[x0 + 0.6, 39.5], [42.1, x1 - 0.6]]) L.trimBox([xa, 0, z0 - 0.05], [xb, 0.5, z0], plinth);
+  for (const [xa, xb] of [[x0 + 0.6, 46.9], [49.1, x1 - 0.6]]) L.trimBox([xa, 0, z1], [xb, 0.5, z1 + 0.05], plinth);
+  for (const x of [41, 47.5]) {
+    L.trimBox([x - 0.2, eave - 0.4, z0 - 0.04], [x + 0.2, eave, z0], IRONWORK);
+    L.trimBox([x - 0.2, eave - 0.4, z1], [x + 0.2, eave, z1 + 0.04], IRONWORK);
+  }
   L.box([44.5, 2.7, z0 + t], [x1 - t, 3, z1 - t], { ...PLANK, tint: 0.7, faces: { bottom: SOOT } });
   stairs(L, { min: [39.5, z1 - t - 1.3], max: [44.5, z1 - t], low: 0, high: 3, rises: '+x', thick: 0.25, style: { ...PLANK, tint: 0.55 }, open: ['north'], on: 0 });
   crate(L, 38.6, -10.5, 1.0, 0.2);

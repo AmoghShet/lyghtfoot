@@ -385,6 +385,27 @@ function outside(L) {
   for (const [x, z, h] of [[gx0 + 5, gz0 + 6, 8], [gx1 - 6, gz0 + 12, 7], [gx0 + 8, gz1 - 9, 6.5], [gx1 - 4, gz1 - 5, 7.5], [-9, cz + 4, 7]]) deadTree(L, x, z, h);
   bench(L, [-4.6, cz - 0.3], [-2.6, cz + 0.3]);
   bench(L, [2.6, cz - 0.3], [4.6, cz + 0.3]);
+  // It is the old burial ground: the cross stands on a paved square, the oldest graves
+  // lie nearest the choir under slabs worn level with the grass, and a low wall with a
+  // gate at the path keeps it from the lane. The wall is low enough to vault at a run.
+  paving(L, 'slab', [-3.2, cz - 3.2], [-1.2, cz + 3.2], 3, 0.8, 0.04);
+  paving(L, 'slab', [1.2, cz - 3.2], [3.2, cz + 3.2], 3, 0.8, 0.04);
+  for (const [x, z] of [[-17.2, 3.4], [-13.4, 3.1], [-10, 3.6], [-6.3, 3.2], [5.2, 3.5], [8.8, 3.1], [12.3, 3.7], [16.4, 3.3], [-11.8, 8.2], [6.9, 8.6], [14.1, 8.1]]) {
+    lay(L, 'ledger', [x - 0.55, gz1 - z - 1.1], [x + 0.55, gz1 - z + 1.1], 0.045, '-z', 0.82);
+  }
+  tomb(L, -18.6, gz1 - 9.4);
+  tomb(L, 18.2, gz1 - 9);
+  const bound = { ...ASHLAR, tint: 0.88, faces: { top: { ...SLAB, tint: 0.75 } } };
+  for (const [xa, xb] of [[WEST.x(-20), -2.5], [2.5, gx1]]) {
+    L.box([xa, 0, gz0 - 0.25], [xb, 0.9, gz0 + 0.25], bound);
+    for (const z of [gz0 - 0.29, gz0 + 0.25]) L.trimBox([xa, 0.78, z], [xb, 0.9, z + 0.04], { ...ASHLAR, tint: 1 });
+  }
+  for (const x of [-2.2, 2.2, gx1 + 0.3]) {
+    const h = Math.abs(x) < 3 ? 2.4 : 1.3;
+    L.box([x - 0.3, 0, gz0 - 0.3], [x + 0.3, h, gz0 + 0.3], { ...ASHLAR, tint: 0.95 });
+    L.trimBox([x - 0.36, h - 0.14, gz0 - 0.36], [x + 0.36, h, gz0 + 0.36], { ...ASHLAR, tint: 1.06 });
+    L.pyramid([x, gz0], 0.34, h, 0.35, ASHLAR);
+  }
 }
 
 export function buildCathedral(L) {

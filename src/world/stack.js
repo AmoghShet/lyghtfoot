@@ -1,6 +1,8 @@
 import { wall, stairs, post, picture, wallLantern, crate, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT } from './kit.js';
 import { barrel, sacks } from './props.js';
 import { ALLEY_END } from './core.js';
+import { front } from './houses.js';
+import { mulberry32 } from '../rng.js';
 
 // The stack: the brick tower that closes the alley, 30 m high. It is solid to 16 m, the
 // height of the roof beside it, and hollow above. Its one door opens onto that roof,
@@ -23,6 +25,18 @@ export function buildStack(L) {
     openings: [{ at: -27, w: 0.5, y0: 19.4, y1: 21 }, { at: -27, w: 0.5, y0: 24.6, y1: 26.2 }] });
   wall(L, { axis: 'x', at: z0 + t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: rim, thick: t, style: BRICK });
   wall(L, { axis: 'x', at: z1 - t / 2, from: x0 + t, to: x1 - t, y0: sill, y1: rim, thick: t, style: BRICK });
+
+  // Outside, to the yard and to the lane: a brick tower's bays up its solid foot, and
+  // stone courses round it. Drawn only.
+  const rng = mulberry32(2626), course = { ...ASHLAR, tint: 0.82 };
+  // (At the foot of the yard face, between them, is the alley's walled-up arch: below.)
+  for (const [from, to] of [[z0, -28], [-24, z1]]) front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from, to, out: 1 }, 4, 0, 0.1);
+  front(L, rng, 'brick', { axis: 'z', at: x1 + 0.02, from: z0, to: z1, out: 1 }, sill, 4, 0.1);
+  front(L, rng, 'brick', { axis: 'x', at: z0 - 0.02, from: x0, to: x1, out: -1 }, sill, 0, 0.1);
+  for (const y of [8, sill, 22.6]) {
+    L.trimBox([x1, y - 0.12, z0], [x1 + 0.07, y + 0.12, z1], course);
+    L.trimBox([x0, y - 0.12, z0 - 0.07], [x1 + 0.07, y + 0.12, z0], course);
+  }
 
   // Inside: three flights, side by side in turn, with a landing at each end. The first
   // rises from just inside the door.
