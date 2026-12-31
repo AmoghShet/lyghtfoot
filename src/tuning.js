@@ -40,6 +40,9 @@ export const TUNING = {
   coyote: 0.1,
 
   slideEnterSpeed: 6,
+  // Slide pressed in the air pulls down by this much at once, once per time off the
+  // ground, so that the press is felt when it is made and not only on landing.
+  slideDive: 2.5,
   slideMinSpeed: 3.5,
   slideFriction: 0.55,
   slideBoost: 3.5,

@@ -105,6 +105,35 @@ function hop(lateBy) {
   check('crouch pressed early in a jump starts a slide on landing, with its boost', early.state === 'slide' && early.later > T.groundSpeed + 1.5, `landed in ${early.state}, ${f(early.later)} m/s a moment later`);
   check('so does crouch pressed just before landing', late.state === 'slide' && late.later > T.groundSpeed + 1.5, `landed in ${late.state}, ${f(late.later)} m/s a moment later`);
 
+  // Pressed in the air, slide also pulls down at once, so the landing comes sooner than
+  // the jump alone would bring it. One pull per time off the ground, however often pressed.
+  const flight = (pressAt, again) => {
+    const p = spawn(world());
+    run(p, 1, () => ({ forward: 1 }));
+    let t0 = null, down = null;
+    run(p, 1.4, (t) => {
+      t0 ??= t;
+      const air = t - t0;
+      return { forward: 1, jumpPressed: air === 0, crouchHeld: pressAt !== null && air >= pressAt && !(again && Math.abs(air - pressAt - 0.1) < 0.03) };
+    }, (pl, t) => { if (down === null && t - t0 > 0.2 && pl.state !== 'air') down = t - t0; });
+    return down;
+  };
+  const plain = flight(null), dive = flight(0.41), twice = flight(0.41, true);
+  check('slide pressed at the top of a jump brings the landing forward a little', dive < plain - 0.05 && dive > plain - 0.2, `${f(plain)} s in the air without, ${f(dive)} s with`);
+  check('pressing it again in the same jump pulls no further', Math.abs(twice - dive) < 0.02, `${f(twice)} s`);
+
+  // A landing into a slide carries the speed of the fall into the slide, and does so the
+  // same however the ground happens to be met: jumping down onto floors a few centimetres
+  // lower each time, the slide always begins well above the speed of its boost alone.
+  const carried = [0.02, 0.05, 0.08, 0.11, 0.14].map((drop) => {
+    const p = spawn(world(box([-2, -1, -4.5], [2, drop, 60])), 0, drop, 8);
+    run(p, 1, () => ({ forward: 1 }));
+    let t0 = null, best = 0;
+    run(p, 1.4, (t) => { t0 ??= t; return { forward: 1, jumpPressed: t === t0, crouchHeld: t - t0 > 0.3 }; }, (pl) => { if (pl.state === 'slide') best = Math.max(best, pl.speed); });
+    return best;
+  });
+  check('a landing into a slide carries the fall into it, however the ground is met', Math.min(...carried) > 15 && Math.max(...carried) - Math.min(...carried) < 1.5, carried.map(f).join(', ') + ' m/s');
+
   // The press is spent by jumping out of the slide. Crouch still held from that slide
   // starts no second one: the next landing is taken in a crouch, at a crouch's pace,
   // even with the jump pressed in perfect time.

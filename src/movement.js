@@ -47,6 +47,8 @@ export class PlayerController {
     this.airLock = 0;
     this.slideBoostTimer = 0;
     this.slideArmed = false;   // a press of crouch that has not yet been spent on a slide
+    this.dived = false;        // that press has already pulled this jump down
+    this.fall = 0;             // downward speed in the air, before the ground can take it away
     this.crouchWasHeld = false;
     this.kickLock = 0;
     this.wall = null;      // wall being run on or climbed: { nx, nz, d }
@@ -93,8 +95,17 @@ export class PlayerController {
     // One press of crouch is good for one slide. Pressed on the ground at speed it starts
     // one there; pressed at any time in the air it starts one on landing. The press is
     // spent by jumping out of that slide (see stepSlide), and lost by letting go.
-    if (input.crouchHeld && !this.crouchWasHeld) this.slideArmed = true;
-    else if (!input.crouchHeld) this.slideArmed = false;
+    if (this.state !== 'air') this.dived = false;
+    if (input.crouchHeld && !this.crouchWasHeld) {
+      this.slideArmed = true;
+      // Pressed in the air it also starts the way down at once.
+      if (this.state === 'air' && !this.dived) {
+        this.vy -= T.slideDive;
+        this.dived = true;
+      }
+    } else if (!input.crouchHeld) {
+      this.slideArmed = false;
+    }
     this.crouchWasHeld = input.crouchHeld;
     this.kickLock = Math.max(0, this.kickLock - dt);
     this.jumpBuffer = input.jumpPressed ? T.jumpBuffer : Math.max(0, this.jumpBuffer - dt);
@@ -315,6 +326,11 @@ export class PlayerController {
     this.forgetWalls();
     this.wallCoyote = 0;
     if (this.slideArmed && this.speed >= T.slideEnterSpeed) {
+      // A landing into a slide carries the speed of the fall into the slide: the slide's
+      // first step turns it along the ground. Whether the ground was met by touching it
+      // or by coming within reach of it must make no difference, so the fall is put back
+      // if touching the ground has already taken it away.
+      this.vy = Math.min(this.vy, this.fall);
       this.enterSlide();
       return;
     }
@@ -350,6 +366,7 @@ export class PlayerController {
     // Steering would bend a fresh wall jump back toward where the player is looking.
     if (this.kickLock === 0) this.airSteer(dt);
     this.contacts.length = 0;
+    this.fall = this.vy;
     this.slideMove(dt, this.contacts);
     this.leanWall = null;
     for (let i = 0; i < this.contacts.length; i += 3) {

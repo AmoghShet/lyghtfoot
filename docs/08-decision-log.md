@@ -230,3 +230,11 @@ A check now fails if any mass 20 m or taller ends in a bare flat top. Run agains
 
 Looked at and left: the first slice's plaza blocks have flat slate roofs that are run on; houses with flat roofs already have an eaves course.
 
+## A slide pressed in the air is felt at once (31 December 2026)
+
+Asked for: a jump with slide pressed felt floaty, and then speed appeared on landing; the way down should begin when the button is pressed, by a little.
+
+- **Slide pressed in the air pulls down by 2.5 m/s**, once per time off the ground. From the top of a jump that brings the landing forward by a tenth of a second.
+- **Found while measuring it:** the speed gained on landing into a slide is the fall's downward speed turned along the ground, and it was only carried when the last step of the fall happened to end within 4 cm of the ground without touching it. Jumping from a run on level ground it always did; onto ground a few centimetres lower, two landings in five got nothing. Any change to the fall, this pull included, would have made the gain a matter of luck. The fall is now carried on every landing into a slide. On level ground nothing changes: a chain of slide-hops gives 15.8, 16.7, 17.5, 18.2, 18.8 m/s before and after.
+- **A side effect to know:** the pull adds to the fall, so it adds a little to the slide: about 0.4 m/s per hop pressed at the top of the jump, about 2 m/s pressed just before landing.
+
