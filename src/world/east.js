@@ -15,7 +15,7 @@ const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
 //       | lane -66..-62 | graveyard -104..-66
 //
 // The canal is the one wide gap in the city: 10 m across and 3.5 m deep, crossed by two
-// bridges and a pipe, or by dropping in and pulling up the far wall.
+// bridges, or by dropping in and pulling up the far wall.
 // The house whose back roof runs on down toward the stack (stack.js).
 export const BACK_HOUSE = [19, -48, 26, -36];
 export const CANAL = { x0: 56, x1: 66, z0: -100, z1: -2, floor: -3.5 };
@@ -46,9 +46,9 @@ function canal(L) {
   L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
   L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
 
-  // What is along the canal's edge, as plan z: two bridges, the old wall, the pipe, and
-  // four flights of water stairs. The coping and the mooring posts give way to them.
-  const BRIDGES = [-26, -72], WALL = -40, PIPE = -80, GRATE = { top: 0.3, foot: -0.5 };
+  // What is along the canal's edge, as plan z: two bridges, the old wall and four
+  // flights of water stairs. The coping and the mooring posts give way to them.
+  const BRIDGES = [-26, -72], WALL = -40, GRATE = { top: 0.3, foot: -0.5 };
   const STAIRS = [[x0, -18], [x0, -88], [x1 - 1.2, -64], [x1 - 1.2, -10]];   // [x of the flight, z of its head]
   const broken = [...BRIDGES.map((z) => [z, z + 4]), [WALL - 0.75, WALL + 0.75]];
   const clear = (side) => [...broken, ...STAIRS.filter(([x]) => (x === x0) === (side < 0)).map(([, z]) => [z - 0.15, z + 0.95])].sort((p, q) => p[0] - q[0]);
@@ -67,7 +67,6 @@ function canal(L) {
   L.box([x0, 0, z1], [x1, 0.3, z1 + 0.4], coping);
   // Mooring posts in facing pairs, every 9 m.
   for (let z = -95; z <= -5; z += 9) {
-    if (Math.abs(z - PIPE) < 2) continue;
     for (const side of [-1, 1]) {
       if (!clear(side).some(([g0, g1]) => z > g0 - 1 && z < g1 + 1)) bollard(L, side < 0 ? x0 - 0.75 : x1 + 0.75, z);
     }
@@ -77,22 +76,11 @@ function canal(L) {
     L.place(x, z, () => stairs(L, { min: [x, z], max: [x + 1.2, z + 5.5], low: floor, high: 0, rises: '-z', base: floor - 1, style: { ...ASHLAR, tint: 0.85 } }));
   }
 
-  // Two bridges, each with a parapet, and a pipe.
+  // Two bridges, each with a parapet.
   for (const z of BRIDGES) {
     L.box([x0, -0.5, z], [x1, 0, z + 4], { ...ASHLAR, faces: { bottom: SOOT, top: { ...SLAB, tint: 0.85 } } });
     for (const zp of [z, z + 3.6]) L.box([x0 - 0.4, 0, zp], [x1 + 0.4, 0.9, zp + 0.4], { ...ASHLAR, tint: 1.05 });
   }
-  // The pipe runs from one stone housing on the quay to the other.
-  // The launder: a timber trough that carries the conduit's water over the canal, from
-  // its stone head on the west quay to the trough on the east. Its trestles stand in the
-  // bed, drawn only.
-  L.box([x0 - 0.9, 0.3, PIPE - 0.3], [x1 + 0.9, 0.9, PIPE + 0.3], { ...PLANK, tint: 0.45, faces: { top: { tex: 'flat', tile: 1, tint: [0.1, 0.13, 0.14] } } });
-  for (const x of [x0 + 2.6, x1 - 2.6]) {
-    for (const z of [PIPE - 0.24, PIPE + 0.24]) L.trimBox([x - 0.07, CANAL.floor, z - 0.05], [x + 0.07, 0.3, z + 0.05], { ...PLANK, tint: 0.4 });
-    L.trimBox([x - 0.05, -1.6, PIPE - 0.24], [x + 0.05, -1.48, PIPE + 0.24], { ...PLANK, tint: 0.4 });
-  }
-  for (const [a, b] of [[x0 - 1.7, x0 - 0.7], [x1 + 0.7, x1 + 1.7]]) L.box([a, 0, PIPE - 0.55], [b, 1.1, PIPE + 0.55], { ...ASHLAR, tint: 0.85 });
-
   // The old wall. Before the town grew out to the canal's far bank its wall ran here,
   // and this is the stretch that is left: from the foundry, which was built against it,
   // across both quays and the water to the houses of the east row, which were built

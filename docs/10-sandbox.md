@@ -81,7 +81,7 @@ Each is a place where a harder move pays, with an easier way beside it.
 | West tower | same | the belfry windows at 26 m, then a jump down onto the plaza roofs |
 | Market booths | climb one | run the line of four, a jump on each landing |
 | Market hall roof | run over it | from the ridge, run down the east slope, slide, jump from the lip: 15 m/s and a 13 m jump onto the roofs across the square |
-| Canal | bridges, water stairs | the wall run across on the old wall; a jump from a barge and a slide under its grate (3 m clear); a slide jump clear across; the pipe |
+| Canal | bridges, water stairs | the wall run across on the old wall; a jump from a barge and a slide under its grate (3 m clear); a slide jump clear across |
 | Foundry flue | out at the roof door (10 m) | on to the rim at 24 m |
 | Drying ground | walk between the rails | run the rails, or slide under them |
 | Wall walk | walk it | a lap at speed |
@@ -128,7 +128,6 @@ The first build of the city had layout and routes and little else: tiled stone b
 | North lane | The cloister's kitchen garden along the north range: six beds edged with boards, a step high; bean poles; water butts |
 | Cloister Street | Stone benches against the refectory, either side of its door |
 | Churchyard and chapel | The path goes round the chapel to its door and out by the east gate; a bellcote on the gable over the door, a cross on the other |
-| Canal | What crossed it as an iron pipe is a timber launder on trestles, carrying the conduit's water from its stone head to a trough: the same top to run along |
 | Sheds | Slate roofs |
 | Under the wall's arches | Every eighth bay holds split wood where there was a walled-up doorway: six of those are left, not twelve |
 | Brick faces | The store has a plinth, piers and tie-beam plates. The foundry's front has a plinth, piers, a stone course and a stone head over its doors. The stack has bays up its foot and stone courses |

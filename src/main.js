@@ -25,7 +25,7 @@ import { settings, changeLookSpeed, toggleInvert } from './settings.js';
 const canvas = document.getElementById('view');
 const gate = document.getElementById('gate');
 const enterLine = document.querySelector('#gate .enter');
-const speedReadout = document.getElementById('speed');
+const speedReadout = document.getElementById('speed'), placeReadout = document.getElementById('place');
 const retro = new RetroRenderer(canvas);
 const textures = createTextures();
 
@@ -254,6 +254,7 @@ function frame(now) {
   if (readoutAge > 0.1) {
     readoutAge = 0;
     speedReadout.textContent = player.speed.toFixed(1);
+    placeReadout.textContent = `x ${Math.round(player.x)}  y ${Math.round(player.y)}  z ${Math.round(player.z)}`;
   }
   streak(player.body.vx, player.body.vy, player.body.vz);
   retro.render([[scene, camera], [sword.scene, sword.camera]]);

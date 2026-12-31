@@ -651,6 +651,16 @@ section(() => {
   world.trace(x, -3.4, z, x, 6, z, 0.05, 0.05, 0.05, probe);
   const clear = -3.4 + 9.4 * probe.fraction + 0.05 + 3.5;
   check('the way under the old wall is 3 m clear above the canal bed', clear > 2.95, `${f(clear)} m`);
+  // The canal is a run in itself, along the bed, the quay walls and the quays. What
+  // reaches from one quay to the other is a thing in the way of all three, so there are
+  // three of them and no more: the two bridges and the old wall.
+  const x0 = canalFrame.x(56), x1 = canalFrame.x(66), crossings = [-26, -72].map((p) => [canalFrame.z(p), canalFrame.z(p + 4)]);
+  crossings.push([canalFrame.z(-40) - 1.1, canalFrame.z(-40) + 1.1]);
+  const across = level.brushes.filter((b) => b.min[0] <= x0 + 0.1 && b.max[0] >= x1 - 0.1 && b.max[1] > -1
+    && b.max[2] > canalFrame.z(-100) + 0.1 && b.min[2] < canalFrame.z(-2) - 0.1);
+  const stray = across.filter((b) => !crossings.some(([a, c]) => b.min[2] >= a - 0.05 && b.max[2] <= c + 0.05));
+  check('nothing reaches across the canal but its two bridges and the old wall', across.length >= 9 && stray.length === 0,
+    `${across.length} solids across, ${stray.length} elsewhere${stray.length ? ` (z ${f(stray[0].min[2])})` : ''}`);
 });
 
 section(() => {

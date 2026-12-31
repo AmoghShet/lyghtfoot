@@ -18,7 +18,7 @@ The look came from a reference clip of a retro first-person gothic game and was 
 ## The player's view
 
 - A longsword held diagonally across the view at all times.
-- No interface during play except a small speed readout.
+- No interface during play except a small readout of speed and position.
 - Camera feedback instead of interface: a footfall dip, a lean when wall-running, a dip on landing, a slight tip when pulling up.
 
 ## Rules for new art
