@@ -48,7 +48,7 @@ function canal(L) {
 
   // What is along the canal's edge, as plan z: two bridges, the old wall, the pipe, and
   // four flights of water stairs. The coping and the mooring posts give way to them.
-  const BRIDGES = [-26, -72], WALL = -40, PIPE = -80;
+  const BRIDGES = [-26, -72], WALL = -40, PIPE = -80, GRATE = { top: 0.3, foot: -0.5 };
   const STAIRS = [[x0, -18], [x0, -88], [x1 - 1.2, -64], [x1 - 1.2, -10]];   // [x of the flight, z of its head]
   const broken = [...BRIDGES.map((z) => [z, z + 4]), [WALL - 0.75, WALL + 0.75]];
   const clear = (side) => [...broken, ...STAIRS.filter(([x]) => (x === x0) === (side < 0)).map(([, z]) => [z - 0.15, z + 0.95])].sort((p, q) => p[0] - q[0]);
@@ -95,9 +95,12 @@ function canal(L) {
   const old = { tex: 'ashlarHoles', tile: 4, tint: 0.66, faces: { top: { ...SLAB, tint: 0.8 } } };
   const wallWest = canalFrame.xBack(foundryFrame.x(FOUNDRY.x1)) - 0.3, wallEast = canalFrame.xBack(east.x(69)) + 0.6;
   wall(L, { axis: 'x', at: WALL, from: wallWest, to: wallEast, y0: 0, y1: 9, thick: 1.5, style: old,
-    openings: [{ at: x0 - 2.5, w: 4, y0: 0, y1: 4.2, arch: true }, { at: x1 + 1.75, w: 2.5, y0: 0, y1: 3.6, arch: true }] });
+    openings: [{ at: x0 - 2.5, w: 4, y0: 0, y1: 4.2, arch: true }, { at: x1 + 1.75, w: 2.5, y0: 0, y1: 3.6, arch: true },
+      { at: (x0 + x1) / 2, w: x1 - x0, y0: 0, y1: GRATE.top }] });
+  // The grate hangs from a little way up inside the wall to half a metre below the quay:
+  // the way under it is 3 m, enough to jump from a barge's deck and slide through.
   for (let x = x0; x < x1 - 1e-6; x += (x1 - x0) / 7) {
-    L.box([x, -1.4, WALL - 0.07], [x + (x1 - x0) / 7, 0, WALL + 0.07], { tex: 'ironGate', fit: true, tint: 0.8 });
+    L.box([x, GRATE.foot, WALL - 0.07], [x + (x1 - x0) / 7, GRATE.top, WALL + 0.07], { tex: 'ironGate', fit: true, tint: 0.8 });
   }
   for (const out of [-1, 1]) {
     const zf = WALL + out * 0.75;

@@ -643,6 +643,16 @@ section(() => {
 });
 
 section(() => {
+  // The old wall across the canal: its water gate's grate hangs clear of the way under.
+  // From the bed to whatever is overhead, in the middle of the canal, is 3 m, which is
+  // what it was before the grate was hung there.
+  const probe = newTrace(), x = (canalFrame.x(56) + canalFrame.x(66)) / 2, z = canalFrame.z(-40);
+  world.trace(x, -3.4, z, x, 6, z, 0.05, 0.05, 0.05, probe);
+  const clear = -3.4 + 9.4 * probe.fraction + 0.05 + 3.5;
+  check('the way under the old wall is 3 m clear above the canal bed', clear > 2.95, `${f(clear)} m`);
+});
+
+section(() => {
   // What the sword breaks besides doors: anything loose and made of wood or cloth. A
   // bench in a runner's way is vaulted, which costs a moment; cut down in time, it costs
   // nothing.
