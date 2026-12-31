@@ -124,6 +124,11 @@ The first build of the city had layout and routes and little else: tiled stone b
 | Foundry and yard | A bell mould on the casting floor and a finished bell on a sledge; flues up through the roof; bellows; pig iron; sand moulds; quench trough; brick piers; tool racks, anvils, bench, barrels, coal bin, chains; carts, crane rope and hook |
 | The yard itself | Against the foundry's front: pig iron, a quench trough, a finished bell on its sledge, split wood. Coal in bunkers (boards across the heaps' ends). A drain from the doors to the canal. Slag tipped against the old wall. Crates in stacks, timber on bearers. Goods landed at the crane. A horse trough inside the gate. A 1.2 m wall on Back Lane with a cart gate between piers: low enough to vault. The middle is left to the carts |
 | The green | The old burial ground: a low wall and gate on the lane, the cross on a paved square, grave slabs level with the grass near the choir, two chest tombs |
+| Drying ground | The laundresses' ground: a stone trough and pump against the cloister, tubs, baskets, nine of the fifteen rails hung |
+| North lane | The cloister's kitchen garden along the north range: six beds edged with boards, a step high; bean poles; water butts |
+| Cloister Street | Stone benches against the refectory, either side of its door |
+| Churchyard and chapel | The path goes round the chapel to its door and out by the east gate; a bellcote on the gable over the door, a cross on the other |
+| Under the wall's arches | Every eighth bay holds split wood where there was a walled-up doorway: six of those are left, not twelve |
 | Brick faces | The store has a plinth, piers and tie-beam plates. The foundry's front has a plinth, piers, a stone course and a stone head over its doors. The stack has bays up its foot and stone courses |
 | Store | Shelving down the walls, tie beams and posts, a weighing table, sack piles, barrels, crates on the loft, hoist rope |
 | Canal | Barges with cabins and cargo, mooring posts |

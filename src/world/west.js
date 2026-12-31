@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, BASKET, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
 import { WELL } from './under.js';
@@ -273,6 +273,38 @@ function cloister(L, rng) {
       for (const zp of [z + 0.2, z + 6.3]) L.trimBox([x - 0.07, 0, zp - 0.07], [x + 0.07, 1.3, zp + 0.07], { ...PLANK, tint: 0.5 });
     }
   }
+  // It is the laundresses' ground, and has what they work with: a stone trough and its
+  // pump against the cloister's wall, tubs, baskets by the rails, and more of the rails
+  // hung. Everything stands in the gaps between the rails or off their lines, low enough
+  // to run over.
+  const water = { tex: 'flat', tile: 1, tint: [0.1, 0.13, 0.14] };
+  for (const [x, z] of [[-66, -96], [-63.8, -69], [-66, -60], [-68.2, -78], [-63.8, -60]]) washing(L, [x, z], [x, z + 6.5], 1.3);
+  L.box([-63.2, 0, -80.4], [-62.42, 0.6, -78.1], { ...ASHLAR, tint: 0.92, faces: { top: water } });
+  L.box([-62.72, 0, -77.95], [-62.5, 1.5, -77.73], IRONWORK);
+  L.trimBox([-63.2, 1.2, -77.88], [-62.72, 1.27, -77.8], IRONWORK);
+  for (const [x, z] of [[-65, -88.3], [-67.1, -79.2], [-64.9, -70.3], [-67, -61.3]]) {
+    L.place(x, z, () => octagon(L, [x, z], 0.45, 0, 0.5, { tex: 'barrelSide', fit: true, faces: { top: water } }));
+  }
+  for (const [x, z] of [[-67.5, -88.6], [-65.2, -79.6], [-63.2, -88.9], [-67.6, -70.2], [-64.6, -61.6]]) {
+    L.place(x, z, () => L.box([x - 0.3, 0, z - 0.22], [x + 0.3, 0.34, z + 0.22], { ...BASKET, tint: 0.9 }));
+  }
+  // The kitchen garden, along the north range in the lane under the city wall: beds
+  // edged with boards, a step high, so the lane's whole width is still there to run. In
+  // the city's own metres: the range's north face is at z -135.05.
+  L.native(() => {
+    const beds = [[0.42, 0.5, 0.34], [0.5, 0.42, 0.3], [0.36, 0.46, 0.3]];
+    [-73.5, -64.5, -55.5, -46.5, -37.5, -28.5].forEach((x, i) => {
+      L.box([x - 3.3, 0, -137.7], [x + 3.3, 0.3, -135.5], { ...DARK_BOARD, faces: { top: { tex: 'earth', tile: 2, tint: beds[i % 3] } } });
+      if (i % 3 === 1) for (let k = 0; k < 6; k++) L.trimBox([x - 2.6 + k * 1.04 - 0.025, 0.3, -136.63], [x - 2.6 + k * 1.04 + 0.025, 2, -136.57], { ...PLANK, tint: 0.5 });
+    });
+    barrel(L, -69, -135.6, 0);
+    barrel(L, -42, -135.6, 0);
+    L.box([-51.6, 0, -135.5], [-50.4, 0.34, -135.1], { ...BASKET, tint: 0.85 });
+  });
+  // Cloister Street: stone benches against the refectory, either side of its door, where
+  // the poor wait for the dole.
+  const { z1 } = REFECTORY;
+  for (const [xa, xb] of [[-51.4, -44.5], [-41.5, -35.2]]) L.box([xa, 0, z1], [xb, 0.46, z1 + 0.45], { ...ASHLAR, tint: 0.9, faces: { top: { ...SLAB, tint: 0.8 } } });
 }
 
 function refectory(L) {

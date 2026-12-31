@@ -507,7 +507,12 @@ function graveyard(L, rng) {
   paving(L, 'grass', [x0, south], [arm.x1, arm.south], 2, GRASS);
   // Paths: from the cathedral lane to the chapel, from the south gate to its door, and
   // up the arm from the gate at its foot.
-  const paths = [[x0, lane - 2, chapel.min[0] - 0.2, lane + 2], [door - 1.25, chapel.max[2] + 0.2, door + 1.25, south], [25.3, lane + 2, 27.7, arm.south]];
+  // The path goes on round the chapel to its door, and out by the east gate.
+  const by = chapel.max[2] + 0.4, wide = 2.2;
+  const paths = [[x0, lane - 2, chapel.min[0] - 0.2, lane + 2], [door - 1.25, chapel.max[2] + 0.2, door + 1.25, south], [25.3, lane + 2, 27.7, arm.south],
+    [chapel.min[0] - 0.2 - wide, lane + 2, chapel.min[0] - 0.2, by + wide], [chapel.min[0] - 0.2, by, door - 1.25, by + wide],
+    [door + 1.25, by, chapel.max[0] + 0.2 + wide, by + wide], [chapel.max[0] + 0.2, lane + 1.5, chapel.max[0] + 0.2 + wide, by],
+    [chapel.max[0] + 0.2, lane - 1.5, x1, lane + 1.5]];
   for (const [a, c, b, d] of paths) paving(L, 'slab', [a, c], [b, d], 3, 0.7, 0.03);
   // A low wall with railings on the sides that face the lanes, with gates at the paths.
   const stone = { ...ASHLAR, tint: 0.9 };
@@ -581,6 +586,15 @@ function chapel(L) {
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { west: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...stone, faces: { east: ASHLAR, top: null } }, openings: lancet([-81, -75]) });
   L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.25, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: ASHLAR, south: ASHLAR } });
+  // A bellcote on the gable over the door, its bell in the opening; a cross on the other.
+  const ridge = eave + 3.25, bronze = { tex: 'flat', tile: 1, tint: [0.3, 0.28, 0.18] };
+  // (It stands a little proud of the gable, so that its face and the gable's are not one plane.)
+  L.box([40.55, ridge - 0.6, z1 - 0.7], [41.45, ridge + 1.5, z1 + 0.04], { ...ASHLAR, tint: 0.95 });
+  L.pyramid([41, z1 - 0.33], 0.45, ridge + 1.5, 0.75, SLATE);
+  L.trimBox([40.8, ridge + 0.3, z1 + 0.04], [41.2, ridge + 1.1, z1 + 0.06], SOOT);
+  L.trimBox([40.9, ridge + 0.5, z1 + 0.06], [41.1, ridge + 0.85, z1 + 0.1], bronze);
+  L.trimBox([40.94, ridge, z0 + 0.1], [41.06, ridge + 1.3, z0 + 0.22], { ...ASHLAR, tint: 1.05 });
+  L.trimBox([40.7, ridge + 0.75, z0 + 0.1], [41.3, ridge + 0.87, z0 + 0.22], { ...ASHLAR, tint: 1.05 });
   // The stair along the north wall goes down to the tunnel from the crypt (crypt.js).
   paving(L, 'slab', [x0 + t, -81.5], [x1 - t, z1 - t], 3, 0.6, 0.035);
   paving(L, 'slab', [x0 + t, z0 + t], [38, -81.5], 3, 0.6, 0.035);
