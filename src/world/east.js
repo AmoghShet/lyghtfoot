@@ -441,7 +441,12 @@ function store(L) {
   wall(L, { axis: 'z', at: x0 + t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { west: BRICK, top: null } } });
   wall(L, { axis: 'z', at: x1 - t / 2, from: z0 + t, to: z1 - t, y0: 0, y1: eave, thick: t, style: { ...brick, faces: { east: BRICK, top: null } },
     openings: [{ at: -7, w: 1.4, y0: 3.7, y1: 5.3 }] });
-  L.gable({ x0, x1, z0, z1, y0: eave, ridge: eave + 3.9, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
+  // The roof stands on the inside of the walls: the wall's own top is a flat stone gutter
+  // at each eave, with nothing hanging over the wall below. It is the edge to pull up
+  // onto, and it looks like one.
+  L.gable({ x0, x1, z0: z0 + t, z1: z1 - t, y0: eave, ridge: eave + 3.9 * (1 - (2 * t) / (z1 - z0)), axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BRICK, west: BRICK } });
+  for (const [za, zb] of [[z0, z0 + t], [z1 - t, z1]]) L.box([x0, eave - 0.02, za], [x1, eave, zb], { ...ASHLAR, tint: 0.95, faces: { bottom: null } });
+  for (const [za, zb] of [[z0 - 0.05, z0], [z1, z1 + 0.05]]) L.trimBox([x0, eave - 0.3, za], [x1, eave, zb], { ...ASHLAR, tint: 1.08 });
   paving(L, 'plank', [x0 + t, z0 + t], [x1 - t, z1 - t], 2, 0.55);
   // Outside, as a brick store is built: a plinth, piers, and an iron plate where each
   // tie beam comes through the wall. All of it clear of the doors and windows.

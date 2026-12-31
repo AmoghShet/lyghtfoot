@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, BASKET, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
+import { wall, slab, stairs, slopePlanes, valley, shed, scaffold, octagon, post, brace, LAMP_LIGHT, LAMP_HALO, paving, crate, lampPost, brazier, wallLantern, picture, lay, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, BASKET, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT } from './kit.js';
 import { west, draw as inQuarter, grown, GROWTH } from './plan.js';
 import { house, houses, oriel } from './houses.js';
 import { ledge } from './relief.js';
@@ -141,6 +141,37 @@ function marketHall(L) {
     L.gable({ x0, x1, z0: za, z1: zb, y0: eave, ridge, axis: 'z' }, { ...PLANK, tint: 0.6 });
   }
   for (let z = z0 + 5.25; z < z1 - 1; z += 4.75) L.box([x0 + 1, 5, z - 0.25], [x1 - 1, 5.5, z + 0.25], plate);
+  // The frame, as a market hall's is: a base and a cap to every pillar, a brace from each
+  // pillar up to the plate on either side, a king post and struts on every tie beam, a
+  // purlin under each slope, and lanterns hung from two of the beams. Fine timber and
+  // mouldings, drawn only: nothing of it is in the way of a run between the tables.
+  const timber = { ...PLANK, tint: 0.48 }, under = (x) => (x < xm ? eave + ((ridge - eave) * (x - x0)) / (xm - x0) : eave + ((ridge - eave) * (x1 - 2.5 - x)) / (x1 - 2.5 - xm)) - 0.42;
+  const pillars = [...[x0, x1 - 1].flatMap((x) => [0, 1, 2, 3, 4].map((i) => [x, z0 + i * 4.75])), [xm - 0.5, z0], [xm - 0.5, z1 - 1]];
+  for (const [x, z] of pillars) {
+    L.trimBox([x - 0.05, 0, z - 0.05], [x + 1.05, 0.45, z + 1.05], { ...ASHLAR, tint: 0.78 });
+    L.trimBox([x - 0.05, 4.68, z - 0.05], [x + 1.05, 5, z + 1.05], { ...ASHLAR, tint: 1.1 });
+  }
+  for (const x of [x0, x1 - 1]) {
+    for (let i = 0; i < 5; i++) {
+      const z = z0 + i * 4.75;
+      if (i > 0) brace(L, [x + 0.5, 3.5, z], [x + 0.5, 5, z - 1.4], timber);
+      if (i < 4) brace(L, [x + 0.5, 3.5, z + 1], [x + 0.5, 5, z + 2.4], timber);
+    }
+  }
+  for (let z = z0 + 5.25, i = 0; z < z1 - 1; z += 4.75, i++) {
+    post(L, xm, z, 5.5, ridge - 0.5, timber);
+    brace(L, [xm, 6.1, z], [xm - 2.6, under(xm - 2.6), z], timber);
+    brace(L, [xm, 6.1, z], [xm + 2, under(xm + 2), z], timber);
+    brace(L, [x0 + 1, 3.9, z], [x0 + 2.4, 5, z], timber);
+    brace(L, [x1 - 1, 3.9, z], [x1 - 2.4, 5, z], timber);
+    if (i % 2 === 0) {
+      L.trimBox([xm + 1.5 - 0.02, 4.2, z - 0.02], [xm + 1.5 + 0.02, 5, z + 0.02], IRONWORK);
+      L.trimBox([xm + 1.5 - 0.16, 3.7, z - 0.16], [xm + 1.5 + 0.16, 4.2, z + 0.16], { tex: 'lampGlass', fit: true });
+      L.lamp(xm + 1.5, 3.95, z, 9, LAMP_LIGHT);
+      L.halo(xm + 1.5, 3.95, z, 2, LAMP_HALO);
+    }
+  }
+  for (const x of [(x0 + xm) / 2, (xm + x1 - 2.5) / 2]) L.trimBox([x - 0.1, under(x) - 0.26, z0 + 0.4], [x + 0.1, under(x) - 0.06, z1 - 0.4], timber);
 
   // The market itself, and it is a full one. Under the hall: four rows of trestle
   // tables, two and two back to back, with a wide aisle up the middle, narrower ones

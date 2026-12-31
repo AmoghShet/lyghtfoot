@@ -31,6 +31,19 @@ Rules added while building the sandbox:
 - **Nothing loose floats.** A barrel, a crate or a sack stands on the ground or squarely on what is under it; a pipe or a beam ends in something.
 - **A fault is fixed as a kind, not as a case.** When one is found, the whole map is swept for the same thing and a check is added so it cannot come back.
 
+### Relief
+
+A wall is part of what is played with, so what stands out from it is real or is not drawn as standing out. `src/world/relief.js` holds the rule and the numbers.
+
+- **A ledge is real.** A house front draws a string course at the head of its ground storey. Where a front has a ledge, that course is built: 0.6 m deep (a pull-up needs half a metre to stand on), its top at 3.75 m, 0.5 m thick.
+- **Why half a metre thick.** A ledge is caught by its face. A jump from the street brings the head level with a course that deep and no higher: a thin slab at 3.75 m is never caught, this one is, at a run from about 3 to 5 m out, standing from about a metre out.
+- **What a ledge takes away.** The wall under a ledge cannot be run up, and a ledge straight overhead cannot be pulled up onto. So no ledge is built close over another, and a way up a wall goes from side to side: along a ledge into the flank of something taller.
+- **How much, by what the place is for.** A way narrower than 5.5 m is a kick lane and a side-to-side wall run: its walls stay flat. A front on a wider way may have a ledge, and about six in ten do, unless the house's own entry says which faces have one. A great blank wall with open ground before it and nothing run along it gets the most (the cathedral's north end). Never the same amount everywhere.
+- **Clear of what is there.** A ledge gives way to a lantern, an oriel, a shed, a neighbour: it is built only along the stretches where nothing stands in its place.
+- **A shape made for play shows its cause.** A wall that is low so that it can be run along is a broken wall, with broken courses. A roof edge that is pulled up onto has a stone gutter.
+- **Small things break.** Whatever is small, loose and of wood, wicker or cloth can be cut down or slid through. Stone and iron stay.
+- **A passage and an inside show how they are made.** Arches, imposts, joists, braces: structure before furniture.
+
 ## The first slice
 
 A small test level, about 30 m by 90 m:

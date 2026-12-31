@@ -1,5 +1,5 @@
 import { turnedBoxPlanes } from '../brush.js';
-import { span, wall, carve, ASHLAR, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
+import { span, wall, carve, wallLantern, ASHLAR, BRICK, SLATE, PLANK, IRONWORK, SOOT, BLACK, EMBER_LIGHT, lampPost, brazier, crate } from './kit.js';
 import { PORTER, PORTER_LINING } from './porter.js';
 import { front } from './houses.js';
 import { mulberry32 } from '../rng.js';
@@ -60,6 +60,37 @@ function timberHouse(L, rng, side, zA, zB, floors) {
   });
 }
 
+// A way through a block is built as one: three arches carry the floor above, their
+// haunches coming down the side walls to above the head of anyone running along them,
+// with joists between; a walled-up doorway in one wall, a slit in the other, a lantern.
+// Nothing stands on its floor.
+function passage(L, x0, x1, z0, z1) {
+  const SPRING = 4.1, REACH = 1.1, slope = (PASSAGE_H - SPRING) / REACH, len = Math.hypot(1, slope);
+  const mid = (x0 + x1) / 2, stone = { ...ASHLAR, tint: 0.9 }, joist = { ...PLANK, tint: 0.42 };
+  const ribs = [[x0, x0 + 0.5], [mid - 0.25, mid + 0.25], [x1 - 0.5, x1]];
+  for (const [xa, xb] of ribs) {
+    for (const [at, inward] of [[z0, 1], [z1, -1]]) {
+      const n = [0, -1 / len, (inward * slope) / len];
+      L.solid([{ n, d: n[1] * SPRING + n[2] * at }, { n: [0, 1, 0], d: PASSAGE_H }, { n: [1, 0, 0], d: xb }, { n: [-1, 0, 0], d: -xa },
+        { n: [0, 0, -inward], d: -inward * at }], stone);
+      // The impost the arch springs from, and the pier under it: drawn only, a hand's width proud.
+      L.trimBox([xa, SPRING - 0.2, Math.min(at, at + inward * 0.14)], [xb, SPRING, Math.max(at, at + inward * 0.14)], { ...ASHLAR, tint: 1.08 });
+      L.trimBox([xa + 0.06, 0, Math.min(at, at + inward * 0.07)], [xb - 0.06, SPRING - 0.2, Math.max(at, at + inward * 0.07)], stone);
+    }
+  }
+  for (const [from, to] of [[ribs[0][1], ribs[1][0]], [ribs[1][1], ribs[2][0]]]) {
+    for (let i = 1; i <= 2; i++) {
+      const x = from + ((to - from) * i) / 3;
+      L.box([x - 0.1, PASSAGE_H - 0.22, z0], [x + 0.1, PASSAGE_H, z1], joist);
+    }
+  }
+  // The middle two metres of a bay's picture, between two arches.
+  const panel = (tex, at, out, c) => L.quad(tex, [c - out, 0, at], [c + out, 0, at], [c + out, 4, at], [c - out, 4, at], [0.25, 0, 0.75, 1], 0.7);
+  panel('stoneBricked', z0 + 0.02, 1, (ribs[0][1] + ribs[1][0]) / 2);
+  panel('stoneSlitG', z1 - 0.02, -1, (ribs[1][1] + ribs[2][0]) / 2);
+  wallLantern(L, (ribs[1][1] + ribs[2][0]) / 2, 3, z0, 0, 1, { radius: 6 });
+}
+
 // A run of 4 m bays along one side of the plaza; bay k spans z = 4-4k down to 4-4(k+1).
 // Below the ledge the wall is broken up by buttresses; above it the wall is flat.
 // `passages` lists bays that are open at street level, right through the block.
@@ -75,6 +106,7 @@ function gothicBlock(L, side, k0, k1, height, { glass = [], passages = [], alley
     const onAlley = (alley === 'north' && k === k1) || (alley === 'south' && k === k0);
     if (passages.includes(k)) {
       L.box([x0, PASSAGE_H, z0], [x1, LEDGE_Y, z1], { ...ASHLAR, faces: { top: null, bottom: SOOT } });
+      passage(L, x0, x1, z0, z1);
     } else {
       L.box([x0, 0, z0], [x1, LEDGE_Y, z1], {
         ...ASHLAR,

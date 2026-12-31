@@ -91,6 +91,22 @@ Two things learned from the scripted players that a person will have to find out
 - Sprinting over a ridge throws you clear of the slope beyond, and no speed is gained. Run down from the ridge, then slide.
 - Carrying on up a shaft from a doorway needs a run-up through the doorway, to reach the far wall while still rising.
 
+## Relief (31 December 2026)
+
+Asked for after a walk through the city with coordinates: the expanded quarters were boxes with pictures on them. The rules are in `docs/04-level-design.md`; this is where they were applied.
+
+| Where (x, z) | What is built out | What it gives |
+|---|---|---|
+| House fronts on ways wider than 5.5 m, about six in ten | A ledge at 3.75 m, 0.6 m deep | A line above the street, a perch, a launch; reached at a run, or from a shop's lean-to roof or a door's steps |
+| Back Lane west (-21, -60) | Ledges on the stone and the dark house, none on the brick one between | The lane's west side at two heights |
+| Drying ground (-84, -100) | Ledges on the wall row; on the cloister's west range in two stretches, the wall between left to run up | Lines over the washing rails |
+| Narrow lane (-87, -55) and the east quay (86, -70) | Nothing: left flat | Kicks from wall to wall, wall runs side to side |
+| Cathedral's north end (0, -97) | Buttresses of two heights with feet, ledges, a gallery under the rose, piers, corner turrets | Six pulls from the green to the roof's shoulder at 17 m, on either side of the rose |
+| Store (55, -19) | The roof stands on the inside of the walls; the wall top is a stone gutter | A flat edge to pull up onto, with nothing overhanging the run-up |
+| Old wall's low stretch (65, -55) | Broken courses, 2.1 to 3.3 m, rising to the tall wall's broken end | The same run along its top; it reads as pulled down, not cut level |
+| Passages through the plaza blocks (11, -6), (11, -34), (-11, -18) | Three arches with imposts and piers, joists, a lantern, a walled-up door | The same clear floor; a made place |
+| Market hall (-52, -34) | Bases and caps to the pillars, braces, king posts, purlins, hung lanterns | Nothing in the way; a framed roof overhead |
+
 ## Dressing
 
 The first build of the city had layout and routes and little else: tiled stone boxes, flat-topped openings, empty rooms. It did not look like the same world as the first slice. This section records what a finished space needs, and what the city now has.
