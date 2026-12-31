@@ -93,9 +93,17 @@ function canal(L) {
   // short of the foundry's stair, so its top is still reached from the roofs and no
   // other way.
   const wallWest = x0 - 6, wallEast = canalFrame.xBack(east.x(69)) + 0.6, stub = canalFrame.xBack(foundryFrame.x(FOUNDRY.x1)) - 0.3;
-  L.box([stub, 0, WALL - 0.75], [wallWest, 2.4, WALL + 0.75], { tex: 'ashlarHoles', tile: 4, tint: 0.66, faces: { top: { ...SLAB, tint: 0.7 } } });
-  // The broken end: courses left jutting, drawn only.
-  for (const [y, out] of [[2.4, 0.5], [4.2, 0.28], [6, 0.42], [7.6, 0.2]]) {
+  // It was not taken down level. Its upper courses are broken off at a different height
+  // every few stones and on one face more than the other, a step at a time, rising
+  // toward the tall wall's broken end: a top to run along all the same.
+  const ruin = { tex: 'ashlarHoles', tile: 4, tint: 0.66 }, brokenTop = { ...SLAB, tint: 0.7 };
+  L.box([stub, 0, WALL - 0.75], [wallWest, 2.1, WALL + 0.75], { ...ruin, faces: { top: brokenTop } });
+  for (const [a, b, y0, y1, z0, z1] of [[0, 1.3, 2.1, 2.4, -0.75, 0.75], [0.3, 1, 2.4, 2.7, -0.75, 0], [2.3, 3.6, 2.1, 2.4, -0.75, 0.75], [2.6, 3.2, 2.4, 2.7, 0, 0.75],
+    [3.6, 5.9, 2.1, 2.7, -0.75, 0.75], [4.7, 5.9, 2.7, 3, -0.75, 0.75], [5.2, 5.9, 3, 3.3, 0, 0.75]]) {
+    L.box([stub + a, y0, WALL + z0], [stub + b, y1, WALL + z1], { ...ruin, faces: { top: brokenTop, bottom: null } });
+  }
+  // The broken end above that: courses left jutting, drawn only.
+  for (const [y, out] of [[4.2, 0.28], [6, 0.42], [7.6, 0.2]]) {
     L.trimBox([wallWest - out, y, WALL - 0.7], [wallWest, y + 0.9, WALL + 0.7], { tex: 'ashlarHoles', tile: 4, tint: 0.6 });
   }
   wall(L, { axis: 'x', at: WALL, from: wallWest, to: wallEast, y0: 0, y1: 9, thick: 1.5, style: old,
@@ -388,8 +396,10 @@ function yardWorks(L) {
   L.box([54.2, 0, -48.7], [56.8, 0.3, -46.3], DARK_BOARD);
   octagon(L, [55.5, -47.5], 1.05, 0.3, 2.05, { tex: 'bell', fit: true, faces: { top: bronze } });
   octagon(L, [55.5, -47.5], 0.42, 2.05, 2.4, bronze);
-  for (const x of [57.6, 61.6]) L.trimBox([x - 0.07, 0, -49.9], [x + 0.07, 1.6, -49.76], DARK_BOARD);
-  L.box([57.67, 0, -49.95], [61.53, 1.3, -49.1], { ...PLANK, tint: 0.42, faces: { top: { ...PLANK, tint: 0.5 } } });
+  L.breakable('wood', () => {
+    for (const x of [57.6, 61.6]) L.trimBox([x - 0.07, 0, -49.9], [x + 0.07, 1.6, -49.76], DARK_BOARD);
+    L.box([57.67, 0, -49.95], [61.53, 1.3, -49.1], { ...PLANK, tint: 0.42, faces: { top: { ...PLANK, tint: 0.5 } } });
+  });
   // The drain: from the doors to the middle of the yard, and along it to the canal.
   paving(L, 'slab', [50.2, -49.9], [51, -36.9], 3, 0.6, 0.024);
   paving(L, 'slab', [50.2, -36.9], [73.7, -36.1], 3, 0.6, 0.024);

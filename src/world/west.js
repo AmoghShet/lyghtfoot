@@ -283,10 +283,10 @@ function cloister(L, rng) {
   L.box([-62.72, 0, -77.95], [-62.5, 1.5, -77.73], IRONWORK);
   L.trimBox([-63.2, 1.2, -77.88], [-62.72, 1.27, -77.8], IRONWORK);
   for (const [x, z] of [[-65, -88.3], [-67.1, -79.2], [-64.9, -70.3], [-67, -61.3]]) {
-    L.place(x, z, () => octagon(L, [x, z], 0.45, 0, 0.5, { tex: 'barrelSide', fit: true, faces: { top: water } }));
+    L.place(x, z, () => L.breakable('wood', () => octagon(L, [x, z], 0.45, 0, 0.5, { tex: 'barrelSide', fit: true, faces: { top: water } })));
   }
   for (const [x, z] of [[-67.5, -88.6], [-65.2, -79.6], [-63.2, -88.9], [-67.6, -70.2], [-64.6, -61.6]]) {
-    L.place(x, z, () => L.box([x - 0.3, 0, z - 0.22], [x + 0.3, 0.34, z + 0.22], { ...BASKET, tint: 0.9 }));
+    L.place(x, z, () => L.breakable('wood', () => L.box([x - 0.3, 0, z - 0.22], [x + 0.3, 0.34, z + 0.22], { ...BASKET, tint: 0.9 })));
   }
   // The kitchen garden, along the north range in the lane under the city wall: beds
   // edged with boards, a step high, so the lane's whole width is still there to run. In
@@ -299,7 +299,7 @@ function cloister(L, rng) {
     });
     barrel(L, -69, -135.6, 0);
     barrel(L, -42, -135.6, 0);
-    L.box([-51.6, 0, -135.5], [-50.4, 0.34, -135.1], { ...BASKET, tint: 0.85 });
+    L.breakable('wood', () => L.box([-51.6, 0, -135.5], [-50.4, 0.34, -135.1], { ...BASKET, tint: 0.85 }));
   });
   // Cloister Street: stone benches against the refectory, either side of its door, where
   // the poor wait for the dole.

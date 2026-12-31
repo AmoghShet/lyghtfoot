@@ -669,6 +669,21 @@ section(() => {
   // nothing.
   const wood = level.breakables.filter((thing) => thing.kind === 'wood'), cloth = level.breakables.filter((thing) => thing.kind === 'cloth');
   check('benches, tables, crates, barrels, carts and booths can be broken, and sacks', wood.length > 150 && cloth.length > 10, `${wood.length} of wood, ${cloth.length} of cloth, ${level.breakables.length - wood.length - cloth.length} doors`);
+  // Whatever is small, loose and made of wood, wicker or cloth is in somebody's way, and
+  // can be cut down or slid through. What is left standing is stone or iron, or is built
+  // into something: the seats of the choir stalls and the posts under a stair's foot.
+  const breaks = new Set(level.breakables.flatMap((thing) => thing.brushes));
+  const size = (b) => [0, 1, 2].map((i) => b.max[i] - b.min[i]);
+  const builtIn = (d) => [[0.5, 0.5, 1.4], [0.6, 0.55, 0.6]].some((f) => f.every((v, i) => Math.abs(d[i] - v) < 0.01));
+  const left = level.brushes.filter((b) => {
+    if (breaks.has(b)) return false;
+    const d = size(b);
+    if (d[1] > 1.6 || Math.max(d[0], d[2]) > 4.5) return false;
+    if (['basket', 'barrelSide', 'barrelTop', 'crate', 'sack'].includes(b.tex)) return true;
+    return b.tex === 'plank' && b.min[1] < 1 && d[1] > 0.36 && Math.min(d[0], d[2]) < 1.3 && !builtIn(d);
+  });
+  check('nothing small and loose of wood, wicker or cloth is left that cannot be broken', left.length === 0,
+    left.length ? `${left.length} left, one a ${left[0].tex} at ${f(left[0].min[0])}, ${f(left[0].min[2])}` : `${level.breakables.length} things break`);
   // A bench on the green behind the cathedral, run at from the south.
   const bench = wood.find((thing) => thing.min[0] > 2 && thing.max[0] < 5 && thing.max[2] < -110 && thing.min[2] > -130 && thing.max[1] < 0.5);
   const through = (cut) => {

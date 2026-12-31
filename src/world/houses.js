@@ -54,8 +54,10 @@ function streetEdge(L, rng, tex, { axis, at, out }, c, bw) {
   const roll = rng();
   if (tex === 'stoneShop') {
     const half = bw / 2 - 0.55;
-    box(c - half, c + half, 0, 0.5, 0.72, 0.84, { ...PLANK, tint: 0.8, faces: { bottom: SOOT } });
-    for (const a of [c - half + 0.2, c + half - 0.2]) L.trimBox(...along(axis, a - 0.05, a + 0.05, Math.min(at, at + out * 0.45), Math.max(at, at + out * 0.45), 0.3, 0.72), { ...PLANK, tint: 0.5 });
+    L.breakable('wood', () => {
+      box(c - half, c + half, 0, 0.5, 0.72, 0.84, { ...PLANK, tint: 0.8, faces: { bottom: SOOT } });
+      for (const a of [c - half + 0.2, c + half - 0.2]) box(a - 0.05, a + 0.05, 0.05, 0.45, 0, 0.72, { ...PLANK, tint: 0.5 });
+    });
     const [lo, hi] = along(axis, c - half - 0.25, c + half + 0.25, Math.min(at, at + out * 1.1), Math.max(at, at + out * 1.1), 0, 1);
     L.solid(slopePlanes({ min: [lo[0], lo[2]], max: [hi[0], hi[2]], low: 2.7, high: 3.12, rises: toWall, thick: 0.1 }), SLATE);
   } else if (tex === 'stoneBricked') {

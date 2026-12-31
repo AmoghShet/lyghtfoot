@@ -147,7 +147,7 @@ function arcade(L, f, centres) {
       crate(L, x + 1, z, 1.0, 0.3);
     } else if (i % 8 === 5) {
       // Split wood, stacked against the wall for the watch's fires.
-      f.box(L, [a - 1.6, a + 1.6], [0.9, 1.75], [0, 1.2], { ...PLANK, tint: 0.42, faces: { top: { ...PLANK, tint: 0.5 } } });
+      L.breakable('wood', () => f.box(L, [a - 1.6, a + 1.6], [0.9, 1.75], [0, 1.2], { ...PLANK, tint: 0.42, faces: { top: { ...PLANK, tint: 0.5 } } }));
     } else if (i % 4 === 1) {
       // A doorway through the wall, walled up long ago.
       picture(L, 'stoneBricked', { axis: f.axis, at: f.d(1.77), c: a, y0: 0, w: 4, h: 4, out: -f.out, tint: 0.8 });
