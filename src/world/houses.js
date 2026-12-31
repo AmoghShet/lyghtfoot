@@ -75,18 +75,25 @@ function streetEdge(L, rng, tex, { axis, at, out }, c, bw) {
   }
 }
 
-function bays(L, rng, pictures, { axis, at, from, to, out }, y0, y1, width, tint, lit, edge = false) {
+// On a house that keeps no shop (a cloister's range), what would have been a shop front or
+// a yard gate is drawn as a plain bay. The dice are thrown exactly as for any other
+// house, so nothing else in the city changes with it.
+const UNSHOPPED = { stoneShop: 'stoneBayG', stoneGate: 'stoneSlitG' };
+function bays(L, rng, pictures, { axis, at, from, to, out }, y0, y1, width, tint, lit, edge = false, shops = true) {
   const count = Math.max(1, Math.round((to - from) / width)), bw = (to - from) / count;
   for (let i = 0; i < count; i++) {
     const tex = pictures[(rng() * pictures.length) | 0];
     const c = from + (i + 0.5) * bw;
-    picture(L, tex, { axis, at, c, y0, w: bw, h: y1 - y0, out, tint });
+    picture(L, shops ? tex : UNSHOPPED[tex] ?? tex, { axis, at, c, y0, w: bw, h: y1 - y0, out, tint });
     const glass = GLASS_AT[tex];
     if (glass && rng() < lit) {
       const [u0, v0, u1, v1] = glass.at;
       picture(L, glass.glow, { axis, at: at + out * 0.02, c, y0: y0 + (1 - v1) * (y1 - y0), w: (u1 - u0) * bw, h: (v1 - v0) * (y1 - y0), out });
     }
-    if (tex === 'stoneShop' && rng() < 0.75) tradeSign(L, SIGNS[(rng() * SIGNS.length) | 0], { axis, at, c: c + bw * 0.4, y: 3.4, out });
+    if (tex === 'stoneShop' && rng() < 0.75) {
+      const sign = SIGNS[(rng() * SIGNS.length) | 0];
+      if (shops) tradeSign(L, sign, { axis, at, c: c + bw * 0.4, y: 3.4, out });
+    }
     if (edge) streetEdge(L, rng, tex, { axis, at, out }, c, bw);
   }
 }
@@ -121,6 +128,7 @@ const SIDES = (x0, z0, x1, z1) => ({
 //            wall under a jetty cannot be run up, which is why sheds stand elsewhere
 //   lit      share of windows with a light behind them
 //   edge     false for a house with nothing standing at the foot of its walls
+//   shops    false for a house that keeps no shop or yard gate (a cloister's range)
 // Brick and dark stone houses with a ridge have stepped gables: stairs from eave to
 // ridge for anyone already on the roof.
 // A house is built whole at the size the plan gives it: more bays on a longer front, the
@@ -130,7 +138,7 @@ export function house(L, rng, spec) {
   L.native(() => raise(L, rng, { ...spec, min, max }));
 }
 
-function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true }) {
+function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', roof = 'flat', bare = [], jetty = [], lit = 0.22, stacks = true, edge = true, shops = true }) {
   const k = KINDS[kind];
   const eave = eaveOf(kind, storeys);
   const open = Object.keys(SIDES(0, 0, 0, 0)).filter((name) => !bare.includes(name));
@@ -141,7 +149,7 @@ function raise(L, rng, { min: [x0, z0], max: [x1, z1], storeys, kind = 'stone', 
   L.box([x0, 0, z0], [x1, lowTop, z1], { ...k.wall, faces: { ...hidden, top: !k.timber && roof === 'flat' ? SLATE : null, bottom: null } });
   const low = SIDES(x0, z0, x1, z1);
   for (const name of open) {
-    bays(L, rng, k.ground, low[name], 0, STOREY, STOREY, k.tint, lit, edge);
+    bays(L, rng, k.ground, low[name], 0, STOREY, STOREY, k.tint, lit, edge, shops);
     for (let s = 1; !k.timber && s < storeys; s++) bays(L, rng, k.upper, low[name], s * STOREY, (s + 1) * STOREY, STOREY, k.tint, lit);
   }
 

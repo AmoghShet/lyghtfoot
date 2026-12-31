@@ -81,7 +81,7 @@ Each is a place where a harder move pays, with an easier way beside it.
 | West tower | same | the belfry windows at 26 m, then a jump down onto the plaza roofs |
 | Market booths | climb one | run the line of four, a jump on each landing |
 | Market hall roof | run over it | from the ridge, run down the east slope, slide, jump from the lip: 15 m/s and a 13 m jump onto the roofs across the square |
-| Canal | bridges | the wall run across on the water gate; a slide jump clear across; the pipe |
+| Canal | bridges, water stairs | the wall run across on the old wall; a jump from a barge and a slide under its grate (3 m clear); a slide jump clear across; the pipe |
 | Foundry flue | out at the roof door (10 m) | on to the rim at 24 m |
 | Drying ground | walk between the rails | run the rails, or slide under them |
 | Wall walk | walk it | a lap at speed |

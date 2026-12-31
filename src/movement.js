@@ -119,7 +119,7 @@ export class PlayerController {
     if (this.state !== 'air') this.leanWall = null;
     this.setWish(-sin * input.forward + cos * input.strafe, -cos * input.forward - sin * input.strafe);
 
-    if (this.state === 'mantle') return this.stepMantle(dt);
+    if (this.state === 'mantle') return this.stepMantle(dt, input);
     this.updateCrouch(input);
     if (this.state === 'ground') return this.stepGround(dt, input);
     if (this.state === 'slide') return this.stepSlide(dt, input);
@@ -358,7 +358,8 @@ export class PlayerController {
       this.jump();
     } else if (this.jumpBuffer > 0 || this.kickBuffer > 0) {
       if (this.wallCoyote > 0 && this.wall) this.wallJump(this.wall);
-      else this.tryWallKick();
+      // Head on to a ledge within reach and pushing at it, the press is kept for its top.
+      else if (!this.facesLedge(input)) this.tryWallKick();
     }
     const pvx = this.vx, pvy = this.vy, pvz = this.vz;
     this.vy -= T.gravity * dt;
@@ -380,7 +381,7 @@ export class PlayerController {
     const wall = this.findWall(pvx, pvz);
     const wantsUp = wall && input.forward > T.stickHold && -(this.fx * wall.nx + this.fz * wall.nz) >= T.climbLookMin;
     if (wall && !wantsUp && this.tryWallRun(wall, pvx, pvy, pvz)) return;
-    if (input.forward > T.stickHold && this.tryMantle(T.mantleReach)) return;
+    if (input.forward > T.stickHold && this.tryMantle(T.mantleReach, undefined, undefined, true)) return;
     if (wantsUp && this.tryClimb(wall, pvy)) return;
     this.checkGround();
     if (this.grounded && this.vy <= 0.5) this.land(input);
@@ -596,25 +597,62 @@ export class PlayerController {
 
   // ---- mantle ----
 
-  // Finds a standable top within `maxRise` of the feet on the wall ahead, and starts
-  // pulling up onto it.
-  tryMantle(maxRise, dx = this.hasWish ? this.wx : this.fx, dz = this.hasWish ? this.wz : this.fz) {
-    const ahead = this.sweep(dx * 0.3, 0, dz * 0.3, this.probe);
-    if (ahead.fraction === 1 || Math.abs(ahead.ny) >= T.walkableY) return false;
+  facesLedge(input) {
+    if (input.forward <= T.stickHold) return false;
+    const dx = this.hasWish ? this.wx : this.fx, dz = this.hasWish ? this.wz : this.fz;
+    return this.findLedge(T.mantleReach, dx, dz, true)?.headOn === true;
+  }
+
+  // The ledge on the wall being pushed at: a standable top within `maxRise` of the feet.
+  // It must be within arm's length (mantleGrab) along the push. In the air, one being
+  // looked at head on and closed on at speed is found from further out (mantleCatch,
+  // square to the wall).
+  findLedge(maxRise, dx, dz, air) {
+    const far = air ? T.mantleCatch * 2 : T.mantleGrab;
+    const ahead = this.sweep(dx * far, 0, dz * far, this.probe);
+    if (ahead.fraction === 1 || Math.abs(ahead.ny) >= T.walkableY) return null;
     const nl = Math.hypot(ahead.nx, ahead.nz);
     const nx = ahead.nx / nl, nz = ahead.nz / nl;
-    if (-(dx * nx + dz * nz) < 0.5) return false;
+    const facing = -(dx * nx + dz * nz);
+    if (facing < 0.5) return null;
+    const run = far * ahead.fraction, gap = run * facing;
+    const near = run <= T.mantleGrab;
+    const headOn = air && -(this.fx * nx + this.fz * nz) >= T.mantleCatchLook;
+    if (!near && !(headOn && gap <= T.mantleCatch && -(this.vx * nx + this.vz * nz) >= T.mantleCatchSpeed)) return null;
 
     const h = this.halfY, half = T.hullHalf;
     const rise = maxRise * this.sweep(0, maxRise, 0, this.probe).fraction;
-    if (rise < T.mantleMin) return false;
+    if (rise < T.mantleMin) return null;
     const cy = this.py + h + rise;
-    const tx = this.px - nx * T.mantleDepth, tz = this.pz - nz * T.mantleDepth;
-    if (this.world.trace(this.px, cy, this.pz, tx, cy, tz, half, h, half, this.probe).fraction < 1) return false;
+    const depth = Math.max(T.mantleDepth, gap + T.mantleDepth - T.mantleGrab);
+    const tx = this.px - nx * depth, tz = this.pz - nz * depth;
+    if (this.world.trace(this.px, cy, this.pz, tx, cy, tz, half, h, half, this.probe).fraction < 1) return null;
     const down = this.world.trace(tx, cy, tz, tx, cy - rise, tz, half, h, half, this.probe);
-    if (down.fraction === 1 || down.ny < T.walkableY) return false;
-    const gain = rise * (1 - down.fraction);
-    if (gain < T.mantleMin) return false;
+    if (down.fraction === 1 || down.ny < T.walkableY) return null;
+    return { nx, nz, gap, near, headOn, tx, tz, gain: rise * (1 - down.fraction) };
+  }
+
+  // Whether the fall as it stands meets the ledge's face below its top. A fall that
+  // clears the top, or that lands on something before the face, does not; nor does a
+  // rise held against the face, which may yet carry over the top.
+  fallsShort({ nx, nz, gap, gain }) {
+    const into = -(this.vx * nx + this.vz * nz);
+    if (into <= 0) return this.vy <= 0;
+    const t = gap / into, drop = this.vy * t - 0.5 * T.gravity * t * t;
+    if (drop >= gain) return false;
+    const path = this.sweep(this.vx * t, drop, this.vz * t, this.probe);
+    return path.fraction === 1 || path.ny < T.walkableY;
+  }
+
+  // Starts pulling up onto the ledge ahead. Within arm's length it must be a vault's
+  // height or more above the feet. Head on in the air it need only be one the fall
+  // would come up short of, however little by.
+  tryMantle(maxRise, dx = this.hasWish ? this.wx : this.fx, dz = this.hasWish ? this.wz : this.fz, air = false) {
+    const ledge = this.findLedge(maxRise, dx, dz, air);
+    if (!ledge) return false;
+    const grabbed = ledge.near && ledge.gain >= T.mantleMin;
+    if (!grabbed && !(ledge.headOn && this.fallsShort(ledge))) return false;
+    const { nx, nz, tx, tz, gain } = ledge;
 
     this.mantle = {
       sx: this.px, sy: this.py, sz: this.pz,
@@ -624,6 +662,10 @@ export class PlayerController {
       gain,
       duration: T.mantleBase + gain * T.mantlePerMetre,
       exitSpeed: Math.max(T.mantleExitMin, this.bank),
+      // Head on, a jump pressed for the ledge (waiting for it, or on the way up) is made
+      // from its top.
+      headOn: ledge.headOn,
+      hop: ledge.headOn && (this.jumpBuffer > 0 || this.kickBuffer > 0),
     };
     this.state = 'mantle';
     this.vx = this.vy = this.vz = 0;
@@ -632,8 +674,9 @@ export class PlayerController {
   }
 
   // Up first, then over: both legs were swept clear when the ledge was found.
-  stepMantle(dt) {
+  stepMantle(dt, input) {
     const m = this.mantle;
+    if (input.jumpPressed && m.headOn) m.hop = true;
     m.t += dt;
     const u = clamp01(m.t / m.duration);
     const up = clamp01(u / 0.6), over = clamp01((u - 0.6) / 0.4);
@@ -645,6 +688,10 @@ export class PlayerController {
     this.vx = (forward ? this.fx : m.dx) * m.exitSpeed;
     this.vz = (forward ? this.fz : m.dz) * m.exitSpeed;
     this.vy = 0;
+    if (m.hop) {
+      this.jumpBuffer = T.jumpBuffer;
+      this.kickBuffer = 0;
+    }
     this.mantle = null;
     this.forgetWalls();
     this.events.push({ type: 'mantleEnd' });

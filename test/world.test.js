@@ -175,7 +175,8 @@ const shown = (() => {
     && [[t.a, t.b], [t.b, t.c], [t.c, t.a]].every(([s, q]) => dot3(cross(less(q, s), less(p, s)), t.n) > -0.05 * Math.hypot(...less(q, s))));
   const neverDrawn = (p, n) => {
     const q = p.map((v, i) => v - n[i] * 0.03);
-    return level.brushes.some((b) => b.unseen && q.every((v, i) => v > b.min[i] - 1e-3 && v < b.max[i] + 1e-3)
+    // A look is a box 4 mm about its line: it can land that far past a face's edge.
+    return level.brushes.some((b) => b.unseen && q.every((v, i) => v > b.min[i] - 5e-3 && v < b.max[i] + 5e-3)
       && b.planes.every((pl) => pl.nx * q[0] + pl.ny * q[1] + pl.nz * q[2] - pl.d < 0.02));
   };
   return (p, n) => drawn(p, n) || neverDrawn(p, n);

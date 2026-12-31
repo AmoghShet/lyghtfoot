@@ -98,6 +98,16 @@ export const TUNING = {
   mantleMin: 0.45,
   vaultMax: 1.4,
   mantleDepth: 0.5,
+  // A ledge is grabbed from this far along the way the player is pushing.
+  mantleGrab: 0.3,
+  // In the air, looking at the wall head on and closing on it at mantleCatchSpeed or
+  // more, a ledge the fall would come up short of is caught from this far out, square to
+  // the wall. It is further than a wall can be kicked from (wallReach), so a jump pressed
+  // on the way in is not spent on a kick off the face: it is made from the ledge's top.
+  mantleCatch: 0.7,
+  mantleCatchSpeed: 6,
+  // How squarely the view must face the wall for that (0.966 is within 15 degrees).
+  mantleCatchLook: 0.966,
   mantleBase: 0.1,
   mantlePerMetre: 0.07,
   // A pull-up hands back the best speed held since last standing on the ground.

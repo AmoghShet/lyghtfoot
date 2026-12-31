@@ -413,5 +413,75 @@ const againstLeft = -2 + T.hullHalf + 0.01;
   check('one wall cannot be jumped from twice without landing', worst === 1 && peak < 7, `longest streak ${worst}, peak ${f(peak)} m`);
 }
 
+{
+  // A ledge come up short of. A slide hop at `speed` is taken at a ledge `H` high whose
+  // face is square to the run, from `d` short of it, heading and looking `yaw` off square.
+  // `press` is a jump pressed that long after take-off, as a hopper presses for the
+  // landing they expect. `push` is forward, held or not, in the air.
+  const FACE = -40;
+  const hopAt = ({ H, d, speed = 12, yaw = 0, press = null, push = 1, slide = true }) => {
+    const p = new PlayerController(world(box([-100, 0, FACE - 60], [100, H, FACE])), { x: 0, y: 0, z: FACE + 0.3 + d + speed * 0.6 * Math.cos(yaw) });
+    const out = { kicked: false, pulled: false, pulledFrom: null, hopOff: false, topAt: null };
+    let off = null, pressed = false, shift = false;
+    for (let i = 0; i < 1200 && (off === null || i * T.tick - off < 1.2); i++) {
+      const t = i * T.tick, gap = p.pz - 0.3 - FACE;
+      if (off === null && p.state === 'ground') {
+        const s = Math.hypot(p.vx, p.vz) || 1;
+        p.vx *= speed / s;
+        p.vz *= speed / s;
+      }
+      const jump = off === null && gap <= d;
+      if (jump) off = t;
+      if (slide && off !== null && p.vy < 0.5) shift = true;
+      const again = off !== null && !pressed && press !== null && t - off >= press;
+      if (again) pressed = true;
+      p.step(T.tick, { ...IDLE, forward: off === null ? 1 : push, yaw, jumpPressed: jump || again, crouchHeld: shift });
+      for (const e of p.events) {
+        if (e.type === 'walljump') out.kicked = true;
+        if (e.type === 'mantle') {
+          out.pulled = true;
+          out.pulledFrom = gap;
+        }
+        if (e.type === 'jump' && t - off > 0.05 && Math.abs(p.py - H) < 0.25) out.hopOff = true;
+      }
+      p.events.length = 0;
+      if (off !== null && out.topAt === null && Math.abs(p.py - H) < 0.02 && p.pz < FACE + 0.31 && (p.state === 'ground' || p.state === 'slide')) out.topAt = t - off;
+    }
+    return out;
+  };
+
+  // Each of these take-offs meets the face with the feet a little below the top.
+  const SHORT = [[0.75, 8.5], [1.0, 8.0], [1.25, 7.5], [1.5, 6.5], [1.5, 7.0], [1.5, 7.5]];
+  let caught = 0, tries = 0;
+  for (const [H, d] of SHORT) {
+    for (const press of [0.5, 0.55, 0.62]) {
+      tries++;
+      const r = hopAt({ H, d, press });
+      if (!r.kicked && r.pulled && r.hopOff) caught++;
+    }
+  }
+  check('head on, a ledge come up short of is caught, and the jump pressed for the landing is made from its top', caught === tries, `${caught} of ${tries}`);
+
+  const plain = hopAt({ H: 1.5, d: 7 });
+  check('caught from further out than a wall can be kicked from, with no wait at the face', plain.pulled && plain.pulledFrom > T.wallReach && plain.topAt < 0.7,
+    `from ${f(plain.pulledFrom ?? -1)} m, on top ${f(plain.topAt ?? 9)} s after take-off`);
+
+  // From the side nothing is caught early: the press kicks off the face, and a pull-up
+  // only starts at arm's length.
+  const side = [0.35, 0.52].map((yaw) => hopAt({ H: 1.5, d: 6, yaw, press: 0.6 }));
+  const sidePull = [0.35, 0.52].map((yaw) => hopAt({ H: 1.5, d: 6, yaw }));
+  check('20 and 30 degrees off square, the waiting press kicks off the face as before', side.every((r) => r.kicked && !r.pulled));
+  check('and with no press the pull-up starts at arm\'s length, as before', sidePull.every((r) => !r.pulled || r.pulledFrom <= T.mantleGrab + 0.01),
+    sidePull.map((r) => (r.pulled ? f(r.pulledFrom) : 'none')).join(', '));
+
+  check('head on at a wall whose top is out of reach, the press kicks', hopAt({ H: 6, d: 4, press: 0.25 }).kicked);
+  check('head on at a low wall but not pushing at it, the press kicks', hopAt({ H: 1.5, d: 7, press: 0.6, push: 0 }).kicked);
+
+  const clear = [[1.25, 5], [0.75, 6]].map(([H, d]) => hopAt({ H, d }));
+  check('a hop that clears the ledge is left to land on it', clear.every((r) => !r.pulled && r.topAt !== null));
+  const before = [7.9, 8.1, 8.3, 8.5].map((d) => hopAt({ H: 0.3, d, speed: 9, slide: false }));
+  check('a fall that lands in front of a step is left to land', before.every((r) => !r.pulled && r.topAt !== null));
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');
 process.exit(failed ? 1 : 0);

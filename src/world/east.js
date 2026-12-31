@@ -93,7 +93,16 @@ function canal(L) {
   // iron grate hangs where it was last raised. Its south face is still a wall to run
   // along from quay to quay, and its top a way across at 9 m.
   const old = { tex: 'ashlarHoles', tile: 4, tint: 0.66, faces: { top: { ...SLAB, tint: 0.8 } } };
-  const wallWest = canalFrame.xBack(foundryFrame.x(FOUNDRY.x1)) - 0.3, wallEast = canalFrame.xBack(east.x(69)) + 0.6;
+  // Toward the foundry it was taken down for its stone to a man's height and more, when
+  // the foundry was built: what is left there is a yard wall. The tall wall ends sheer,
+  // short of the foundry's stair, so its top is still reached from the roofs and no
+  // other way.
+  const wallWest = x0 - 6, wallEast = canalFrame.xBack(east.x(69)) + 0.6, stub = canalFrame.xBack(foundryFrame.x(FOUNDRY.x1)) - 0.3;
+  L.box([stub, 0, WALL - 0.75], [wallWest, 2.4, WALL + 0.75], { tex: 'ashlarHoles', tile: 4, tint: 0.66, faces: { top: { ...SLAB, tint: 0.7 } } });
+  // The broken end: courses left jutting, drawn only.
+  for (const [y, out] of [[2.4, 0.5], [4.2, 0.28], [6, 0.42], [7.6, 0.2]]) {
+    L.trimBox([wallWest - out, y, WALL - 0.7], [wallWest, y + 0.9, WALL + 0.7], { tex: 'ashlarHoles', tile: 4, tint: 0.6 });
+  }
   wall(L, { axis: 'x', at: WALL, from: wallWest, to: wallEast, y0: 0, y1: 9, thick: 1.5, style: old,
     openings: [{ at: x0 - 2.5, w: 4, y0: 0, y1: 4.2, arch: true }, { at: x1 + 1.75, w: 2.5, y0: 0, y1: 3.6, arch: true },
       { at: (x0 + x1) / 2, w: x1 - x0, y0: 0, y1: GRATE.top }] });
@@ -108,7 +117,6 @@ function canal(L) {
     L.trimBox([wallWest, 8.8, Math.min(zf, zf + out * 0.12)], [wallEast, 9, Math.max(zf, zf + out * 0.12)], { ...ASHLAR, tint: 0.95 });
   }
   picture(L, 'niche', { axis: 'x', at: WALL + 0.77, c: (x0 + x1) / 2, y0: 3.2, w: 1.1, h: 2.2, out: 1, tint: 0.8 });
-  picture(L, 'stoneBricked', { axis: 'x', at: WALL + 0.77, c: wallWest + 3.2, y0: 0, w: 4, h: 4, out: 1, tint: 0.7 });
 
   // The crane stands where a crane is wanted: on the quay, its jib out over a barge. The
   // jib is still a beam to run along, and now it ends over the canal.
@@ -296,7 +304,7 @@ function yard(L, rng) {
   barrel(L, 40.4, -21, 0);
   barrel(L, 41.2, -20.6, 0);
   sacks(L, 37.7, -32.4, 0.5);
-  clothesline(L, [16.5, -46], 'x', 6.4);
+  clothesline(L, [16.5, -8], 'x', 6.4);
   // Crates stepping up to the store's roof.
   crate(L, 44, -14, 1.0, 0);
   L.breakable('wood', () => L.box([45, 0, -15], [47, 2, -13], { tex: 'crate', fit: true }));
@@ -318,14 +326,14 @@ function yard(L, rng) {
     [69.35, -92, 76, -82, 3, 'brick', 'flat', { bare: ['east'] }],
   ]);
   scaffold(L, { axis: 'z', at: 69, from: -81.4, out: -1, stages: [4.4, 8.4, 12.4], depth: 1.4 });
-  oriel(L, { axis: 'z', at: 69, c: -40, out: -1 });
+  oriel(L, { axis: 'z', at: 69, c: -36.5, out: -1 });
   paving(L, 'slab', [16.1, -19], [16.9, 4], 3, 0.6, 0.024);
   paving(L, 'slab', [14, 1.1], [76, 1.9], 3, 0.6, 0.024);
-  paving(L, 'slab', [14, -64.4], [56, -63.6], 3, 0.6, 0.024);
+  // The lane north of the foundry, where the foundry now stands.
+  L.native(() => paving(L, 'slab', [32.4, -79.4], [canalFrame.x(56) - 0.8, -78.6], 3, 0.6, 0.024));
   shed(L, [33, -8], [35.5, -4]);
   shed(L, [67.4, -54], [69, -50]);
   shed(L, [17.6, -12], [20, -8]);
-  shed(L, [19.3, -64.4], [23.3, -62]);
   lampPost(L, 16.5, 0);
   lampPost(L, 16.5, -42);
   lampPost(L, 54, -8);

@@ -51,7 +51,7 @@ function rows(L, rng) {
 
   // Washing across the lanes, and what gets left outside.
   for (const z of [-33, -56, -77]) clothesline(L, [-68, z], 'x', 6.4);
-  for (const z of [-12, -35]) clothesline(L, [-16.5, z], 'x', 7);
+  for (const z of [-12, -30]) clothesline(L, [-16.5, z], 'x', 7);
   clothesline(L, [-44, 1.5], 'z', 7);
   barrel(L, -30.1, -32.6, 0);
   barrel(L, -66.5, -61, 0);
@@ -218,11 +218,11 @@ function cloister(L, rng) {
   paving(L, 'slab', [w0, g.z0], [g.x0, g.z1], 3, 0.8);
   paving(L, 'slab', [g.x1, g.z0], [w1, g.z1], 3, 0.8);
 
-  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false });
+  house(L, rng, { min: [w0, -99], max: [w1, n0], storeys: 3, kind: 'stone', roof: 'x', bare: ['east', 'west'], edge: false, shops: false });
   // The west range stands a little taller than a run-up reaches without extra speed.
-  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false });
-  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false });
-  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false });
+  house(L, rng, { min: [-62, -99], max: [w0, -54], storeys: 2, kind: 'dark', roof: 'z', edge: false, shops: false });
+  house(L, rng, { min: [w1, -99], max: [-20, -75], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
+  house(L, rng, { min: [w1, -71], max: [-20, -54], storeys: 2, kind: 'stone', roof: 'z', edge: false, shops: false });
   L.box([w1, 4, -75], [-20, 8, -71], { ...ASHLAR, faces: { bottom: SOOT, top: SLATE } });
 
   // Walk roofs: low at the grass, higher against the buildings. Solid piers at the

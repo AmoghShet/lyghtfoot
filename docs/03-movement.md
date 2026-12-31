@@ -84,7 +84,8 @@ Jump in the air next to any wall.
 - A jump pressed in the air waits up to half a second for the next wall and fires when you reach it. Between two facing walls, tapping jump is enough to climb.
 - For 0.45 s after a kick, pushing back toward that wall is ignored, so holding forward cannot cancel it.
 - The same wall cannot be kicked twice in a row, nor run up again after a kick off it, however it is approached. (Until 31 December 2026 a wall met at a slant was taken for a different wall each time, and one flat wall could be scaled without end by running up it and kicking off it in turn.)
-- A press always kicks, even where holding forward alone would have pulled up or run up the wall. To climb, hold forward and do not press jump.
+- A press kicks, even where holding forward alone would have pulled up or run up the wall. To climb, hold forward and do not press jump.
+- The one case where it does not: in the air, looking at a wall head on and pushing forward at a ledge within reach, the press is kept for the ledge's top (see the ledge catch below).
 
 ## Pull up and vault
 
@@ -93,6 +94,19 @@ Hold forward at a wall whose top is within 2.3 m above your feet.
 - Fast: about a quarter of a second for a full-height pull-up.
 - Hands back the best speed you held since you were last on the ground.
 - Obstacles between 0.45 m and 1.4 m are vaulted from a run.
+- A ledge is grabbed from 0.3 m, along the way you are pushing, once its top is 0.45 m or more above your feet.
+
+### The ledge catch
+
+For a hop that comes up a little short of a ledge. All of it holds only in the air, pushing forward, looking at the wall head on (within 15 degrees of square) and closing on it at 6 m/s or more.
+
+- The ledge is caught from 0.7 m out, square to the wall. A wall can be kicked from 0.5 m, so the catch comes first.
+- It is caught only if the fall as it stands would meet the face below the top. A hop that is going to clear the ledge is left to land on it, with the slide and its boost. So is a fall that will land on the ground in front of it.
+- However little the fall is short by, it is caught at once. (Before, a fall that met the face less than 0.45 m below the top stopped dead there and dropped until the top was 0.45 m up.)
+- A jump pressed for the landing, up to half a second before the catch or at any time on the way up, is made from the ledge's top. It is not spent on a kick off the face.
+- From the side nothing has changed: the pull-up starts at 0.3 m, and a wall met at a slant is still run along.
+- Not pushing forward, or at a wall whose top is out of reach, a press kicks as before.
+- The numbers are `mantleCatch`, `mantleCatchLook` and `mantleCatchSpeed` in `src/tuning.js`.
 
 ## Reach
 
