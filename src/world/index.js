@@ -12,7 +12,8 @@ import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
 import { buildStack, STACK_ZONES } from './stack.js';
 import { PORTER_ZONES } from './porter.js';
 import { ledges } from './relief.js';
-import { buildRing, RING } from './ring.js';
+import { buildRing } from './ring.js';
+import { RING } from './ring/plan.js';
 import { buildCastle, CASTLE } from './castle.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
@@ -29,8 +30,8 @@ export function buildWorld() {
   buildEast(L, rng);
   buildCrypt(L);
   buildUnder(L);
-  buildRing(L);
-  buildCastle(L);
+  buildRing(L, rng);
+  buildCastle(L, rng);
   ledges(L);
 
   const ground = { ...COBBLE, show: ['top'] };

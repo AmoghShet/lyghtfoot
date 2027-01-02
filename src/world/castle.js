@@ -1,6 +1,6 @@
 import { wall, slab, ramp, octagon, SLAB, COBBLE } from './kit.js';
 import { GATES, AQUEDUCT } from './perimeter.js';
-import { RING, FACE, BED, WALL_TOP, STONE as ASHLAR_STONE, OUTER as OUTER_STONE, MUD, mass } from './ring.js';
+import { RING, FACE, BED, WALL_TOP, PIERS, STONE as ASHLAR_STONE, OUTER as OUTER_STONE, MUD, mass } from './ring/plan.js';
 
 // The castle, north of the ring on the line of the north gate, blocked out.
 //
@@ -98,10 +98,10 @@ function aqueduct(L) {
   // Through the ring's wall the channel is the wall's own stone.
   L.box([a - 2, HEIGHT - 0.8, z1], [a + 2, HEIGHT, RING.wall.n], DECK);
   L.box([a - 2, HEIGHT - 0.8, RING.rowB.n], [a + 2, HEIGHT, FACE.n], DECK);
-  for (const z of [-262, -250, -240, -228, -202, -190, -177, -166]) L.box([a - 2, BED - 1, z - 1], [a + 2, HEIGHT - 0.8, z + 1], STONE);
+  for (const z of PIERS) L.box([a - 2, BED - 1, z - 1], [a + 2, HEIGHT - 0.8, z + 1], STONE);
 }
 
-export function buildCastle(L) {
+export function buildCastle(L, rng) {
   L.roughly(() => {
     ditch(L);
     wards(L);
