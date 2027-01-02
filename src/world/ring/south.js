@@ -25,6 +25,7 @@ const WALK = { x0: -124, x1: 122, z0: 68, z1: 74, t: 0.4, eave: 4.6, high: 6.4, 
 const JETTY = 0.45;
 
 const TIMBER = { tex: 'timber', tile: 3.2, tint: 0.85 };
+const FRAMED = { tex: 'timber', tile: 3.2 };   // as the houses' upper walls are
 const BOARD = { ...PLANK, tint: 0.7 };
 const BEAM = { ...PLANK, tint: 0.45 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
@@ -80,7 +81,7 @@ function ropewalk(L) {
     const a = LENGTHS[i], b = LENGTHS[i + 1], mid = (z0 + z1) / 2, at = eave - thick + (mid - z0) * rise;
     L.trimBox([a, high - thick - 0.34, z1 - 0.34], [b, high - thick - 0.1, z1 - 0.04], BEAM);
     L.trimBox([a, at - 0.24, mid - 0.09], [b, at - 0.02, mid + 0.09], BEAM);
-    // Outside, a sill along the foot of the lane wall and a rail at the window sills.
+    // Outside, a sill along the foot of the lane wall, broken at the doors.
     const gaps = DOORS.filter((d) => d > a && d < b).map((d) => [d - 1.1, d + 1.1]);
     let from = a;
     for (const [g0, g1] of [...gaps, [b, b]]) {
@@ -110,6 +111,7 @@ function ropewalk(L) {
 // end that the strands were spun from, the rests that carried them, three strands still
 // stretched along the town wall, the sledge at the east end, coils, bales and tar casks,
 // the benches where hemp was combed, and two hearths where the tar was kept hot.
+// (The sledge is weighted with a sack of sand: it goes with the sledge when that is cut down.)
 function ropeworks(L) {
   const { x0, x1, z0, z1, t, high, thick } = WALK, inner = z0 + t;
   // The wheel and the sledge break; the strands and rests are too fine to touch.
@@ -120,7 +122,7 @@ function ropeworks(L) {
   });
   L.breakable('wood', () => {
     L.box([x1 - 4.2, 0, 72.95], [x1 - 2.6, 0.3, 73.8], BOARD);
-    L.box([x1 - 3.9, 0.3, 73.1], [x1 - 2.9, 0.62, 73.65], { ...ASHLAR, tint: 0.8 });
+    L.box([x1 - 3.9, 0.3, 73.1], [x1 - 2.9, 0.62, 73.65], { tex: 'sack', fit: true });
     L.box([x1 - 3.46, 0.62, 73.3], [x1 - 3.34, 1.5, 73.42], BEAM);
   });
   for (let x = x0 + 12; x < x1 - 6; x += 20.5) {
@@ -216,9 +218,9 @@ function shambles(L, rng) {
     const x0 = shambleAt(i), x1 = x0 + width;
     L.box([x0, 0, z0], [x1, 4, z1], { ...ASHLAR, faces: { west: null, east: null, north: null, top: null, bottom: null } });
     const ux0 = x0 - JETTY, ux1 = x1 + JETTY, uz0 = z0 - JETTY;
-    L.box([ux0, 4, uz0], [ux1, eave, z1], { ...TIMBER, faces: { west: null, east: null, north: null, top: null, bottom: SOOT } });
+    L.box([ux0, 4, uz0], [ux1, eave, z1], { ...FRAMED, faces: { west: null, east: null, north: null, top: null, bottom: SOOT } });
     const ridge = eave + ((z1 - uz0) / 2) * 0.95, zr = (uz0 + z1) / 2;
-    L.gable({ x0: ux0, x1: ux1, z0: uz0, z1, y0: eave, ridge, axis: 'x' }, { ...SLATE, faces: { bottom: null, east: TIMBER, west: TIMBER } });
+    L.gable({ x0: ux0, x1: ux1, z0: uz0, z1, y0: eave, ridge, axis: 'x' }, { ...SLATE, faces: { bottom: null, east: FRAMED, west: FRAMED } });
     // Fronts: two shops to each lane; on the street a window and a cellar light.
     for (const [x, out] of [[x0, -1], [x1, 1]]) {
       for (const k of [0, 1]) {
@@ -287,7 +289,7 @@ function hoist(L, { axis, at, out }, c, eave, reach = 1.2) {
 // and another goes out to the back street, in one line with a lane of the Shambles and a
 // door of the ropewalk. Round the yard at the first floor runs a gallery on posts, with a
 // stair up to it from the court; the rooms behind are not entered. From the gallery the
-// eaves are a run-up away, or a pull-up from the casks left standing on it.
+// eaves are a run-up away: nothing is left standing on it, so it is run all the way round.
 const INN = { x0: 36, x1: 78, z0: 35.6, z1: 51.4, side: 6.5, north: 4.4, south: 3.2, way: 58.4, gap: 3.6, eave: 8, walk: 1.3, deck: 4 };
 function inn(L, rng) {
   const { x0, x1, z0, z1, side, north, south, way, gap, eave, walk, deck } = INN;
@@ -386,8 +388,9 @@ function inn(L, rng) {
   for (const [a, b] of [[45.5, 51.5], [64.5, 70.5]]) L.box([a, 0, z0 - 0.45], [b, 0.46, z0], { ...ASHLAR, tint: 0.9, faces: { top: { ...SLAB, tint: 0.8 } } });
   barrel(L, w0 - 0.6, z0 - 0.45, 0);
   barrel(L, w0 - 1.4, z0 - 0.42, 0);
-  // A lean-to against the east range, in the lane to the stables: the first step up.
+  // A lean-to against each side range, in the ways either side: the first step up.
   shed(L, [x1, 41.6], [x1 + 2.5, 45.6]);
+  shed(L, [x0 - 2.5, 37.4], [x0, 41.4]);
 }
 
 // A farm wagon: a boarded bed on four wheels. It breaks, like a handcart.
@@ -476,8 +479,8 @@ function stables(L) {
     L.box([Math.min(wallAt, inner), 0, z0], [Math.max(wallAt, inner), low - 0.2, stalls], BOARD);
     L.solid(slopePlanes({ min: [Math.min(wallAt, open), z0], max: [Math.max(wallAt, open), stalls], low, high, rises, thick: 0.2 }), roofed);
     L.quad('rafters', ...(out > 0
-      ? [[wallAt, low - 0.215, z0], [wallAt, low - 0.215, stalls], [open, high - 0.215, stalls], [open, high - 0.215, z0]]
-      : [[wallAt, low - 0.215, stalls], [wallAt, low - 0.215, z0], [open, high - 0.215, z0], [open, high - 0.215, stalls]]), [0, 0, 5, 3], 0.7);
+      ? [[wallAt, low - 0.215, z0], [open, high - 0.215, z0], [open, high - 0.215, stalls], [wallAt, low - 0.215, stalls]]
+      : [[wallAt, low - 0.215, stalls], [open, high - 0.215, stalls], [open, high - 0.215, z0], [wallAt, low - 0.215, z0]]), [0, 0, 3, 5], 0.7);
     L.solid(slopePlanes({ min: [Math.min(inner, open - out * 0.2), z0], max: [Math.max(inner, open - out * 0.2), z0 + 0.2], low: low - 0.2 + 0.3 * rise - 0.02, high: high - 0.2 - 0.2 * rise - 0.02, rises, base: 0 }), BOARD);
     for (const z of [z0 + 0.13, z0 + 3.55, z0 + 7]) post(L, open - out * 0.15, z, 0, high - 0.24);
     for (const z of [38.2, 41.6]) picture(L, 'toolRack', { axis: 'z', at: inner + out * 0.03, c: z, y0: 1.3, w: 2, h: 1, out });
@@ -567,7 +570,7 @@ function tanners(L, rng) {
   const lean = { x0: -105, x1: -99.5, z0: 36.5, z1: 51, low: 3.2, high: 4.4 };
   const under = (x) => lean.low - 0.2 + ((lean.x1 - x) * (lean.high - lean.low)) / (lean.x1 - lean.x0);
   L.solid(slopePlanes({ min: [lean.x0, lean.z0], max: [lean.x1, lean.z1], low: lean.low, high: lean.high, rises: '-x', thick: 0.2 }), { ...SLATE, faces: { north: BEAM, south: BEAM, east: BEAM, west: BEAM } });
-  L.quad('rafters', [lean.x1, under(lean.x1) - 0.015, lean.z1], [lean.x1, under(lean.x1) - 0.015, lean.z0], [lean.x0, under(lean.x0) - 0.015, lean.z0], [lean.x0, under(lean.x0) - 0.015, lean.z1], [0, 0, 7, 3], 0.7);
+  L.quad('rafters', [lean.x1, under(lean.x1) - 0.015, lean.z1], [lean.x0, under(lean.x0) - 0.015, lean.z1], [lean.x0, under(lean.x0) - 0.015, lean.z0], [lean.x1, under(lean.x1) - 0.015, lean.z0], [0, 0, 3, 7], 0.7);
   for (const [za, zb] of [[lean.z0, lean.z0 + 0.25], [lean.z1 - 0.25, lean.z1]]) {
     L.solid(slopePlanes({ min: [lean.x0, za], max: [lean.x1 - 0.2, zb], low: under(lean.x1 - 0.2) - 0.02, high: under(lean.x0) - 0.02, rises: '-x', base: 0 }), BOARD);
   }
@@ -612,18 +615,16 @@ function tanners(L, rng) {
 
   // The drying sheds: two floors of air under a roof. The posts run from the ground to
   // the eaves; the drying floor is open on its long sides, with nothing drawn to hold
-  // anyone in, and boarded at its ends. A stair goes up inside the first.
+  // anyone in, and boarded at its ends. A stair goes up inside each.
   const { z0: d0, z1: d1, deck, eave } = DRYING, boards = { ...BOARD, faces: { bottom: CEILING } };
   DRYING.sheds.forEach(([a, b], n) => {
     const mid = (a + b) / 2;
     for (const z of [d0 + 0.14, 40.7, 45.9, d1 - 0.14]) for (const x of [a + 0.14, b - 0.14]) post(L, x, z, 0, eave, 0.28);
     for (const z of [40.7, 45.9]) post(L, mid, z, 0, deck - 0.2, 0.28);
-    if (n === 0) {
-      slab(L, [a + 0.02, d0 + 0.02], [b - 0.02, d1 - 0.02], deck - 0.2, deck, boards, [[a + 0.4, 40.3, a + 1.8, 44.4]]);
-      stairs(L, { min: [a + 0.4, 38.6], max: [a + 1.8, 44.4], low: 0, high: deck, rises: '+z', thick: 0.25, style: STAIR, open: ['east', 'west'], on: 0 });
-    } else {
-      L.box([a + 0.02, deck - 0.2, d0 + 0.02], [b - 0.02, deck, d1 - 0.02], boards);
-    }
+    // The stair goes up inside the shed's outer side; the two sheds mirror each other.
+    const s0 = n === 0 ? a + 0.4 : b - 1.8, s1 = s0 + 1.4;
+    slab(L, [a + 0.02, d0 + 0.02], [b - 0.02, d1 - 0.02], deck - 0.2, deck, boards, [[s0, 40.3, s1, 44.4]]);
+    stairs(L, { min: [s0, 38.6], max: [s1, 44.4], low: 0, high: deck, rises: '+z', thick: 0.25, style: STAIR, open: ['east', 'west'], on: 0 });
     for (const [za, zb] of [[d0 + 0.06, d0 + 0.2], [d1 - 0.2, d1 - 0.06]]) {
       L.box([a + 0.28, deck, za], [b - 0.28, eave, zb], BOARD);
       for (let y = deck + 0.5; y < eave - 0.2; y += 0.55) {
@@ -643,10 +644,9 @@ function tanners(L, rng) {
       L.trimBox([a + 0.28, 6.32, z - 0.04], [b - 0.28, 6.4, z + 0.04], BEAM);
       for (const [dx, k] of [[-2.9, 0], [-1.2, 1], [1.4, 2], [3, 3]]) if ((i + k + n) % 3 !== 0) hide(L, mid + dx, z, 6.42, true, HIDES[(i + k) % 3]);
     }
-    for (const [z, k] of [[43.3, 0], [48.5, 1]]) {
-      L.trimBox([b - 0.2, 2.4, 40.84], [b - 0.08, 2.48, 50.92], BEAM);
-      hide(L, b - 0.14, z, 2.5, false, HIDES[(k + n) % 3], 1.6, 1.7);
-    }
+    const hx = n === 0 ? b - 0.14 : a + 0.14;
+    L.trimBox([hx - 0.06, 2.4, 40.84], [hx + 0.06, 2.48, 50.92], BEAM);
+    for (const [z, k] of [[43.3, 0], [48.5, 1]]) hide(L, hx, z, 2.5, false, HIDES[(k + n) % 3], 1.6, 1.7);
     paving(L, 'earth', [a, d0], [b, d1], 2, [0.42, 0.38, 0.32]);
   });
   for (const [x, z] of [[-50, 37.2], [-49.6, 49.6], [-37.3, 37.1], [-44.3, 49.2]]) tub(L, x, z);
@@ -690,7 +690,7 @@ function windmill(L) {
   // A slit on each of four faces, and the old door walled up: all pictures, laid to the lean of the wall.
   const onFace = (tex, sx, sz, y0, y1, half, tint = 0.9) => {
     const at = (y, side) => [cx + sx * (radius(y) + 0.02) - sz * side * half, y, cz + sz * (radius(y) + 0.02) + sx * side * half];
-    L.quad(tex, at(y0, -1), at(y0, 1), at(y1, 1), at(y1, -1), undefined, tint);
+    L.quad(tex, at(y0, 1), at(y0, -1), at(y1, -1), at(y1, 1), undefined, tint);
   };
   for (const [sx, sz] of [[0, -1], [0, 1], [-1, 0]]) onFace('stoneSlit', sx, sz, 10.4, 13.6, 1.1);
   onFace('stoneBricked', 0, -1, h, h + 3.6, 1.35, 0.92);
@@ -736,7 +736,7 @@ function windmill(L) {
   octagon(L, [cx + 2.6, cz - base - 1.4], 0.75, 0, 0.3, { ...ASHLAR, tint: 0.8 });
   octagon(L, [cx + 2.9, cz - base - 1.2], 0.7, 0.3, 0.58, { ...ASHLAR, tint: 0.88 });
   deadTree(L, -163.5, 39.5, 7.5);
-  deadTree(L, -131.2, 69.2, 6.5);
+  deadTree(L, -165, 70.5, 6.5);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -767,10 +767,13 @@ function wheel(L, cx, cy, z0, z1, R = 2.5, r = 1.95) {
 }
 function mills(L, rng) {
   const { x0, x1, z0, z1, bank } = RACE;
-  house(L, rng, { min: [132, 35.8], max: [150, z0], storeys: 3, kind: 'stone', roof: 'z', edge: false, shops: false });
+  house(L, rng, { min: [132, 35.8], max: [150, z0], storeys: 3, kind: 'stone', roof: 'x', edge: false, shops: false });
   house(L, rng, { min: [146, z1], max: [164, WALK.z1], storeys: 2, kind: 'stone', roof: 'z', bare: ['south'], edge: false, shops: false });
   wheel(L, 139, 2.75, z0 + 0.1, z0 + 1.5);
   wheel(L, 157, 2.75, z1 - 1.5, z1 - 0.1);
+  // Where each shaft goes into its mill: a boxed frame on the wall, within the wheel.
+  L.box([138.2, 1.9, z0], [139.8, 3.9, z0 + 0.45], { ...BEAM, faces: { north: null } });
+  L.box([156.2, 1.9, z1 - 0.45], [157.8, 3.9, z1], { ...BEAM, faces: { south: null } });
   // The banks: a stone walk along each side of the race where no mill stands, a wall
   // across its head with the rack in it, and a wall across the slot behind the south mill.
   const stone = { ...ASHLAR, tint: 0.8, faces: { top: { ...SLAB, tint: 0.78 }, bottom: null } };
@@ -842,6 +845,23 @@ function fair(L) {
   lampPost(L, 17.4, 62);
 }
 
+// Timber as it was left to season, in the open ground between the stables and the mills:
+// baulks on bearers, in stacks of one, two and three courses, against the walls on either
+// side. The middle is left to the carts. Nothing here is taller than a runner vaults.
+function timberYard(L) {
+  const stack = (x0, z0, x1, z1, courses) => {
+    for (let z = z0 + 0.4; z < z1; z += (z1 - z0 - 0.8) / 2) L.trimBox([x0 - 0.04, 0, z - 0.12], [x1 + 0.04, 0.18, z + 0.12], BEAM);
+    for (let k = 0; k < courses; k++) {
+      const off = k % 2 ? 0.08 : 0;
+      L.box([x0 + off, 0.18 + k * 0.4, z0], [x1 + off, 0.18 + (k + 1) * 0.4, z1], { ...PLANK, tint: 0.62 - k * 0.05, faces: { north: BEAM, south: BEAM, bottom: SOOT } });
+    }
+  };
+  stack(118.3, 36.5, 120.7, 41.5, 3);
+  stack(118.3, 43, 120.7, 48, 2);
+  stack(129.3, 38, 131.7, 43, 1);
+  stack(129.3, 44.5, 131.7, 49.5, 3);
+}
+
 // The back street: a line of flags down its middle for the water, from the mound to the
 // mills, and a lantern on the stables' back wall.
 function backStreet(L) {
@@ -862,5 +882,6 @@ export function buildSouth(L) {
   windmill(L);
   mills(L, rng);
   fair(L);
+  timberYard(L);
   backStreet(L);
 }

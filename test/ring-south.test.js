@@ -259,6 +259,17 @@ section(() => {
   const q = stand(58.4, 0, 44.5);
   const out = follow(q, [[58.4, 53.5], [58.4, 57.8], [58.4, 65.5]], 6);
   check('the court -> the back way -> across the back street -> down a lane of the Shambles to the ropewalk', out && near(q.py, 0), where(q));
+  // From outside: a lean-to stands against each side range. Onto it from the way, a vault
+  // onto the ledge over it, and a run-up from the ledge to the eaves.
+  for (const [name, x, yaw, wallAt] of [['the lane to the stables', 82.6, WEST, 78], ['the way beside the square', 31, EAST, 36]]) {
+    const s = stand(x, 0, yaw === WEST ? 43.6 : 39.4), out = yaw === WEST ? 1 : -1;
+    const lean = pull(s, yaw, (pl) => out * (pl.px - wallAt) < 3.4, (pl) => near(pl.py, 3.2), 3);
+    run(s, 0.3, () => ({ yaw }));
+    const roof = pull(s, yaw, (pl) => pl.py > 3.7, (pl) => pl.py > 8 && out * (pl.px - wallAt) < 0, 3);
+    check(`the inn from ${name}: the lean-to (3.2 m) -> the ledge over it -> the roof (8 m)`, lean && roof, where(s));
+  }
+  const l = stand(20, 0, 44);
+  check("the inn's ledge (3.75 m) is caught at a run from the square", pull(l, EAST, (pl) => pl.px > 31.2, (pl) => near(pl.py, 3.75), 3), where(l));
   // The parapet holds: pushed at from the gallery it is vaulted, not walked through.
   const probe = newTrace();
   world.trace(50, 4.5, 40.6, 50, 4.5, 42, 0.02, 0.02, 0.02, probe);
@@ -384,6 +395,21 @@ section(() => {
   run(p, 0.3, () => ({ yaw: EAST }));
   const roof = pull(p, EAST, (pl) => pl.px > 145.2, (pl) => pl.py > 8 && pl.px > 146, 3);
   check("the mill yard -> the lean-to (3.2 m) -> the south mill's roof (8 m)", lean && roof, where(p));
+  // The two mills' roofs meet across the race: along the south mill's west slope, a
+  // jump from its gable end, and the north mill's eaves (12 m); then up to its ridge.
+  const q = stand(149.4, topAt(149.4, 66) + 0.3, 66);
+  const over = pull(q, NORTH, (pl) => pl.pz < 57.7, (pl) => pl.pz < 53 && pl.py > 12, 4);
+  follow(q, [[q.px, 44.4]], 6);
+  check("the south mill's roof -> across the race -> the north mill's roof (12 m) -> its ridge (20 m)", over && q.py > 20, where(q));
+  // Behind the south mill its flank and the town wall stand 4 m apart: a climb by kicks
+  // that ends at the mill's eaves, 22 m short of the wall's top.
+  const k = stand(165, 0, 66);
+  check("the slot behind the south mill: floor -> the mill's roof (8 m) by kicks", kickUp(k, 164, 168, 8), where(k));
+  // Each wheel stands in the race with its rim a runner's height above the bed and its top to stand on.
+  const tops = [topAt(139, 53.8), topAt(157, 56.2)];
+  const probe = newTrace();
+  world.trace(139, 0.12, 55.5, 139, 0.12, 53.2, 0.1, 0.1, 0.1, probe);
+  check('both wheels stand in the race, clear of its bed, 5.3 m to their tops', tops.every((y) => near(y, 5.27)) && probe.fraction === 1, `tops ${tops.map(f).join(', ')}`);
 });
 
 finish();
