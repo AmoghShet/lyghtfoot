@@ -392,7 +392,7 @@ The old wall stands whole, with its walk, curtain, gallery, towers and stairs. O
 
 **Checks.** One file per part (`test/ring-*.test.js`, `test/castle.test.js`): every route named above is taken by a scripted player, the streets are measured clear, everything that can be seen from where a player can stand is drawn, and random play runs from the places a body might be caught in. 412 checks in all.
 
-**Not built.** Posterns at the old wall's corner stair towers and from the cloister's undercroft; the north side's saw pit and the tanners' pits are walled above the ground, not sunk; no way onto the outer wall's gallery is intended, and none is known.
+**Not built.** Posterns at the old wall's corner stair towers and from the cloister's undercroft; the north side's saw pit and the tanners' pits are walled above the ground, not sunk; no way onto the outer wall's gallery is intended, and the scripted players found none (the highest reached beside it was 24 m of 30). By arithmetic, a ridge that faces the wall could carry a jump over it at upwards of 22 m/s; whoever leaves the world is put back at the start.
 
 ## Not done
 
