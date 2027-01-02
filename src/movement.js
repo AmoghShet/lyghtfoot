@@ -641,7 +641,9 @@ export class PlayerController {
     const tx = this.px - nx * depth, tz = this.pz - nz * depth;
     if (this.world.trace(this.px, cy, this.pz, tx, cy, tz, half, h, half, this.probe).fraction < 1) return null;
     const down = this.world.trace(tx, cy, tz, tx, cy - rise, tz, half, h, half, this.probe);
-    if (down.fraction === 1 || down.ny < T.walkableY) return null;
+    // A top the lifted hull already touches is out of reach: standing on it would leave
+    // less than the skin between them.
+    if (down.fraction === 0 || down.fraction === 1 || down.ny < T.walkableY) return null;
     return { nx, nz, gap, near, headOn, tx, tz, gain: rise * (1 - down.fraction) };
   }
 

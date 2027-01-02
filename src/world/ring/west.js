@@ -511,13 +511,6 @@ function tenterGround(L) {
     rows.forEach(([at, start, end], i) => tenter(L, axis, at, start ?? from, i % 3 === 1 ? cloth : null, end ?? far));
   }
 
-  // The gate street ends at the postern it once went out by, walled up; its steps are
-  // still there.
-  const mid = (s0 + s1) / 2, stone = { ...ASHLAR, tint: 0.8 };
-  picture(L, 'stoneBricked', { axis: 'z', at: WALL + 0.02, c: mid, y0: 0, w: 4, h: 4, out: 1, tint: 0.74 });
-  L.box([WALL, 0, mid - 1.2], [WALL + 0.75, 0.18, mid + 1.2], stone);
-  L.box([WALL, 0.18, mid - 0.95], [WALL + 0.38, 0.36, mid + 0.95], stone);
-
   // Before the tenter house: the bars taken off the empty rails, a cart of cloth come
   // from the loft, baskets of hooks, a bench by the wall. All of it is off the street and
   // off the lines of the rails.

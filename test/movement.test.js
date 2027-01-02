@@ -1,7 +1,7 @@
 // Headless movement tests: `node test/movement.test.js`. Each case builds a tiny world,
 // drives the controller with scripted input at the real tick rate and checks the outcome.
 import { createBrush, boxPlanes, gablePlanes } from '../src/brush.js';
-import { CollisionWorld, newTrace } from '../src/collision.js';
+import { CollisionWorld, newTrace, SKIN } from '../src/collision.js';
 import { PlayerController } from '../src/movement.js';
 import { TUNING as T } from '../src/tuning.js';
 
@@ -300,6 +300,18 @@ function hop(lateBy) {
   const p = spawn(world(box([-5, 0, -20], [5, 1, -5])));
   run(p, 1.5, () => ({ forward: 1 }));
   check('vaults a 1 m block by running into it', Math.abs(p.py - 1) < 0.02 && p.pz < -6, `y ${f(p.py)} z ${f(p.pz)}`);
+}
+
+{
+  // A vault lifts the feet 1.4 m. A top that would then be closer under them than the
+  // skin is out of its reach: the runner stops at the face, and a jump takes it. (Two
+  // courses, the upper set back a hand's width, as a stack of timber is.)
+  const top = T.vaultMax + SKIN / 2;
+  const p = spawn(world(box([-5, 0, -20], [5, 1, -5]), box([-5, 1, -20], [5, top, -5.1])));
+  run(p, 1.5, () => ({ forward: 1 }));
+  const stopped = p.py < 0.02 && p.pz > -5;
+  run(p, 1.5, (t) => ({ forward: 1, jumpPressed: t < 0.01 }));
+  check("a top within a skin of a vault's reach stops a runner, and a jump takes it", stopped && Math.abs(p.py - top) < 0.02 && p.pz < -5.3, `y ${f(p.py)} z ${f(p.pz)}`);
 }
 
 const jumpHeight = (T.jumpSpeed ** 2) / (2 * T.gravity);
