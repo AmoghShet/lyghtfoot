@@ -1,5 +1,8 @@
 // The east side of the ring: the Basin. Scripted players take the routes built there.
-import { level, world, stand, run, follow, reach, check, section, finish, near, where, f, topAt, yawTo, NORTH, SOUTH, EAST, WEST } from './harness.js';
+import { level, world, stand, run, follow, reach, check, section, finish, near, where, f, topAt, yawTo, T, IDLE, NORTH, SOUTH, EAST, WEST } from './harness.js';
+import { PlayerController } from '../src/movement.js';
+import { Breakables } from '../src/breakables.js';
+import { mulberry32 } from '../src/rng.js';
 
 // Walks through a list of points [x, z] as follow() does, and stops on reaching the last.
 function go(p, route, seconds) {
@@ -193,6 +196,19 @@ section(() => {
 });
 
 section(() => {
+  // At each end of the outer row, in the corner by the outer wall, scaffolding goes up the
+  // end warehouse in three stages to its eaves.
+  for (const [name, z, yaw] of [['south', 31.46, NORTH], ['north', -171.46, SOUTH]]) {
+    const p = stand(156, 0, z);
+    const s1 = pull(p, EAST, (pl) => pl.px > 158.6, 3.1), s2 = pull(p, EAST, (pl) => pl.px > 161.4, 6.3), s3 = pull(p, EAST, (pl) => pl.px > 164.2, 9.5);
+    let up = false;
+    run(p, 0.3, () => ({ yaw }));
+    run(p, 3, (t, pl) => ({ yaw, forward: 1, jumpPressed: t === 0 }), (pl) => !(up = pl.state === 'ground' && pl.py > 12));
+    check(`the ${name} end of the outer row -> scaffold 3.2 -> 6.4 -> 9.6 -> the end warehouse's eaves (12 m)`, s1 && s2 && s3 && up, `${where(p)}, ${[s1, s2, s3, up].map((v) => (v ? 1 : 0)).join('')}`);
+  }
+});
+
+section(() => {
   // A roof run along the inner row: the ridge of one long warehouse, over its stepped
   // gable, a jump across the lane, the ridge of the next to its far end by the basin.
   const p = stand(137, 20.6, -112);
@@ -238,6 +254,58 @@ section(() => {
     return { yaw: EAST, jumpPressed: tap };
   }, (pl) => !(out = pl.state === 'ground' && pl.py > 12 && pl.pz < -96));
   check('a lane of the outer row -> kicks between its walls -> the eaves of the gabled warehouse (12 m)', out, where(p));
+});
+
+section(() => {
+  // The streets are left to whoever runs them. Nothing stands on the ground of the ring
+  // street, the back street (beside the basin, the wharf) or the gate street: what
+  // reaches out over them is a storey up, on the walls.
+  const low = (b) => b.min[1] > -0.5 && b.min[1] < 3 && b.max[1] > 0.05;
+  const within = (b, x0, x1, z0, z1) => b.max[0] > x0 && b.min[0] < x1 && b.max[2] > z0 && b.min[2] < z1;
+  const streets = [['ring street', 121, 127.99, -175, -67.1], ['ring street', 121, 127.99, -20.9, 34], ['back street', 146.45, 151.99, -175, 34], ['gate street', 120, 168, -133.99, -126.01]];
+  const inTheWay = streets.flatMap(([name, ...box]) => level.brushes.filter((b) => low(b) && within(b, ...box)).map((b) => `${name}: ${f(b.min[0])}, ${f(b.min[1])}, ${f(b.min[2])}`));
+  check('nothing stands in the ring street, the back street or the gate street', inTheWay.length === 0, inTheWay.slice(0, 4).join(' | '));
+  // And the back street is 6 m clear from end to end at the height of a runner.
+  const probe = { fraction: 1, nx: 0, ny: 0, nz: 0, startSolid: false };
+  world.trace(149.2, 1.3, -174, 149.2, 1.3, 33, 2.75, 0.9, 0.3, probe);
+  check('the back street is clear from one end to the other, right up to the coping on the wharf\'s edge', probe.fraction === 1 && !probe.startSolid, `stopped at z ${f(-174 + 207 * probe.fraction)}`);
+});
+
+section(() => {
+  // Random play from places all over this side, first with everything standing and then
+  // with everything that breaks broken: nobody leaves the world and nobody is held fast.
+  const things = new Breakables(world, level.breakables);
+  const starts = [[137, 0, -82], [137, 4, -76], [144.4, 8, -88], [144.6, 0, -46], [142, 16, -46], [129.9, -2.4, -45], [133, -4, -30], [143, -4, -63], [149, 0, -100],
+    [149, 0, -40], [143, 0, -141], [143.5, 0, -119], [160, 0, -94], [160, 0, -66], [160, 0, -27.8], [137, 21, -157], [160, 16, -152], [160, 18, -140], [137, 0, 8], [160, 16, 0], [137, 0, -69], [137, 0, -18], [148, 0, -130], [156, 0, -172.5]];
+  const { min, max } = level.bounds, problems = [];
+  let ticks = 0;
+  for (const open of [false, true]) {
+    if (open) things.breakAll();
+    starts.forEach(([x, y, z], n) => {
+      const rng = mulberry32(2200 + n + (open ? 500 : 0)), p = new PlayerController(world, { x, y, z });
+      let input = { ...IDLE }, anchor = [x, y, z], held = 0;
+      try {
+        for (let i = 0; i < 120 * 60; i++) {
+          if (i % 30 === 0) input = { forward: rng() < 0.75 ? 1 : rng() < 0.5 ? -1 : 0, strafe: rng() < 0.3 ? (rng() < 0.5 ? 1 : -1) : 0, crouchHeld: rng() < 0.2, yaw: input.yaw + (rng() - 0.5) * 1.6 };
+          p.step(T.tick, { ...input, jumpPressed: rng() < 0.06 });
+          p.events.length = 0;
+          ticks++;
+          if (p.px < min[0] || p.px > max[0] || p.py < min[1] || p.py > max[1] || p.pz < min[2] || p.pz > max[2]) throw new Error('left the world');
+          if (Math.hypot(p.px - anchor[0], p.py - anchor[1], p.pz - anchor[2]) > 0.3) {
+            anchor = [p.px, p.py, p.pz];
+            held = 0;
+          } else if (++held > 120 * 12) {
+            throw new Error('held fast for 12 s');
+          }
+        }
+      } catch (e) {
+        problems.push(`${e.message} at ${f(p.px)}, ${f(p.py)}, ${f(p.pz)} (start ${x}, ${y}, ${z}${open ? ', everything broken' : ''})`);
+      }
+    });
+  }
+  things.restore();
+  check(`random play from ${starts.length} places on this side, everything standing and everything broken: nobody escapes or sticks`, problems.length === 0,
+    problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play`);
 });
 
 finish();

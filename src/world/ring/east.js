@@ -1,5 +1,5 @@
 import { mulberry32 } from '../../rng.js';
-import { wall, slab, stairs, windingStairs, slopePlanes, octagonPlanes, along, picture, post, scaffold, shed, wallLantern, brazier, crate, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, CANDLE_LIGHT } from '../kit.js';
+import { wall, slab, stairs, windingStairs, slopePlanes, octagonPlanes, along, picture, paving, post, scaffold, shed, wallLantern, brazier, crate, ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, CANDLE_LIGHT } from '../kit.js';
 import { houses } from '../houses.js';
 import { bollard, barrel, sacks, cart, table, bookcase } from '../props.js';
 import { BASIN, BED, STONE } from './plan.js';
@@ -223,7 +223,7 @@ function hall(L) {
 
   // Inside. The lofts are galleries round the well the goods go up by: boards on beams,
   // the beams on posts down both sides of the cartway.
-  boards(L, ix0, iz0, ix1, iz1);
+  paving(L, 'plank', [ix0, iz0], [ix1, iz1], 2, 0.55);
   const floor = { ...PLANK, tint: 0.7, faces: { bottom: SOOT } }, timber = { ...PLANK, tint: 0.5 }, dark = { ...PLANK, tint: 0.42 };
   const flights = [[131.5, 136.75], [138, 143.25]], stair = [iz0, iz0 + 1.2];
   lofts.forEach((y, i) => {
@@ -245,13 +245,16 @@ function hall(L) {
   L.trimBox([xc - 0.02, 5.2, zc - 0.02], [xc + 0.02, eave, zc + 0.02], ROPE);
   L.trimBox([xc - 0.15, 4.8, zc - 0.15], [xc + 0.15, 5.2, zc + 0.15], IRONWORK);
 
-  // Three lamps, each hung: one under the loft in each aisle, one high in the well.
-  for (const [x, y, z, hung] of [[xc, 3, iz0 + 3.4, 3.75], [xc, 3, iz1 - 3.4, 3.75], [xc + 2.2, 10.6, zc, eave]]) {
-    L.lamp(x, y, z, 9, CANDLE_LIGHT);
-    L.trimBox([x - 0.14, y - 0.2, z - 0.14], [x + 0.14, y + 0.2, z + 0.14], { tex: 'lampGlass', fit: true });
-    L.trimBox([x - 0.03, y + 0.2, z - 0.03], [x + 0.03, hung, z + 0.03], IRONWORK);
-    L.halo(x, y, z, 1.8, [1.0, 0.95, 0.75]);
-  }
+  // Three lamps: a lantern on the wall of each aisle, clear of the stair and the doors,
+  // and one hung from the roof, high in the well. (The two on the walls hang low enough
+  // that the ledge outside, on the wall's other face, does not take them for its own.)
+  wallLantern(L, ix1, 2.5, iz0 + 3.2, -1, 0, { radius: 9, color: CANDLE_LIGHT });
+  wallLantern(L, ix0, 2.5, iz1 - 2, 1, 0, { radius: 9, color: CANDLE_LIGHT });
+  const lamp = [xc + 2.2, 10.6, zc];
+  L.lamp(...lamp, 9, CANDLE_LIGHT);
+  L.trimBox([lamp[0] - 0.14, lamp[1] - 0.2, zc - 0.14], [lamp[0] + 0.14, lamp[1] + 0.2, zc + 0.14], { tex: 'lampGlass', fit: true });
+  L.trimBox([lamp[0] - 0.03, lamp[1] + 0.2, zc - 0.03], [lamp[0] + 0.03, eave, zc + 0.03], IRONWORK);
+  L.halo(...lamp, 1.8, [1.0, 0.95, 0.75]);
 }
 
 // The houses on the corners where the gate street meets the ring street: stone, three
@@ -310,7 +313,7 @@ function backStair(L, side, a0, a1, floors) {
 // place of its own. Nothing here stands in the ring street, the back street or the gate
 // street.
 function yards(L) {
-  const [, a1] = ROW_A, [b0, b1] = ROW_B;
+  const [, b1] = ROW_B;
   // The north corner house is under repair: scaffolding up its back, in its yard, and
   // what the masons left by it. The south one has its back stair.
   scaffold(L, { axis: 'z', at: 140, from: -146.6, out: 1, stages: [9.6, 6.4, 3.2] });
@@ -325,19 +328,21 @@ function yards(L) {
   // third loft is level with the eaves across the court.
   backStair(L, { axis: 'x', at: -24, out: -1 }, 157, 162.25, 4);
   cart(L, 165.6, -27.6, 0.3, 'barrels');
-  // Each lane of the outer row ends at the outer wall in a lean-to; and one stands in
-  // each corner where the rows end against it.
+  // Each lane of the outer row ends at the outer wall in a lean-to.
   for (const z of [-96, -68, 6]) shed(L, [b1 - 2.8, z], [b1, z + 4]);
-  shed(L, [b1 - 4, -172.6], [b1, -170]);
-  shed(L, [b1 - 4, 30], [b1, 32.6]);
+  // In the corner at each end of the row, where it meets the outer wall, the end
+  // warehouse has scaffolding up: three stages, the highest against the wall. It stands
+  // off the warehouse by the depth of the ledges, which run on behind it.
+  scaffold(L, { axis: 'x', at: -170.66, from: b1 - 8.4, out: -1, stages: [3.2, 6.4, 9.6] });
+  scaffold(L, { axis: 'x', at: 30.66, from: b1 - 8.4, out: 1, stages: [3.2, 6.4, 9.6] });
   barrel(L, b1 - 3.3, -95.4, 0);
   barrel(L, b1 - 3.3, 9.4, 0);
   sacks(L, b1 - 3.5, -64.7, 0.2);
 
   // Landed on the quays and not yet carried in: against the gable walls, either side of
   // the doors, the quay's own width left clear along the basin.
-  for (const x of [131.6, 132.4, 133.2]) barrel(L, x, -71.45, 0);
-  barrel(L, 132, -71.5, 0.95);
+  for (const x of [129.8, 130.6, 131.4]) barrel(L, x, -71.45, 0);
+  barrel(L, 130.2, -71.5, 0.95);
   crate(L, 140.6, -71.4, 1.0, 0.1);
   crate(L, 141.7, -71.45, 0.9, 0.3);
   sacks(L, 143.2, -71.3, 0.1);
@@ -387,15 +392,28 @@ function stores(L) {
 // Lanterns on the walls, each in the middle of a block: none at a corner or a fork,
 // none before a door.
 function lights(L) {
-  const [a0, a1] = ROW_A, [b0] = ROW_B;
+  const [, a1] = ROW_A, [b0] = ROW_B;
   wallLantern(L, 160, 3.4, -134, 0, 1);
-  wallLantern(L, a1, 3.4, -163, 1, 0);
+  wallLantern(L, a1, 3.4, -161, 1, 0);
   wallLantern(L, b0, 3.4, -107.5, -1, 0);
-  wallLantern(L, a1, 3.4, -88, 1, 0);
-  wallLantern(L, 131.5, 3.4, -72, 0, 1);
+  wallLantern(L, a1, 3.4, -78, 1, 0);
+  wallLantern(L, 133.4, 3.4, -72, 0, 1);
   wallLantern(L, 133, 3.2, -96, 0, 1, { radius: 7 });
   wallLantern(L, a1, 3.4, -8, 1, 0);
-  wallLantern(L, b0, 3.4, 24, -1, 0);
+  wallLantern(L, b0, 3.4, 21.7, -1, 0);
+}
+
+// Underfoot: the quays and the wharf are flagged, which the streets are not; and a line
+// of flags runs down the middle of each street and lane, for the water.
+function floors(L) {
+  const [a0, a1] = ROW_A, [b0, b1] = ROW_B, mid = (a1 + b0) / 2;
+  paving(L, 'slab', [a0, HALL.z1], [b0, BASIN.z0], 3, 0.8);
+  paving(L, 'slab', [a1, BASIN.z0], [b0, BASIN.z1], 3, 0.8);
+  paving(L, 'slab', [a0, BASIN.z1], [b0, -14], 3, 0.8);
+  for (const [z0, z1] of [[-175, HALL.z1], [-14, 34]]) paving(L, 'slab', [mid - 0.4, z0], [mid + 0.4, z1], 3, 0.6, 0.024);
+  paving(L, 'slab', [a0, -130.4], [b1, -129.6], 3, 0.6, 0.026);
+  for (const z of [-94, 8]) paving(L, 'slab', [a0, z - 0.4], [b1 - 2.8, z + 0.4], 3, 0.6, 0.026);
+  paving(L, 'slab', [b0, -66.4], [b1 - 2.8, -65.6], 3, 0.6, 0.024);
 }
 
 // A prism with eight sides lying on its side, its axle along z: a drum.
@@ -434,7 +452,13 @@ function basin(L) {
     bollard(L, x, z0 - 0.75);
     bollard(L, x, z1 + 0.75);
   }
-  for (let z = -60; z < z1 - 2; z += 12) if (!gaps.some(([g0, g1]) => z > g0 - 1.5 && z < g1 + 1.5)) bollard(L, x1 + 0.75, z);
+  // The wharf is the back street and is left clear: along it boats tied up to iron rings
+  // in the wall's face.
+  for (let z = -60; z < z1 - 2; z += 12) {
+    if (gaps.some(([g0, g1]) => z > g0 - 1.5 && z < g1 + 1.5)) continue;
+    L.trimBox([x1 - 0.1, -0.5, z - 0.05], [x1, -0.4, z + 0.05], IRONWORK);
+    L.trimBox([x1 - 0.06, -0.86, z - 0.18], [x1 - 0.02, -0.5, z + 0.18], IRONWORK);
+  }
 }
 
 // A barge aground on the basin's bed, of the kind that lies in the moat and the canal:
@@ -478,7 +502,8 @@ function barge(L, cx, cz, bow, { mast = false } = {}) {
 // Four barges where the water left them: three in a line down the basin, waiting their
 // turn under the crane between stone mooring posts, each a jump from the next and the
 // first a jump from the north quay; the fourth across the foot of the line by the south
-// quay, a plank from its cabin roof up to the coping.
+// quay, a plank from its cabin roof up to the coping. The two that wait have their masts
+// up; the one under the jib and the one at the quay have theirs down.
 function barges(L) {
   const x = 129, { axis } = CRANE;
   // What each carries is stowed to one side, so there is a way along the other from
@@ -542,7 +567,7 @@ function crane(L) {
 
   // Inside: the stair winds up round the walls from beside the door, six flights to the
   // jib's floor; in the well between them stand the two treadwheels on their axle.
-  boards(L, ix0, iz0, ix1, iz1);
+  paving(L, 'plank', [ix0, iz0], [ix1, iz1], 2, 0.55);
   windingStairs(L, { min: [ix0, iz0], max: [ix1, iz1], y0: 0, y1: floor, width: w, rise: floor / 6, start: 2, style: { ...PLANK, tint: 0.55 } });
   slab(L, [ix0, iz0], [ix1, iz1], floor - 0.25, floor, { ...PLANK, tint: 0.6, faces: { bottom: SOOT } }, [[ix0, iz0 + w, ix0 + w, iz1]]);
   const wheel = { ...PLANK, tint: 0.45 };
@@ -550,29 +575,23 @@ function crane(L) {
     L.solid(drumPlanes(xc, 1.9, 1.6, za, zb), wheel);
     for (const [z, out] of [[za - 0.02, -1], [zb + 0.02, 1]]) picture(L, 'wheel', { axis: 'x', at: z, c: xc, y0: 0.3, w: 3.2, h: 3.2, out });
   }
-  L.trim(drumPlanes(xc, 1.9, 0.28, axis - 0.8, axis + 0.8), BEAM);
+  L.solid(drumPlanes(xc, 1.9, 0.28, axis - 0.8, axis + 0.8), BEAM);
   L.trimBox([xc - 0.02, 2.1, axis - 0.02], [xc + 0.02, floor - 0.25, axis + 0.02], ROPE);
-  wallLantern(L, xc, 3, iz0, 0, 1, { radius: 8, color: CANDLE_LIGHT });
+  wallLantern(L, ix1, 3, axis + 2.1, -1, 0, { radius: 8, color: CANDLE_LIGHT });
   wallLantern(L, xc, floor + 2, iz1 + t - h, 0, -1, { radius: 8, color: CANDLE_LIGHT });
 
   // The jib: one timber through the tower at its floor. Its head is out over the basin,
-  // strutted from the wall below and tied from the cap above; its tail goes back over
-  // the wharf into the wall of the warehouse the crane serves.
+  // strutted from the wall below; its tail goes back over the wharf into the wall of
+  // the warehouse the crane serves. Nothing stands on it: it is a way out over the basin.
   const timber = { ...PLANK, tint: 0.45 };
   L.box([tip, floor - 0.5, axis - 0.3], [x0, floor, axis + 0.3], timber);
   L.box([x1, floor - 0.5, axis - 0.3], [ROW_B[0], floor, axis + 0.3], timber);
   strut(L, [x0, floor - 5], [x0 - 5, floor - 0.5], axis, 0.3, timber);
   strut(L, [x1, floor - 3.5], [x1 + 3.2, floor - 0.5], axis, 0.3, timber);
-  strut(L, [x0, eave - 0.3], [tip + 1.2, floor + 0.06], axis, 0.06, IRONWORK);
-  // The rope from its head, and the hook a load is slung from.
-  L.trimBox([tip + 0.3, floor, axis - 0.2], [tip + 0.7, floor + 0.4, axis + 0.2], IRONWORK);
-  L.trimBox([tip + 0.48, BED + 3.3, axis - 0.02], [tip + 0.52, floor, axis + 0.02], ROPE);
+  // The block under its head, the rope from it, and the hook a load is slung from.
+  L.trimBox([tip + 0.3, floor - 0.9, axis - 0.2], [tip + 0.7, floor - 0.5, axis + 0.2], IRONWORK);
+  L.trimBox([tip + 0.48, BED + 3.3, axis - 0.02], [tip + 0.52, floor - 0.9, axis + 0.02], ROPE);
   L.trimBox([tip + 0.35, BED + 2.9, axis - 0.15], [tip + 0.65, BED + 3.3, axis + 0.15], IRONWORK);
-}
-
-// A floor of boards inside a building: drawn on the ground, which is what is stood on.
-function boards(L, x0, z0, x1, z1) {
-  L.quad('plank', [x0, 0.02, z1], [x1, 0.02, z1], [x1, 0.02, z0], [x0, 0.02, z0], [x0 / 2, -z1 / 2, x1 / 2, -z0 / 2], 0.55);
 }
 
 export function buildEast(L) {
@@ -586,4 +605,5 @@ export function buildEast(L) {
   yards(L);
   stores(L);
   lights(L);
+  floors(L);
 }
