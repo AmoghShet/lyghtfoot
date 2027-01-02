@@ -5,12 +5,13 @@ import { Breakables } from '../src/breakables.js';
 import { mulberry32 } from '../src/rng.js';
 
 // Walks through a list of points [x, z] as follow() does, and stops on reaching the last.
-function go(p, route, seconds) {
+function go(p, route, seconds, each = () => {}) {
   let leg = 0;
   run(p, seconds, (t, pl) => {
     const [x, z] = route[leg], gap = Math.hypot(x - pl.px, z - pl.pz);
     return { yaw: yawTo(x - pl.px, z - pl.pz), forward: gap < 1.2 ? 0.5 : 1 };
   }, (pl) => {
+    each(pl);
     if (Math.hypot(route[leg][0] - pl.px, route[leg][1] - pl.pz) < 0.3) leg++;
     return leg < route.length;
   });
@@ -193,6 +194,28 @@ section(() => {
   let over = false;
   run(e, 4, leap(NORTH, 0, -1), (pl) => !(over = pl.state === 'ground' && pl.pz < -29.2 && pl.py > 12));
   check('the third landing -> a jump across the court -> the roof of the warehouse north of it', over, where(e));
+});
+
+section(() => {
+  // On the north quay the crates landed there are stacked one, two and three high against
+  // the entered warehouse: up them to the ledge, along it to the stage before the first
+  // loft's loading door, and in.
+  const p = stand(137.6, 0, -71.05);
+  let least = 99;
+  const stack = go(p, [[142.3, -71.05]], 4) && near(p.py, 3.15);
+  const ledge = pull(p, NORTH, () => false, 3.7);
+  const inside = go(p, [[138.5, -71.7], [137, -71.55], [137, -73.5]], 5, (pl) => { least = Math.min(least, pl.py); }) && near(p.py, 4);
+  check('north quay -> crates one, two and three high, a vault each -> the ledge (3.75 m) -> the stage -> in at the loading door', stack && ledge && inside && least > 3.7, `${where(p)}, ${[stack, ledge, inside].map((v) => (v ? 1 : 0)).join('')}, lowest ${f(least)}`);
+  // A ledge is a line along a front, and a stage is a step on it: from one end of a long
+  // warehouse's front to the other, over the stage in the middle.
+  const q = stand(127.69, 3.75, -165);
+  let lowest = 99;
+  run(q, 4, () => ({ yaw: SOUTH, forward: 1 }), (pl) => { lowest = Math.min(lowest, pl.py); return pl.pz < -147.6; });
+  check('the ledge along a long warehouse\'s front (3.75 m) -> over its stage (4 m) -> on to the far end', q.pz >= -147.6 && lowest > 3.7 && q.py < 3.8, `${where(q)}, lowest ${f(lowest)}`);
+  // And in the entered warehouse, a beam across the well joins the two upper lofts.
+  const r = stand(134.8, 8, -86);
+  run(r, 3, () => ({ yaw: SOUTH, forward: 1 }), (pl) => pl.pz < -78);
+  check('upper loft -> the beam across the well -> the upper loft on the other side', r.pz >= -78 && near(r.py, 8), where(r));
 });
 
 section(() => {

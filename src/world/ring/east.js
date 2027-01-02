@@ -339,18 +339,23 @@ function yards(L) {
   barrel(L, b1 - 3.3, 9.4, 0);
   sacks(L, b1 - 3.5, -64.7, 0.2);
 
-  // Landed on the quays and not yet carried in: against the gable walls, either side of
-  // the doors, the quay's own width left clear along the basin.
+  // Landed on the quays and not yet carried in: against the gable walls, the quay's own
+  // width left clear along the basin. On each quay the crates are stacked as they came
+  // off the hoist, one, two and three high in a row: each a vault above the last, for as
+  // long as they stand, and the ledge a vault above the highest.
+  const crates = (x, z) => [0, 1, 2].forEach((k) => {
+    for (let n = 0; n <= k; n++) crate(L, x + k * 1.15, z, 1.05, 0, n * 1.05);
+  });
   for (const x of [129.8, 130.6, 131.4]) barrel(L, x, -71.45, 0);
   barrel(L, 130.2, -71.5, 0.95);
-  crate(L, 140.6, -71.4, 1.0, 0.1);
-  crate(L, 141.7, -71.45, 0.9, 0.3);
-  sacks(L, 143.2, -71.3, 0.1);
-  cart(L, 132.5, -15.4, 1.45, 'sacks');
-  for (const x of [139.6, 140.4]) barrel(L, x, -14.55, 0);
-  crate(L, 141.6, -14.6, 1.0, 0.2);
-  crate(L, 141.6, -14.6, 0.7, 0.5, 1.0);
-  sacks(L, 143, -14.7, 0.2);
+  crates(140, -71.42);
+  sacks(L, 144.4, -71.3, 0.1);
+  for (const x of [129.8, 130.6, 131.4]) barrel(L, x, -14.55, 0);
+  barrel(L, 130.2, -14.5, 0.95);
+  cart(L, 133, -15.4, 1.45, 'sacks');
+  crates(136, -14.58);
+  sacks(L, 141.4, -14.7, 0.2);
+  sacks(L, 142.6, -14.65, 1.2);
   brazier(L, 144.6, -14.7);
 }
 
