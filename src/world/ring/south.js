@@ -600,7 +600,7 @@ function tanners(L, rng) {
     L.solid(slopePlanes({ min: [lean.x0, za], max: [lean.x1 - 0.2, zb], low: under(lean.x1 - 0.2) - 0.02, high: under(lean.x0) - 0.02, rises: '-x', base: 0 }), BOARD);
   }
   for (const z of [40.1, 43.75, 47.4]) post(L, lean.x1 - 0.13, z, 0, under(lean.x1 - 0.13) - 0.02);
-  L.trimBox([lean.x1 - 0.25, under(lean.x1) - 0.24, lean.z0], [lean.x1 - 0.01, under(lean.x1) - 0.02, lean.z1], BEAM);
+  L.box([lean.x1 - 0.25, under(lean.x1) - 0.24, lean.z0 + 0.25], [lean.x1 - 0.01, under(lean.x1 - 0.25), lean.z1 - 0.25], { ...BEAM, faces: { top: null } });
   for (const z of [38.4, 42, 45.6, 49.2]) {
     L.breakable('wood', () => {
       L.solid(slopePlanes({ min: [-103.6, z - 0.2], max: [-101.7, z + 0.2], low: 0.45, high: 1.15, rises: '-x', thick: 0.2 }), BEAM);
@@ -659,8 +659,9 @@ function tanners(L, rng) {
     }
     L.gable({ x0: a, x1: b, z0: d0, z1: d1, y0: eave, ridge: eave + ((b - a) / 2) * 0.55, axis: 'z' }, { ...SLATE, faces: { bottom: CEILING, north: BOARD, south: BOARD } });
     for (const x of [a + 0.14, b - 0.14]) {
-      L.trimBox([x - 0.12, eave - 0.3, d0 + 0.28], [x + 0.12, eave - 0.02, d1 - 0.28], BEAM);
-      L.trimBox([x - 0.12, deck - 0.46, d0 + 0.28], [x + 0.12, deck - 0.2, d1 - 0.28], BEAM);
+      // (The plates under the eaves and under the floor's edges are beams within a jump's reach: solid.)
+      L.box([x - 0.12, eave - 0.3, d0 + 0.28], [x + 0.12, eave, d1 - 0.28], { ...BEAM, faces: { top: null } });
+      L.box([x - 0.12, deck - 0.46, d0 + 0.28], [x + 0.12, deck - 0.2, d1 - 0.28], { ...BEAM, faces: { top: null } });
       for (const z of [40.7, 45.9]) for (const s of [-1, 1]) brace(L, [x, eave - 1.1, z + s * 0.14], [x, eave - 0.3, z + s * 0.94], BEAM);
     }
     // Poles across the drying floor above head height, hides over some of them; a
