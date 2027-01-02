@@ -1,0 +1,243 @@
+// The east side of the ring: the Basin. Scripted players take the routes built there.
+import { level, world, stand, run, follow, reach, check, section, finish, near, where, f, topAt, yawTo, NORTH, SOUTH, EAST, WEST } from './harness.js';
+
+// Walks through a list of points [x, z] as follow() does, and stops on reaching the last.
+function go(p, route, seconds) {
+  let leg = 0;
+  run(p, seconds, (t, pl) => {
+    const [x, z] = route[leg], gap = Math.hypot(x - pl.px, z - pl.pz);
+    return { yaw: yawTo(x - pl.px, z - pl.pz), forward: gap < 1.2 ? 0.5 : 1 };
+  }, (pl) => {
+    if (Math.hypot(route[leg][0] - pl.px, route[leg][1] - pl.pz) < 0.3) leg++;
+    return leg < route.length;
+  });
+  return leg === route.length;
+}
+
+// Climbs a lane by kicking between its two walls, which face each other across z: `north`
+// and `south` are their faces, `door` the one the way out is in or on. From the floor
+// it runs at the other wall and jumps; in the air it taps jump at each wall in turn.
+// Once the next crossing would bring it within reach of the way out, it turns to that
+// wall and holds forward, which is how any edge is pulled up onto.
+const RISE_PER_KICK = 1.1;
+function climbLane(player, { north, south, door, target, seconds, there = () => true }) {
+  let last = 0, final = false;
+  const doorSide = door === north ? -1 : 1, out = doorSide < 0 ? NORTH : SOUTH, across = doorSide < 0 ? SOUTH : NORTH;
+  return reach(player, seconds, (t, p) => {
+    if (p.state === 'mantle' || final) return { yaw: out, forward: 1 };
+    if (p.state === 'ground') {
+      last = doorSide;
+      return { yaw: across, forward: 1, jumpPressed: true };
+    }
+    const side = p.pz < north + 0.62 ? -1 : p.pz > south - 0.62 ? 1 : 0;
+    const tap = p.state === 'air' && side !== 0 && side !== last;
+    if (tap) {
+      last = side;
+      final = side !== doorSide && p.py + RISE_PER_KICK >= target - 3;
+    }
+    return { yaw: EAST, jumpPressed: tap };
+  }, target, there);
+}
+
+section(() => {
+  // The crane: in at the door on the wharf's side, round the stair to the jib's floor.
+  const p = stand(149, 0, -46);
+  const ring = [[144.6, -48.5], [139.6, -48.5], [139.6, -43.5], [144.6, -43.5]];
+  const up = follow(p, [[144.6, -46], ...ring, ...ring.slice(0, 2), [139.6, -43.5]], 30);
+  check('wharf -> the crane\'s door -> six flights round its walls -> the jib\'s floor (16 m)', up && near(p.py, 16), where(p));
+});
+
+section(() => {
+  // From that floor the jib goes out west over the basin: along it, off its head, and
+  // the fall is 20 m into the bed. Slide held on the way down turns it into speed.
+  const p = stand(142, 16, -46);
+  let top = 0;
+  run(p, 6, (t, pl) => ({ yaw: WEST, forward: 1, crouchHeld: pl.px < 128.4 }), (pl) => {
+    top = Math.max(top, pl.speed);
+    return !(pl.py < -3.9 && pl.state !== 'air' && pl.px < 124);
+  });
+  check('jib\'s floor -> along the jib -> off its head into the basin, landing in a slide', near(p.py, -4, 0.1) && top > 25, `${where(p)}, top speed ${f(top)} m/s`);
+
+  // The jib's tail goes back over the wharf to the tall warehouse's roof, level with it.
+  const q = stand(142, 16, -46);
+  check('jib\'s floor -> along its tail over the wharf -> the roof of the warehouse behind (16 m)', follow(q, [[150, -46], [155, -46]], 4) && near(q.py, 16), where(q));
+
+  // And from the jib, outside, the cap is a jump and a pull-up: the top of the crane.
+  const r = stand(137.3, 16, -46);
+  let capped = false;
+  run(r, 3, (t, pl) => ({ yaw: EAST, forward: 1, jumpPressed: t === 0 }), (pl) => !(capped = pl.state === 'ground' && pl.py > 19.2));
+  run(r, 6, () => ({ yaw: EAST, forward: 1 }), (pl) => pl.py < 24.3);
+  check('the jib -> the crane\'s cap by a jump and a pull-up -> its point (24.6 m)', capped && r.py > 24.3, where(r));
+});
+
+section(() => {
+  // Water stairs: down from the wharf to the bed by the flight in the north-east corner,
+  // and back up it.
+  const p = stand(148.5, 0, -65.4);
+  const down = follow(p, [[146.2, -65.4], [138.5, -65.4]], 5) && near(p.py, -4);
+  const up = follow(p, [[146.2, -65.4], [148.5, -65.4]], 5) && near(p.py, 0);
+  check('wharf -> water stairs -> the basin\'s bed, and back up them', down && up, where(p));
+  // Each of the three flights is there, from the wharf's edge to the bed.
+  const flights = level.flights.filter(({ min, max, low }) => low === -4 && min[0] > 139 && max[0] < 146.1 && min[1] > -67 && max[1] < -21);
+  check('three flights of water stairs go down from the wharf', flights.length === 3, `${flights.length}`);
+});
+
+section(() => {
+  // Off the wharf at a run with slide held: 4 m down into the basin, and out of the
+  // landing faster than any slide from a run.
+  const p = stand(151, 0, -58);
+  let top = 0, slid = false;
+  run(p, 3, (t, pl) => ({ yaw: WEST, forward: 1, crouchHeld: pl.px < 145.9 }), (pl) => {
+    if (pl.py < -3.9 && pl.state === 'slide') { slid = true; top = Math.max(top, pl.speed); }
+    return pl.px > 132;
+  });
+  check('a drop from the wharf into the basin lands in a slide at over 15 m/s', slid && top > 15, `${where(p)}, ${f(top)} m/s`);
+});
+
+section(() => {
+  // Across the basin on the barges: from the north quay down onto the first, stem to
+  // stern along each and a jump to the next, and up the plank to the south quay. The
+  // bed is never touched.
+  const p = stand(130, 0, -69);
+  let lowest = 0;
+  run(p, 12, (t, pl) => {
+    const edge = pl.state === 'ground' && topAt(pl.px, pl.pz + 0.9, pl.py + 1) < pl.py - 1;
+    return { yaw: SOUTH, forward: 1, jumpPressed: edge };
+  }, (pl) => {
+    lowest = Math.min(lowest, pl.py);
+    return !(pl.pz > -20.5 && pl.state === 'ground');
+  });
+  check('north quay -> four barges, one jump each -> the plank -> south quay', p.pz > -20.5 && near(p.py, 0) && lowest > -3, `${where(p)}, lowest ${f(lowest)}`);
+});
+
+section(() => {
+  // The warehouse that is entered. Its loading floor is open through: in at the cart
+  // arch on the ring street, out at the one on the back street, at a run.
+  const p = stand(124, 0, -82);
+  check('ring street -> through the warehouse\'s loading floor -> the back street', follow(p, [[150, -82]], 3.2) && near(p.py, 0), where(p));
+
+  // From the cartway up the stair on the north wall: the first loft, then the second.
+  const q = stand(137, 0, -82);
+  const first = go(q, [[130.6, -88], [130.9, -90.8], [137.4, -90.8]], 6) && near(q.py, 4);
+  const second = go(q, [[143.9, -90.8]], 4) && near(q.py, 8);
+  check('loading floor -> the stair -> the first loft (4 m) -> the second (8 m)', first && second, where(q));
+  // Round the gallery to the loading door over the quay, out onto its stage, and off:
+  // 12 m down into the basin.
+  const out = go(q, [[144.4, -88], [144.4, -76], [137, -76], [137, -71.6]], 6) && near(q.py, 8);
+  let top = 0;
+  run(q, 4, (t, pl) => ({ yaw: SOUTH, forward: 1, crouchHeld: pl.pz > -70.9 }), (pl) => {
+    top = Math.max(top, pl.speed);
+    return !(pl.py < -3.9 && pl.state !== 'air' && pl.pz > -55);
+  });
+  check('second loft -> its loading door over the north quay -> the stage -> a dive into the basin', out && near(q.py, -4, 0.1) && top > 20, `${where(q)}, top speed ${f(top)} m/s`);
+
+  // A loft's loading door on a street side opens onto a stage over the street.
+  const r = stand(144.4, 4, -82);
+  check('first loft -> the loading door over the back street -> its stage', go(r, [[146.5, -82]], 2) && near(r.py, 4), where(r));
+  // The door on the quay has a leaf, and stops a walker until it is cut down.
+  const d = stand(137, 0, -76);
+  run(d, 1.5, () => ({ yaw: SOUTH, forward: 1 }));
+  check('the door onto the north quay is shut', d.pz < -72.5 && level.breakables.some((b) => b.kind === 'door' && b.min[0] > 135 && b.max[0] < 139 && b.min[2] > -73 && b.max[2] < -71.9), where(d));
+});
+
+section(() => {
+  // The lane north of that warehouse is climbed by kicks between the two gable walls, and
+  // half-way up is the warehouse's tall door into its second loft.
+  const p = stand(137, 0, -94);
+  const inAt = climbLane(p, { north: -96, south: -92, door: -92, target: 8, seconds: 14, there: (pl) => pl.pz > -91.9 });
+  check('lane floor -> kicks between the gable walls -> the door into the second loft (8 m)', inAt, where(p));
+});
+
+// Presses jump wherever the way ahead falls away: at a roof's edge, at a ridge.
+const leap = (yaw, dx, dz, drop = 0.6) => (t, pl) => ({ yaw, forward: 1, jumpPressed: pl.state === 'ground' && topAt(pl.px + dx * 0.9, pl.pz + dz * 0.9, pl.py + 1) < pl.py - drop });
+// One pull-up: runs the way it is facing, jumps once `when` holds, and is up when it
+// stands higher than `above`.
+function pull(p, yaw, when, above) {
+  let pressed = false, up = false;
+  run(p, 3, (t, pl) => {
+    const press = !pressed && pl.state === 'ground' && when(pl);
+    pressed ||= press;
+    return { yaw, forward: 1, jumpPressed: press };
+  }, (pl) => !(up = pl.state === 'ground' && pl.py > above));
+  return up;
+}
+
+section(() => {
+  // Ways up from the street, each top no more than 3.6 m above the last. North of the
+  // gate street, the corner house's yard: scaffolding in three stages to its roof, and
+  // from the roof the stepped gable of the warehouse beside it, up to the ridge.
+  const p = stand(148, 0, -139.6);
+  const yard = go(p, [[144.4, -141.1], [143.6, -139.6]], 3);
+  const s1 = pull(p, WEST, (pl) => pl.px < 142.9, 3.1), s2 = pull(p, NORTH, (pl) => pl.pz < -139.9, 6.3), s3 = pull(p, NORTH, (pl) => pl.pz < -142.7, 9.5);
+  const roof = pull(p, WEST, () => true, 11.9);
+  check('back street -> the yard -> scaffold 3.2 -> 6.4 -> 9.6 -> the corner house\'s roof (12 m)', yard && s1 && s2 && s3 && roof && near(p.py, 12), `${where(p)}, ${[yard, s1, s2, s3, roof].map((v) => (v ? 1 : 0)).join('')}`);
+  const gable = go(p, [[133, -143.4], [129.5, -144.4], [129.5, -145.8]], 4) && pull(p, NORTH, () => true, 13.7);
+  run(p, 8, (t, pl) => ({ yaw: yawTo(1, -147.25 - pl.pz), forward: 1 }), (pl) => pl.px < 136.6);
+  check('that roof -> the warehouse\'s stepped gable -> step by step to its ridge (21 m)', gable && p.py > 20.9 && p.pz < -147, where(p));
+
+  // South of it, the other corner house's back stair: three flights to its roof.
+  const q = stand(148, 0, -119.4);
+  const flights = go(q, [[143.9, -119.4], [143.9, -115.35], [140.65, -115.35], [140.65, -121.9], [142.15, -121.9], [142.15, -115.35], [140.65, -115.35], [140.65, -121.9], [137.5, -121.9]], 14);
+  check('back street -> the yard -> the back stair, three flights -> the corner house\'s roof (12 m)', flights && near(q.py, 12), where(q));
+
+  // By the south end of the wharf, the stair in the court: four flights to the roof of
+  // the tall warehouse, and from its third landing a jump onto the eaves across the court.
+  const r = stand(150, 0, -24.65);
+  const third = go(r, [[156.4, -24.65], [162.9, -24.65], [162.9, -26.15], [156.35, -26.15], [156.35, -24.65], [162.9, -24.65]], 12) && near(r.py, 12);
+  const top = go(r, [[162.9, -26.15], [156.35, -26.15], [156.35, -22]], 6) && near(r.py, 16);
+  check('wharf -> the court -> its stair -> the third landing (12 m) -> the tall warehouse\'s roof (16 m)', third && top, where(r));
+  const e = stand(162.9, 12, -24.8);
+  let over = false;
+  run(e, 4, leap(NORTH, 0, -1), (pl) => !(over = pl.state === 'ground' && pl.pz < -29.2 && pl.py > 12));
+  check('the third landing -> a jump across the court -> the roof of the warehouse north of it', over, where(e));
+});
+
+section(() => {
+  // A roof run along the inner row: the ridge of one long warehouse, over its stepped
+  // gable, a jump across the lane, the ridge of the next to its far end by the basin.
+  const p = stand(137, 20.6, -112);
+  let lowest = 99, end = false;
+  run(p, 8, leap(SOUTH, 0, 1, 2), (pl) => {
+    lowest = Math.min(lowest, pl.py);
+    return !(end = pl.pz > -72.6 && pl.state === 'ground');
+  });
+  check('a ridge of the inner row -> over the lane by a jump -> the next ridge, to the gable over the basin', end && lowest > 20.4, `${where(p)}, lowest ${f(lowest)} m`);
+  // And off the end of it: over the quay and 25 m down into the basin.
+  let top = 0;
+  run(p, 5, (t, pl) => ({ yaw: SOUTH, forward: 1, jumpPressed: t === 0, crouchHeld: pl.pz > -71.5 }), (pl) => {
+    top = Math.max(top, pl.speed);
+    return !(pl.py < -3.9 && pl.state !== 'air' && pl.pz > -48);
+  });
+  check('the gable over the basin -> a leap over the quay -> into the basin, and on past the crane\'s pier', near(p.py, -4, 0.1) && p.pz > -48 && top > 28, `${where(p)}, top speed ${f(top)} m/s`);
+
+  // And along the outer row: from a flat roof onto the ridge of the gabled warehouse
+  // beside it, and from that ridge a jump that comes up short of the flat roof across
+  // the lane and is caught on its wall.
+  const q = stand(160, 16, -114);
+  let there = false;
+  run(q, 8, leap(SOUTH, 0, 1), (pl) => !(there = pl.state === 'ground' && near(pl.py, 16) && pl.pz > -91));
+  check('a flat roof of the outer row -> the ridge beside it -> over the lane, caught on the wall -> the next flat roof', there, where(q));
+});
+
+section(() => {
+  // The outer row's lanes end at the outer wall and are climbed by kicks: up between a
+  // tall warehouse and a gabled one, and out onto the gabled one's eaves.
+  const p = stand(160, 0, -94);
+  let last = 0, final = false, out = false;
+  run(p, 14, (t, pl) => {
+    if (pl.state === 'mantle' || final) return { yaw: NORTH, forward: 1 };
+    if (pl.state === 'ground') {
+      last = -1;
+      return { yaw: SOUTH, forward: 1, jumpPressed: true };
+    }
+    const side = pl.pz < -96 + 0.62 ? -1 : pl.pz > -92 - 0.62 ? 1 : 0, tap = pl.state === 'air' && side !== 0 && side !== last;
+    if (tap) {
+      last = side;
+      final = side === 1 && pl.py + RISE_PER_KICK >= 12 - 3;
+    }
+    return { yaw: EAST, jumpPressed: tap };
+  }, (pl) => !(out = pl.state === 'ground' && pl.py > 12 && pl.pz < -96));
+  check('a lane of the outer row -> kicks between its walls -> the eaves of the gabled warehouse (12 m)', out, where(p));
+});
+
+finish();
