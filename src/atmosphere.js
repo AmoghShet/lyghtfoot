@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { ZONES } from './air.js';
 
+// How fog thickens with distance. Its density is the zone's, times `low` at the ground
+// and `high` from 14 m up; what is lit keeps `1 - lit` of itself however far it is.
+export const FOG = { low: 1.3, high: 0.75, power: 1.4, lit: 0.72 };
+
 export const atmosphere = {
   uFogTint: { value: new THREE.Vector3(...ZONES.timber.tint) },
   uFogDensity: { value: ZONES.timber.density },

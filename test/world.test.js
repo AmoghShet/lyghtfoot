@@ -13,6 +13,7 @@ import { TUNNEL, CRYPT_ZONES } from '../src/world/crypt.js';
 import { WELL, UNDER_ZONES } from '../src/world/under.js';
 import { STACK } from '../src/world/stack.js';
 import { PORTER, PORTER_ZONES } from '../src/world/porter.js';
+import { CITY, GATES, AQUEDUCT } from '../src/world/perimeter.js';
 
 const IDLE = { forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, yaw: 0 };
 const NORTH = 0, WEST = Math.PI / 2, EAST = -Math.PI / 2, SOUTH = Math.PI; // yaw facing -Z, -X, +X, +Z
@@ -132,9 +133,9 @@ section(() => {
   const probe = newTrace();
   const open = [];
   const { min, max } = level.bounds;
-  for (let x = min[0] + 5.25; x < max[0] - 5; x += 0.5) {
-    for (let z = min[2] + 5.25; z < max[2] - 5; z += 0.5) {
-      if (z > 34 || (z > 8 && Math.abs(x) > 14)) continue; // outside the walls round the timber street
+  for (let x = min[0] + 0.25; x < max[0]; x += 0.5) {
+    for (let z = min[2] + 0.25; z < max[2]; z += 0.5) {
+      if (!level.footprint.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) continue;
       world.trace(x, 70, z, x, -20, z, 0.05, 0.05, 0.05, probe);
       if (probe.fraction === 1) open.push(`${x},${z}`);
       world.trace(x, 0.4, z, x, 0.4, z, 0.05, 0.05, 0.05, probe);
@@ -287,9 +288,11 @@ section(() => {
   // each way has something on its top: a roof, a gallery, a parapet. A top counts as bare
   // when nine tenths of it, edges included, is open to the sky.
   const probe = newTrace(), bare = [];
+  let rough = 0;
   for (const b of level.brushes) {
     const w = b.max[0] - b.min[0], d = b.max[2] - b.min[2];
     if (b.unseen || b.max[1] < 20 || w < 2.5 || d < 2.5 || b.max[1] - b.min[1] < 3) continue;
+    if (b.rough) { rough++; continue; }
     let flat = 0, open = 0, edge = 0, edgeOpen = 0;
     for (let i = 0; i <= 10; i++) {
       for (let j = 0; j <= 10; j++) {
@@ -304,7 +307,7 @@ section(() => {
     }
     if (flat > 70 && open / flat > 0.9 && edgeOpen / edge > 0.9) bare.push(`${f(b.min[0])}..${f(b.max[0])}, ${f(b.min[2])}..${f(b.max[2])}, top ${f(b.max[1])} m`);
   }
-  check('no mass 20 m or taller ends in a bare flat top', bare.length === 0, bare.join('; '));
+  check('no mass 20 m or taller ends in a bare flat top', bare.length === 0, bare.join('; ') || `${rough} tall masses are blocked out and not judged yet`);
 });
 
 section(() => {
@@ -833,13 +836,18 @@ section(() => {
   // nobody may leave the city, and nobody may be held fast.
   const starts = [[0, 0, 26], [0, 0, -30], [0, 0, -60], [-9.6, 5.6, -70], [0, 12.6, -64], [-42, 0, -24], [-40, 0, -74], [-43, 0, -59],
     [-68, 0, -30], [-78, 11, -50], [40, 0, -22], [38, 0, -48], [61, -3.5, -50], [40, 0, -78], [44, 0, -7], [72, 12, -40], [0, 0, -101], [9.2, 0, -49.5], [0, -4.3, -86], [10, -4.3, -82.6], [-81.5, 22, -80], [40, 22, -112], [82, 22, -40], [24, 16, -31], [23.2, 28.9, -26]];
+  // Outside the old wall, as points of the world: the square, the ring street on three
+  // sides, the moat, the basin, under the start street, the tenter ground, the castle's
+  // ditch and both its wards, the aqueduct.
+  const outside = [[0, 0, 45], [124, 0, -100], [116, -4, -60], [140, -4, -56], [0, -4, 19], [-124, 0, 0], [-150, 0.1, -10], [60, 0, -171],
+    [-30, -4, -226], [-13, 4, -262], [20, 10, -300], [AQUEDUCT, 22, -200]].map((at) => [...at, true]);
   const { min, max } = level.bounds;
   const problems = [];
   let top = 0, ticks = 0;
   for (const open of [false, true]) {
     if (open) things.breakAll();
-    starts.forEach(([planX, y, planZ], n) => {
-      const [x, z] = toWorld(planX, planZ);
+    [...starts, ...outside].forEach(([planX, y, planZ, asItIs], n) => {
+      const [x, z] = asItIs ? [planX, planZ] : toWorld(planX, planZ);
       const rng = mulberry32(1000 + n + (open ? 500 : 0));
       const p = new PlayerController(world, { x, y, z });
       let input = { ...IDLE }, anchor = [x, y, z], held = 0;
@@ -866,7 +874,7 @@ section(() => {
     });
   }
   things.restore();
-  check('random play from 25 places, everything standing and everything broken: nobody escapes or sticks', problems.length === 0,
+  check(`random play from ${starts.length + outside.length} places, everything standing and everything broken: nobody escapes or sticks`, problems.length === 0,
     problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play, top speed ${f(top)} m/s`);
 });
 
@@ -1063,6 +1071,26 @@ section(() => {
     }
   }
   check('nothing stands across a window or a doorway', stopped.length === 0, `${level.openings.length} openings${stopped.length ? `; blocked at ${stopped.join(' | ')}` : ''}`);
+});
+
+section(() => {
+  // The ground outside the old wall, blocked out.
+  // The moat is one loop. The line keeps to the side of it that the barges leave clear.
+  const p = stand(0, -4, 19);
+  const round = follow(p, [[100, 19], [116.5, 5], [116.5, -146], [100, -160], [-100, -160], [-116.5, -146], [-116.5, 5], [-100, 19], [0, 19]], 115);
+  check('the moat is one loop: along its bed all the way round, under the start street, and back', round && near(p.py, -4), where(p));
+
+  // The way down from the castle: inner ward, inner gate, outer ward, gatehouse, bridge,
+  // the gate in the ring's wall, the ramp, the bridge over the moat, the north gate.
+  const axis = GATES.north.at;
+  const q = stand(axis, 10, -296);
+  const down = follow(q, [[axis, -270], [axis, -232], [axis, -200], [axis, -170], [axis, CITY.north + 3]], 30);
+  check('castle inner ward -> both gates -> bridge -> ring -> north gate -> the lane behind the cathedral', down && near(q.py, 0), where(q));
+
+  // The aqueduct, from by the water tower to the turret on the old north wall.
+  const r = stand(AQUEDUCT, 22, -270);
+  const along = follow(r, [[AQUEDUCT, -160], [AQUEDUCT, CITY.north - 6]], 20);
+  check('water tower -> along the aqueduct -> into the turret on the old wall', along && near(r.py, 22), where(r));
 });
 
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');

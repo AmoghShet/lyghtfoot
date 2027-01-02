@@ -11,6 +11,7 @@ import { atmosphere, blendAtmosphere } from './atmosphere.js';
 import { createSky } from './sky.js';
 import { createMotes } from './motes.js';
 import { createHalos } from './halos.js';
+import { createCulling } from './culling.js';
 import { buildWorld } from './world/index.js';
 import { Player } from './player.js';
 import { Sword } from './sword.js';
@@ -73,6 +74,7 @@ function showPart(chunk, id, visible) {
     position.needsUpdate = true;
   }
 }
+const cull = createCulling(chunks.map((chunk) => chunk.view));
 setLamps(street.lamps);
 scene.add(createHalos(street.halos, textures.halo));
 const { motes, streak } = createMotes();
@@ -257,6 +259,7 @@ function frame(now) {
     placeReadout.textContent = `x ${Math.round(player.x)}  y ${Math.round(player.y)}  z ${Math.round(player.z)}`;
   }
   streak(player.body.vx, player.body.vy, player.body.vz);
+  cull(camera, atmosphere.uFogDensity.value);
   retro.render([[scene, camera], [sword.scene, sword.camera]]);
   if (stats) {
     frames++;

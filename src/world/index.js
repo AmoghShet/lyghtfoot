@@ -12,9 +12,12 @@ import { buildUnder, UNDER_ZONES, UNDER_HOLES } from './under.js';
 import { buildStack, STACK_ZONES } from './stack.js';
 import { PORTER_ZONES } from './porter.js';
 import { ledges } from './relief.js';
+import { buildRing, RING } from './ring.js';
+import { buildCastle, CASTLE } from './castle.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
-// quarters either side, all inside the city wall.
+// quarters either side, all inside the old wall; outside it the moat, the ring of newer
+// ground within the outer wall, and the castle to the north.
 export function buildWorld() {
   const L = new LevelBuilder();
   const rng = mulberry32(11);
@@ -26,6 +29,8 @@ export function buildWorld() {
   buildEast(L, rng);
   buildCrypt(L);
   buildUnder(L);
+  buildRing(L);
+  buildCastle(L);
   ledges(L);
 
   const ground = { ...COBBLE, show: ['top'] };
@@ -68,13 +73,24 @@ export function buildWorld() {
     { ...grown(WEST, [-62, -8, -99], [-20, 40, -54]), name: 'cloister' },
     { ...grown(WEST, [-58, -8, -39], [-27, 40, -9]), name: 'market' },
     { min: [CITY.west, -8, CITY.north - 4], max: [-14, 40, CITY.south + 4], name: 'lanes' },
+    // Outside the old wall: the moat and the basin, the castle and its ditch.
+    { min: [-RING.moat.x - 1, -8, RING.moat.n - 1], max: [RING.rowA.x, -0.5, RING.moat.s + 1], name: 'canal' },
+    { min: [CASTLE.ditch.x0, -8, CASTLE.inner.z0], max: [CASTLE.ditch.x1, 60, CASTLE.ditch.z1], name: 'close' },
   ];
   const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];
 
   return {
     ...L.build(),
     spawn: { x: 0, y: 0, z: 26, yaw: 0 },
-    bounds: { min: [CITY.west - 9, -30, CITY.north - 9], max: [CITY.east + 9, 80, 40] },
+    bounds: { min: [-RING.wall.x - 1, -30, CASTLE.inner.z0 - 7], max: [RING.wall.x + 1, 80, RING.wall.s + 1] },
+    // What lies within the outer walls, as rectangles [x0, z0, x1, z1]: the ring with the
+    // old city inside it, the castle's ditch, and its two wards.
+    footprint: [
+      [-RING.wall.x, RING.wall.n, RING.wall.x, RING.wall.s],
+      [CASTLE.ditch.x0 - 8, CASTLE.ditch.z0, CASTLE.ditch.x1 + 8, CASTLE.ditch.z1],
+      [CASTLE.outer.x0, CASTLE.outer.z0, CASTLE.outer.x1, CASTLE.outer.z1],
+      [CASTLE.inner.x0, CASTLE.inner.z0, CASTLE.inner.x1, CASTLE.inner.z1],
+    ],
     zoneAt: (x, y, z) => (zones.find((zone) => inside(zone, x, y, z)) ?? { name: 'plaza' }).name,
   };
 }

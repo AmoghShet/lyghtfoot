@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { atmosphere, SKY_GRADIENT_GLSL, NOISE_GLSL } from './atmosphere.js';
+import { atmosphere, FOG, SKY_GRADIENT_GLSL, NOISE_GLSL } from './atmosphere.js';
 import { LAMP_BANDS } from './lamps.js';
 
 // Every lamp in the level, one texel column each: row 0 is position and radius, row 1 is
@@ -77,9 +77,9 @@ void main() {
 
   vec3 toFrag = vWorld - cameraPosition;
   float dist = length(toFrag);
-  float density = uFogDensity * mix(1.3, 0.75, smoothstep(0.0, 14.0, vWorld.y));
-  float fog = 1.0 - exp(-pow(dist * density, 1.4));
-  fog *= mix(1.0, 0.72, uEmissive);
+  float density = uFogDensity * mix(${FOG.low.toFixed(3)}, ${FOG.high.toFixed(3)}, smoothstep(0.0, 14.0, vWorld.y));
+  float fog = 1.0 - exp(-pow(dist * density, ${FOG.power.toFixed(3)}));
+  fog *= mix(1.0, ${FOG.lit.toFixed(3)}, uEmissive);
   gl_FragColor = vec4(mix(col, skyGradient(toFrag.y / dist), fog), 1.0);
 }
 `;

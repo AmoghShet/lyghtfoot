@@ -31,6 +31,18 @@ const STAIR = 1.7;         // width of the stair inside a corner tower
 export const GUARDROOM = 6.05;   // a ledge a run-up reaches only out of a slide
 export const WALL_TOWER = { half: 2.5, top: 28, t: 0.8 };
 const FLIGHT = { run: 16.5, landing: 2, d0: 5.3, d1: 6.7, head: 2.8 };
+// Gates cut through the wall to the ground outside it, where the wall has nothing of its
+// own and no house stands against it inside: each is where along its side, by the side's
+// own axis, with the passage's half width and its height. The north one goes through a
+// bay of the arcade and is the size of that bay's arch. The south gate is the gatehouse,
+// and beyond it the one through the end of the walls round the timber street.
+export const GATES = {
+  north: { at: -13, half: 2.2, top: 9.6 },
+  east: { at: -130, half: 2, top: 5 },
+  west: { at: -10, half: 2, top: 5 },
+  street: { half: 2, top: 6 },
+};
+export const AQUEDUCT = EAST.x(62);   // the north turret it comes in by
 
 const WALK_STYLE = { ...ASHLAR, faces: { top: { ...SLAB, tint: 0.85 } } };
 const STONE = { tex: 'ashlarHoles', tile: 4, tint: 0.78 };
@@ -115,7 +127,7 @@ function wallTower(L, f, c) {
 
 // A smaller tower that stands on the curtain only: a room the gallery passes through,
 // with a window over the city. These set the rhythm of the wall between the big towers.
-function turret(L, f, c) {
+function turret(L, f, c, door = false) {
   const half = 2.2, top = 27, t = 0.6;
   const stone = { ...ASHLAR, tint: 0.86, faces: { top: null } };
   const [d0, d1] = span(f.d(4), f.d(8));
@@ -125,7 +137,12 @@ function turret(L, f, c) {
     wall(L, { axis: f.across, at: e, from: d0, to: d1, y0: UPPER, y1: top, thick: t, style: stone,
       openings: [{ at: f.d(5.6), w: 1.8, y0: UPPER, y1: UPPER + 3, arch: true }] });
   }
-  f.box(L, [c - half, c + half], [8 - t, 8], [UPPER, top], stone);
+  if (door) {
+    wall(L, { axis: f.axis, at: f.d(8 - t / 2), from: c - half, to: c + half, y0: UPPER, y1: top, thick: t, style: stone,
+      openings: [{ at: c, w: 1.8, y0: UPPER, y1: UPPER + 3, arch: true }] });
+  } else {
+    f.box(L, [c - half, c + half], [8 - t, 8], [UPPER, top], stone);
+  }
   f.box(L, [c - half, c + half], [4, 8], [top, top + 0.3], { ...ASHLAR, tint: 0.86, faces: { bottom: CEILING } });
   const [mx, , mz] = f.at(c, 6, 0);
   L.pyramid([mx, mz], half + 0.25, top + 0.3, 4.2, SLATE);
@@ -141,6 +158,7 @@ function arcade(L, f, centres) {
     openings: centres.map((a) => ({ at: a, w: 4.4, y0: 0, y1: 9.6, arch: true })) });
   centres.forEach((a, i) => {
     const [x, , z] = f.at(a, 0.9, 0);
+    if (gateOn(f)?.at === a) return;
     if (i % 4 === 0) {
       barrel(L, x - 1.2, z, 0);
       barrel(L, x - 0.4, z + 0.1, 0);
@@ -163,6 +181,21 @@ function arcade(L, f, centres) {
       banner(L, { axis: f.axis, at: f.d(1.8), c: a, top: 7, w: 1.2, out: -f.out });
     }
   });
+}
+
+// Where along side `f` a gate goes through it, if one does.
+function gateOn(f) {
+  return f.axis === 'x' ? (f.out < 0 ? GATES.north : undefined) : f.out > 0 ? GATES.east : GATES.west;
+}
+
+// A stretch of the wall's mass, left open where a gate goes through it: the passage, and
+// the wall carried over it.
+function pierced(L, f, [a0, a1], d, [y0, y1], style) {
+  const g = gateOn(f);
+  if (g === undefined || g.at - g.half <= a0 || g.at + g.half >= a1 || y0 >= g.top) return f.box(L, [a0, a1], d, [y0, y1], style);
+  f.box(L, [a0, g.at - g.half], d, [y0, y1], style);
+  f.box(L, [g.at + g.half, a1], d, [y0, y1], style);
+  if (y1 > g.top) f.box(L, [g.at - g.half, g.at + g.half], d, [g.top, y1], style);
 }
 
 // Merlons along the open edge of the lower walk, the size and spacing of the gatehouse's:
@@ -228,8 +261,17 @@ function barbican(L) {
   const sides = [[side('z', -HOUSE_BACK + 3, -1), -1], [side('z', HOUSE_BACK - 3, 1), 1]];
   const across = side('x', end - 4, 1);
   // `seen` is the stretch of the face that shows: its courses stop where it does.
-  const face = (f, a, d0, seen = a) => {
-    f.box(L, a, [d0, 8], [0, SEAM], OLD_STONE);
+  const face = (f, a, d0, seen = a, gate = false) => {
+    if (gate) {
+      const g = GATES.street;
+      f.box(L, [a[0], -g.half], [d0, 8], [0, SEAM], OLD_STONE);
+      f.box(L, [g.half, a[1]], [d0, 8], [0, SEAM], OLD_STONE);
+      f.box(L, [-g.half, g.half], [d0, 8], [g.top, SEAM], OLD_STONE);
+      f.box(L, [-g.half, g.half], [d0, 8], [-1, 0], { ...SLAB, tint: 0.7, show: ['top'] });
+      L.ways.push({ from: [0, end - 3], to: [0, z1 + 3] });
+    } else {
+      f.box(L, a, [d0, 8], [0, SEAM], OLD_STONE);
+    }
     f.box(L, a, [d0, 8], [SEAM, UPPER], CURTAIN_STYLE);
     f.trim(L, seen, [d0 - 0.1, d0], [SEAM - 0.12, SEAM + 0.12], { ...ASHLAR, tint: 0.95 });
     f.trim(L, seen, [d0 - 0.12, d0], [UPPER - 0.9, UPPER - 0.5], { ...ASHLAR, tint: 0.95 });
@@ -241,7 +283,7 @@ function barbican(L) {
     const corner = [[sx * (HOUSE_BACK + 0.7), end - 0.3], [sx * (BLOCK_BACK + 0.3), z1 + 0.3]];
     gallery(L, f, [z0 + 3, z1 - 1], [z0 + 4, end], [{ reach: elbow[0][1], cut: valley('z', ...elbow) }, { reach: corner[1][1], cut: valley('x', ...corner) }]);
   }
-  face(across, [-HOUSE_BACK, HOUSE_BACK], 4);
+  face(across, [-HOUSE_BACK, HOUSE_BACK], 4, undefined, true);
   gallery(L, across, [-BLOCK_BACK, BLOCK_BACK], [-HOUSE_BACK + 1, HOUSE_BACK - 1], [-1, 1].map((sx) => {
     const corner = [[sx * (HOUSE_BACK + 0.7), end - 0.3], [sx * (BLOCK_BACK + 0.3), z1 + 0.3]];
     return { reach: corner[1][0], cut: valley('z', ...corner) };
@@ -274,7 +316,7 @@ export function buildPerimeter(L) {
   // walk west of the gatehouse has the porter's passage through it (porter.js), with a
   // door from it at the back of the watch's recess.
   const mass = (f, [a0, a1], d0, style) => {
-    if (f !== S || a1 <= PORTER.x0 || a0 >= 0) return f.box(L, [a0, a1], [d0, WALK], [0, GATE_TOP], style);
+    if (f !== S || a1 <= PORTER.x0 || a0 >= 0) return pierced(L, f, [a0, a1], [d0, WALK], [0, GATE_TOP], style);
     const lined = (face) => ({ ...style, faces: { ...style.faces, [face]: PORTER_LINING.wall } });
     if (a0 < PORTER.x0) L.box([a0, 0, south + d0], [PORTER.x0, GATE_TOP, south + WALK], lined('east'));
     const from = Math.max(a0, PORTER.x0), north = south + d0;
@@ -301,7 +343,7 @@ export function buildPerimeter(L) {
     const stairsHere = flights.filter(([g]) => g === f).map(([, a0]) => [a0 - FLIGHT.landing, a0 + FLIGHT.run]).sort((p, q) => p[0] - q[0]);
     let from = curtain[0];
     for (const [s0, s1] of [...stairsHere, [curtain[1], curtain[1]]]) {
-      f.box(L, [from, s0], [WALK, WALK + CURTAIN], [0, SEAM], OLD_STONE);
+      pierced(L, f, [from, s0], [WALK, WALK + CURTAIN], [0, SEAM], OLD_STONE);
       f.box(L, [from, s0], [WALK, WALK + CURTAIN], [SEAM, UPPER], CURTAIN_STYLE);
       f.trim(L, [Math.max(from, walk[0]), Math.min(s0, walk[1])], [3.9, 4], [SEAM - 0.12, SEAM + 0.12], { ...ASHLAR, tint: 0.95 });
       from = s1;
@@ -350,7 +392,15 @@ export function buildPerimeter(L) {
   buildPorter(L);
   barbican(L);
   for (const [f, c] of towers) wallTower(L, f, c);
-  for (const [f, c] of turrets) turret(L, f, c);
+  for (const [f, c] of turrets) turret(L, f, c, f === N && c === AQUEDUCT);
+  // The floor of each gate's passage, and the way through it from the town to the bridge.
+  for (const f of [N, E, W]) {
+    const g = gateOn(f), inside = f === N ? 1.8 : 0;
+    // The last metre of the passage is the top of the wall's own footing in the moat.
+    f.box(L, [g.at - g.half, g.at + g.half], [inside, WALK + CURTAIN - 1], [-1, 0], { ...SLAB, tint: 0.7, show: ['top'] });
+    const [x0, , z0] = f.at(g.at, -3, 0), [x1, , z1] = f.at(g.at, WALK + CURTAIN + 3, 0);
+    L.ways.push({ from: [x0, z0], to: [x1, z1] });
+  }
   for (const [f, centres] of arcades) arcade(L, f, centres);
   for (const [f, a0] of flights) muralStair(L, f, a0);
   // The gallery's outer wall carried round the corners.

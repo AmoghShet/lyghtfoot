@@ -361,6 +361,32 @@ Out of doors the air at any spot is the average of the districts within 13 m of 
 
 None of this replaces playing it. Nothing here has been felt by a person yet.
 
+## Outside the old wall: the ring and the castle (blocked out, 2 January 2027)
+
+Everything in this section is a blockout: each mass stands at its size and height and can be run on, and none of it is dressed. The checks on how a finished thing looks pass over these masses and count them (`L.roughly`, `brush.rough`).
+
+The old wall stands whole, with its walk, curtain, gallery, towers and stairs. Outside it, on every side (`src/world/ring.js`):
+
+| Band | Width | What it is |
+|---|---|---|
+| Moat | 14 m | Dry, bed 4 m down, the old wall rising from its inner edge. Its outer corners are cut at 45 degrees. It runs on under the walls round the timber street, so it is one loop of about 800 m |
+| Ring street | 8 m | |
+| Inner row | 18 m | Buildings |
+| Back street | 6 m | |
+| Outer row | 16 m | Buildings, against the wall |
+| Outer wall | 8 m | 30 m high: the edge of the world |
+
+- **Ways out of the old town:** a gate through the north wall at x -13 (through a bay of the arcade, the size of its arch), one through the east wall at z -130, one through the west wall at z -10, each with a bridge over the moat; and a gate through the end of the walls round the timber street, onto the square. They are where the wall has nothing of its own and no house stands against it inside.
+- **North:** the hospital (chapel, hall, almshouses) by the cloister; the masons' yard behind the cathedral (lodge, stone, a scaffold, a kiln); a granary in the north-east corner.
+- **East:** two rows of warehouses; the basin, which is the moat widened into a dock, with barges aground and a crane; houses on the east gate's bridge.
+- **South:** the square in front of the start; an inn round a yard with a gallery; stables and cart sheds; the Shambles; the tanners; the ropewalk, 246 m, against the south wall; the mills in the south-east corner and a windmill on a mound in the south-west.
+- **West:** the dyers with their vats; the tenter ground, rails in rows with the way from the west gate kept clear through them.
+- **The castle** (`src/world/castle.js`), north of the ring on the line of the north gate: a dry ditch with a stone slope at 45 degrees; an outer ward 4 m up (gatehouse, stables, barracks, smithy, stores); an inner ward 10 m up (keep to 52 m, great hall, chapel). The way down runs from the inner ward through both gates, over the ditch, through the ring's wall and down to the north gate: 10 m of fall.
+- **The aqueduct:** from a water tower in the outer ward (a shaft climbed by kicks) at the height of the old wall's gallery, 22 m, over the ditch, the ring and the moat, into the turret on the old north wall.
+- **Nothing living is modelled.** All the water is gone: aqueduct, canal, moat, basin and mills are one dry system.
+
+Not built yet: the canal's two arches opened into the moat; a postern from the cloister's undercroft; the corner stair towers opened outward; the mills' outflow; any lamp outside the old wall.
+
 ## Not done
 
 - A hidden link for every pair of districts. There are four; the market and the cloister, and the north green, have none, and are open to each other by street as it is. More are to come with new districts, where there are masses to put them through.

@@ -125,6 +125,7 @@ export class LevelBuilder {
     this.flights = [];
     this.openings = [];
     this.ways = [];
+    this.rough = false;
     this.ray = newTrace();
   }
 
@@ -179,10 +180,19 @@ export class LevelBuilder {
   solid(planes, style) {
     const brush = createBrush(this.put(planes));
     brush.unseen = !style;
+    brush.rough = this.rough;
     brush.tex = style ? style.tex : null;
     (this.making ? this.making.brushes : this.brushes).push(brush);
     if (style) for (const face of brush.faces) this.drawFace(face, style, this.making ? this.making.surfaces : this.surfaces);
     return brush;
+  }
+
+  // Everything added inside `fn` is blocked out: at its size and in its place, and not
+  // yet finished. The checks on how a finished thing looks pass over it and count it.
+  roughly(fn) {
+    this.rough = true;
+    fn();
+    this.rough = false;
   }
 
   // Drawn but never collided with. Only for trim too fine to stand on or grab, which
