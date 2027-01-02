@@ -1,5 +1,5 @@
 // The east side of the ring: the Basin. Scripted players take the routes built there.
-import { level, world, stand, run, follow, reach, check, section, finish, near, where, f, topAt, yawTo, T, IDLE, NORTH, SOUTH, EAST, WEST } from './harness.js';
+import { level, world, stand, run, follow, reach, check, section, finish, near, where, f, topAt, yawTo, newTrace, T, IDLE, NORTH, SOUTH, EAST, WEST } from './harness.js';
 import { PlayerController } from '../src/movement.js';
 import { Breakables } from '../src/breakables.js';
 import { mulberry32 } from '../src/rng.js';
@@ -280,12 +280,88 @@ section(() => {
 });
 
 section(() => {
+  // Whatever can be seen is drawn, from where the city's own check does not stand: on
+  // every roof, stage, scaffold and deck of this side, on a 3 m grid, and on the lofts
+  // and floors indoors. A look that lands on a solid face of this side must find
+  // something drawn there.
+  const CELL = 2, drawnIn = new Map();
+  for (const chunk of level.chunks) {
+    for (const [, g] of chunk.groups) {
+      for (let i = 0; i < g.idx.length; i += 3) {
+        const [a, b, c] = [g.idx[i], g.idx[i + 1], g.idx[i + 2]].map((k) => [g.pos[k * 3], g.pos[k * 3 + 1], g.pos[k * 3 + 2]]);
+        if (Math.max(a[0], b[0], c[0]) < 119 || Math.min(a[2], b[2], c[2]) > 36 || Math.max(a[2], b[2], c[2]) < -177) continue;
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+        if (l < 1e-9) continue;
+        const tri = { a, b, c, n: n.map((k) => k / l) };
+        const lo = [0, 1, 2].map((k) => Math.floor((Math.min(a[k], b[k], c[k]) - 0.15) / CELL)), hi = [0, 1, 2].map((k) => Math.floor((Math.max(a[k], b[k], c[k]) + 0.15) / CELL));
+        for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+          const key = `${x},${y},${z}`;
+          if (!drawnIn.has(key)) drawnIn.set(key, []);
+          drawnIn.get(key).push(tri);
+        }
+      }
+    }
+  }
+  const less = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]], dot3 = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+  const drawn = (p, n) => (drawnIn.get(`${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)},${Math.floor(p[2] / CELL)}`) ?? []).some((t) => dot3(t.n, n) > 0.6
+    && Math.abs(dot3(less(p, t.a), t.n)) < 0.12
+    && [[t.a, t.b], [t.b, t.c], [t.c, t.a]].every(([s, q]) => dot3(cross(less(q, s), less(p, s)), t.n) > -0.05 * Math.hypot(...less(q, s))));
+  const neverDrawn = (p, n) => {
+    const q = p.map((v, i) => v - n[i] * 0.03);
+    return level.brushes.some((b) => b.unseen && q.every((v, i) => v > b.min[i] - 5e-3 && v < b.max[i] + 5e-3)
+      && b.planes.every((pl) => pl.nx * q[0] + pl.ny * q[1] + pl.nz * q[2] - pl.d < 0.02));
+  };
+  const mine = (p) => p[0] > 120.5 && p[0] < 167.9 && p[2] > -175 && p[2] < 34;
+  const look = newTrace(), rng = mulberry32(5), wrong = [];
+  const looksFrom = (eye, count) => {
+    for (let r = 0; r < count; r++) {
+      const yaw = rng() * Math.PI * 2, dy = rng() * 1.7 - 0.95, k = Math.sqrt(Math.max(0, 1 - dy * dy)), d = [Math.sin(yaw) * k, dy, Math.cos(yaw) * k];
+      for (let s = 0; s < 36; s += 6) {
+        const p = eye.map((v, i) => v + d[i] * s), q = eye.map((v, i) => v + d[i] * (s + 6));
+        world.trace(p[0], p[1], p[2], q[0], q[1], q[2], 0.004, 0.004, 0.004, look);
+        if (look.startSolid) break;
+        if (look.fraction === 1) continue;
+        const hit = p.map((v, i) => v + (q[i] - v) * look.fraction), n = [look.nx, look.ny, look.nz];
+        if (mine(hit) && !drawn(hit, n) && !neverDrawn(hit, n)) wrong.push(`nothing drawn at ${hit.map(f)}, seen from ${eye.map(f)}`);
+        break;
+      }
+    }
+  };
+  const probe = newTrace();
+  let eyes = 0;
+  const standsAt = (x, y, z) => {
+    world.trace(x, y + 1, z, x, y + 1, z, 0.3, 0.9, 0.3, probe);
+    return !probe.startSolid;
+  };
+  for (let x = 122; x < 168; x += 3) {
+    for (let z = -174; z < 34; z += 3) {
+      const top = topAt(x, z, 40);
+      if (top > -10 && (top > 0.5 || z >= 3 || top < -3.5) && standsAt(x, top + 0.02, z)) {
+        eyes++;
+        looksFrom([x, top + 1.6, z], 60);
+      }
+    }
+  }
+  const indoors = [[137, 4, -88], [137, 4, -76], [129.6, 4, -82], [144.4, 4, -82], [137, 8, -88], [137, 8, -76], [129.6, 8, -82], [144.4, 8, -82], [134.8, 8, -82], [137, 0, -82], [131, 0, -88], [141, 0, -76],
+    [142.1, 16, -46], [144.6, 0, -46], [139.6, 5.33, -43.5], [144.6, 8, -43.5], [139.6, 13.33, -48.5], [140.65, 4, -121.9], [142.15, 8, -115.35], [162.9, 4, -24.65], [156.35, 8, -26.15], [162.9, 12, -24.65], [156.35, 16, -26.15]];
+  for (const [x, y, z] of indoors) {
+    if (!standsAt(x, y + 0.02, z)) throw new Error(`nowhere to stand at ${x}, ${y}, ${z}`);
+    eyes++;
+    looksFrom([x, y + 1.6, z], 160);
+  }
+  check('whatever can be seen of this side from its roofs, stages, decks, lofts and stairs is drawn', eyes > 400 && wrong.length === 0, `${eyes} places${wrong.length ? `; ${wrong.length} wrong, first: ${wrong[0]}` : ''}`);
+});
+
+section(() => {
   // The streets are left to whoever runs them. Nothing stands on the ground of the ring
   // street, the back street (beside the basin, the wharf) or the gate street: what
   // reaches out over them is a storey up, on the walls.
   const low = (b) => b.min[1] > -0.5 && b.min[1] < 3 && b.max[1] > 0.05;
   const within = (b, x0, x1, z0, z1) => b.max[0] > x0 && b.min[0] < x1 && b.max[2] > z0 && b.min[2] < z1;
-  const streets = [['ring street', 121, 127.99, -175, -67.1], ['ring street', 121, 127.99, -20.9, 34], ['back street', 146.45, 151.99, -175, 34], ['gate street', 120, 168, -133.99, -126.01]];
+  // (Of the ring street, which is not this side's, the strip along this side's fronts.)
+  const streets = [['ring street', 126, 127.99, -175, -67.1], ['ring street', 126, 127.99, -20.9, 34], ['back street', 146.45, 151.99, -175, 34], ['gate street', 128, 168, -133.99, -126.01]];
   const inTheWay = streets.flatMap(([name, ...box]) => level.brushes.filter((b) => low(b) && within(b, ...box)).map((b) => `${name}: ${f(b.min[0])}, ${f(b.min[1])}, ${f(b.min[2])}`));
   check('nothing stands in the ring street, the back street or the gate street', inTheWay.length === 0, inTheWay.slice(0, 4).join(' | '));
   // And the back street is 6 m clear from end to end at the height of a runner.

@@ -237,8 +237,8 @@ function hall(L) {
     }
   });
   for (const x of [well[0], xc, well[2]]) {
-    for (const z of [well[1], well[3]]) L.box([x - 0.15, 0, z - 0.15], [x + 0.15, eave, z + 0.15], timber);
-    L.trimBox([x - 0.18, eave - 0.4, iz0], [x + 0.18, eave, iz1], dark);
+    for (const z of [well[1], well[3]]) L.box([x - 0.15, 0, z - 0.15], [x + 0.15, eave - 0.4, z + 0.15], timber);
+    L.box([x - 0.18, eave - 0.4, iz0], [x + 0.18, eave, iz1], dark);
   }
   // Two beams across the well at the upper loft: the hoist's, and a way across.
   for (const x of [134.8, 139.2]) L.box([x - 0.2, lofts[1] - 0.4, well[1]], [x + 0.2, lofts[1], well[3]], timber);
@@ -318,7 +318,7 @@ function yards(L) {
   // what the masons left by it. The south one has its back stair.
   scaffold(L, { axis: 'z', at: 140, from: -146.6, out: 1, stages: [9.6, 6.4, 3.2] });
   for (const z of [-137.4, -136.6]) L.box([141.2, 0, z - 0.1], [144.6, 0.16, z + 0.1], DARK_BOARD);
-  for (const k of [0, 1]) L.box([141.3 + k * 0.1, 0.16 + k * 0.3, -137.7], [144.5 + k * 0.1, 0.46 + k * 0.3, -136.3], { ...PLANK, tint: 0.6 - k * 0.06, faces: { west: DARK_BOARD, east: DARK_BOARD } });
+  for (const k of [0, 1]) L.box([141.3 + k * 0.1, 0.16 + k * 0.34, -137.7], [144.5 + k * 0.1, 0.5 + k * 0.34, -136.3], { ...PLANK, tint: 0.6 - k * 0.06, faces: { west: DARK_BOARD, east: DARK_BOARD } });
   barrel(L, 144.6, -145.9, 0);
   backStair(L, { axis: 'z', at: 140, out: 1 }, -116, -121.25, 3);
   barrel(L, 144.7, -114.7, 0);
@@ -389,9 +389,12 @@ function stores(L) {
   sacks(L, 144.2, -74.2, 0.3, high);
   barrel(L, 129.6, -89.8, high);
   barrel(L, 130.4, -89.9, high);
-  // In the crane's foot, by the door: what the wheel's men kept there.
+  // In the crane's foot, by the door, and in its head, in the corner the stair does not
+  // come up in: what the wheel's men kept there.
   barrel(L, CRANE.x1 - CRANE.t - 0.5, CRANE.z1 - CRANE.t - 0.5, 0);
   sacks(L, CRANE.x1 - CRANE.t - 0.6, CRANE.z1 - CRANE.t - 1.5, 1.4);
+  barrel(L, CRANE.x1 - CRANE.t - 0.5, CRANE.z0 + CRANE.t + 0.5, CRANE.floor);
+  crate(L, CRANE.x1 - CRANE.t - 1.5, CRANE.z0 + CRANE.t + 0.55, 0.9, 0.2, CRANE.floor);
 }
 
 // Lanterns on the walls, each in the middle of a block: none at a corner or a fork,
