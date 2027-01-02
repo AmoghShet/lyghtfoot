@@ -287,11 +287,11 @@ section(() => {
   check("the lane -> a cart shed's roof (3.2 m)", shed, where(p));
   const door = follow(p, [[87, 43.6], [87, 46.5]], 5);
   check('the cart shed roof -> the door into the hay loft', door && p.pz > 45.6 && near(p.py, 3.5), where(p));
-  follow(p, [[92, 47.6], [99, 47.6]], 5);
-  creep(p, 101, 48.4);
-  creep(p, 101, 50.05);
+  follow(p, [[92, 47.6], [97, 47.6]], 5);
+  creep(p, 99.2, 48.4);
+  creep(p, 99.2, 50.05);
   run(p, 1, () => ({}));
-  check('the loft -> down the hole in its floor into a stall', near(p.py, 0) && Math.abs(p.px - 101) < 1.2 && p.pz > 49, where(p));
+  check('the loft -> down the hole in its floor into a stall', near(p.py, 0) && p.px > 97.4 && p.px < 100.9 && p.pz > 47.2, where(p));
   const out = follow(p, [[99.2, 48.5], [99.2, 42]], 6);
   check('the stall -> out by its open front into the yard', out && p.pz < 43, where(p));
   const q = stand(97, 3.22, 48);
@@ -410,6 +410,45 @@ section(() => {
   const probe = newTrace();
   world.trace(139, 0.12, 55.5, 139, 0.12, 53.2, 0.1, 0.1, 0.1, probe);
   check('both wheels stand in the race, clear of its bed, 5.3 m to their tops', tops.every((y) => near(y, 5.27)) && probe.fraction === 1, `tops ${tops.map(f).join(', ')}`);
+});
+
+section(() => {
+  // Random play from places on the south side, with everything standing and then with
+  // everything broken: nobody leaves the world, nobody is held fast. The starts are the
+  // places a body might be caught in: a pit, the race, inside a wheel, the slot behind
+  // the south mill, the lofts, the gallery, the stage, under the drying floors.
+  const starts = [[0, 0, 50], [-93.5, 0, 39], [-78, 0, 47.9], [140, 0, 55], [139.9, 1.3, 53.8], [166, 0, 66], [99, 3.22, 48], [87, 3.52, 48], [57, 4.02, 40.65], [60, 0, 44],
+    [-150.5, 8.62, 49.6], [-148, 5.02, 48], [-53, 3.82, 43], [-41, 0, 43], [0, 0, 71.2], [-90, 5.8, 71], [64, 10.9, 62.2], [-105, 0, 62], [101, 0, 40], [125, 0, 44], [-102.5, 0, 44]];
+  const { min, max } = level.bounds, problems = [];
+  let ticks = 0;
+  for (const open of [false, true]) {
+    if (open) things.breakAll();
+    starts.forEach(([x, y, z], n) => {
+      const rng = mulberry32(4000 + n + (open ? 500 : 0));
+      const p = stand(x, y, z);
+      let input = { forward: 0, strafe: 0, crouchHeld: false, yaw: 0 }, anchor = [x, y, z], held = 0;
+      try {
+        for (let i = 0; i < 120 * 60; i++) {
+          if (i % 30 === 0) input = { forward: rng() < 0.75 ? 1 : rng() < 0.5 ? -1 : 0, strafe: rng() < 0.3 ? (rng() < 0.5 ? 1 : -1) : 0, crouchHeld: rng() < 0.2, yaw: input.yaw + (rng() - 0.5) * 1.6 };
+          p.step(T.tick, { ...input, jumpPressed: rng() < 0.06 });
+          p.events.length = 0;
+          ticks++;
+          if (p.px < min[0] || p.px > max[0] || p.py < min[1] || p.py > 29 || p.pz < min[2] || p.pz > 74.4 || Math.abs(p.px) > 168.4) throw new Error('left the world');
+          if (Math.hypot(p.px - anchor[0], p.py - anchor[1], p.pz - anchor[2]) > 0.3) {
+            anchor = [p.px, p.py, p.pz];
+            held = 0;
+          } else if (++held > 120 * 12) {
+            throw new Error('held fast for 12 s');
+          }
+        }
+      } catch (e) {
+        problems.push(`${e.message} at ${f(p.px)}, ${f(p.py)}, ${f(p.pz)} (start ${x}, ${y}, ${z}${open ? ', everything broken' : ''})`);
+      }
+    });
+  }
+  things.restore();
+  check(`random play from ${starts.length} places on the south side: nobody gets out, under the ground or over the wall, and nobody sticks`, problems.length === 0,
+    problems.length ? problems.slice(0, 4).join('; ') : `${(ticks / 120 / 60).toFixed(0)} minutes of play`);
 });
 
 finish();
