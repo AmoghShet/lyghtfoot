@@ -23,7 +23,6 @@ export const RING = {
   wall: { x: 176, n: -223, s: 82 },
 };
 export const BED = -4;
-export const WALL_TOP = 30;
 export const BARBICAN = 14;       // half the width of the walls round the timber street
 export const BASIN = { x0: 120, x1: 146, z0: -66, z1: -22 };
 // The moat's way out. A channel leaves its east arm by `mouth`, runs south under the

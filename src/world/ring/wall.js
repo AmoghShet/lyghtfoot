@@ -1,19 +1,19 @@
-import { wall, slopePlanes, ASHLAR, SLATE, PLANK, SOOT } from '../kit.js';
+import { wall, slopePlanes, picture, ASHLAR, SLATE, PLANK, SOOT } from '../kit.js';
 import { GATES, AQUEDUCT } from '../perimeter.js';
 import { RING, OUTER } from './plan.js';
 
-// The outer wall: the edge of the world. A curtain 8 m thick and 27 m high with a roofed
-// gallery along its top, like the old wall's: closed to the outside by its own wall, so
-// that whoever found a way up onto it would find no way out of it. Square towers stand
-// in its four corners. It has three gates. The north one is open and leads to the
-// castle; the east and west ones, at the ends of the streets from the old wall's gates,
-// are shut.
-const CURTAIN = 27;        // top of the curtain: the gallery's floor
-const PARAPET = 30.4;      // top of the gallery's outer wall
-const EAVE = 29.2;         // the gallery roof at its inner edge
-const TOWER_TOP = 34;
+// The outer wall: the edge of the world. A curtain 8 m thick and 27 m high with a closed
+// stage on top of it under a roof, 34 m to the eaves: 7 m is what a run-up and a pull-up
+// reach, and nothing that stands beside the wall comes within that of them. Square
+// towers stand in its four corners, and a turret where the aqueduct comes through. It
+// has three gates. The north one is open and leads to the castle; the east and west
+// ones, at the ends of the streets from the old wall's gates, are shut.
+const CURTAIN = 27;             // top of the curtain: the course under the stage
+export const WALL_EAVES = 34;   // the roof at the face the town sees
+const RIDGE = 35.5;             // and at the outer face
+const TOWER_TOP = 40;
+const TURRET = 5;               // half the width of the turret over the aqueduct
 const GATE = { w: 4.4, h: 6.4, deep: 1.6 };
-const TIMBER = { ...PLANK, tint: 0.5 };
 const ROOF = { ...SLATE, faces: { slope: SLATE, bottom: { tex: 'rafters', tile: 2, tint: 0.8 } } };
 
 // One side in its own terms: `a` runs along it, `d` is the distance in from its outer face.
@@ -25,13 +25,21 @@ function side(axis, outer, inward) {
   return { axis, outer, inward, box, d: (d) => outer + inward * d, outward: `${inward > 0 ? '-' : '+'}${axis === 'x' ? 'z' : 'x'}` };
 }
 
-function gallery(L, f, [a0, a1]) {
-  f.box(L, [a0, a1], [0, 1], [CURTAIN, PARAPET], OUTER);
+// The wall's top stage, on one stretch: closed stone with loops toward the town, under a
+// roof that rises to the outer face. There is nothing on it to pull up onto below its
+// eaves, and they are out of reach of anything that stands beside the wall (see
+// test/ring-wall.test.js).
+function stage(L, f, [a0, a1]) {
+  f.box(L, [a0, a1], [0, 8], [CURTAIN, WALL_EAVES - 0.3], { ...OUTER, hide: ['bottom'] });
+  // Its outer face is carried up under the roof's high edge.
+  f.box(L, [a0, a1], [0, 1], [WALL_EAVES - 0.3, RIDGE - 0.6], { ...OUTER, hide: ['bottom'] });
   const b0 = f.d(-0.3), b1 = f.d(8.3);
   const [min, max] = f.axis === 'x' ? [[a0, Math.min(b0, b1)], [a1, Math.max(b0, b1)]] : [[Math.min(b0, b1), a0], [Math.max(b0, b1), a1]];
-  L.solid(slopePlanes({ min, max, low: EAVE, high: PARAPET + 0.3, rises: f.outward, thick: 0.3 }), ROOF);
-  for (let a = a0 + 4; a < a1 - 1; a += 8) f.box(L, [a - 0.15, a + 0.15], [7.7, 8], [CURTAIN, EAVE - 0.26], TIMBER);
-  // A course under the gallery, standing a hand's width proud of the face the town sees.
+  L.solid(slopePlanes({ min, max, low: WALL_EAVES, high: RIDGE, rises: f.outward, thick: 0.3 }), ROOF);
+  for (let a = Math.ceil((a0 + 4) / 12) * 12; a < a1 - 4; a += 12) {
+    picture(L, 'stoneSlit', { axis: f.axis, at: f.d(8.03), c: a, y0: CURTAIN + 0.3, w: 3.4, h: 3.4, out: f.inward, tint: 0.74 });
+  }
+  // A course under it, standing a hand's width proud of the face the town sees.
   const c0 = f.d(8), c1 = f.d(8.12);
   const [lo, hi] = f.axis === 'x' ? [[a0, CURTAIN - 0.5, Math.min(c0, c1)], [a1, CURTAIN - 0.1, Math.max(c0, c1)]] : [[Math.min(c0, c1), CURTAIN - 0.5, a0], [Math.max(c0, c1), CURTAIN - 0.1, a1]];
   L.trimBox(lo, hi, { ...ASHLAR, tint: 0.85 });
@@ -55,10 +63,17 @@ export function buildOuterWall(L) {
   S.box(L, [-inner.x, inner.x], [0, 8], [-1, CURTAIN], OUTER);
   shutGate(L, W, [inner.n, inner.s], GATES.west.at);
   shutGate(L, E, [inner.n, inner.s], GATES.east.at);
-  gallery(L, N, [-inner.x, inner.x]);
-  gallery(L, S, [-inner.x, inner.x]);
-  gallery(L, W, [inner.n, inner.s]);
-  gallery(L, E, [inner.n, inner.s]);
+  // Where the aqueduct comes through, a turret stands astride the wall, as one does on
+  // the old wall where it arrives.
+  const t0 = AQUEDUCT - TURRET, t1 = AQUEDUCT + TURRET;
+  N.box(L, [t0, t1], [0, 8], [CURTAIN, TOWER_TOP], { ...OUTER, hide: ['top', 'bottom'] });
+  L.gable({ x0: t0 - 0.3, x1: t1 + 0.3, z0: n - 0.3, z1: inner.n + 0.3, y0: TOWER_TOP, ridge: TOWER_TOP + 6, axis: 'z' }, { ...SLATE, faces: { bottom: SOOT, north: OUTER, south: OUTER } });
+  picture(L, 'stoneSlit', { axis: 'x', at: inner.n + 0.03, c: AQUEDUCT, y0: WALL_EAVES + 0.8, w: 3.4, h: 3.4, out: 1, tint: 0.74 });
+  stage(L, N, [-inner.x, t0]);
+  stage(L, N, [t1, inner.x]);
+  stage(L, S, [-inner.x, inner.x]);
+  stage(L, W, [inner.n, inner.s]);
+  stage(L, E, [inner.n, inner.s]);
   for (const sx of [-1, 1]) {
     for (const [z0, z1] of [[n, inner.n], [inner.s, s]]) {
       const x0 = sx > 0 ? inner.x : -x, x1 = sx > 0 ? x : -inner.x;

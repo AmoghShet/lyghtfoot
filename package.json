@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/movement.test.js && node test/level.test.js && node test/input.test.js && node test/engine.test.js && node test/world.test.js && node test/ring-moat.test.js && node test/ring-race.test.js && node test/ring-east.test.js && node test/ring-south.test.js && node test/ring-west.test.js && node test/ring-north.test.js && node test/castle.test.js && node test/surfaces.test.js"
+    "test": "node test/movement.test.js && node test/level.test.js && node test/input.test.js && node test/engine.test.js && node test/world.test.js && node test/ring-moat.test.js && node test/ring-wall.test.js && node test/ring-race.test.js && node test/ring-east.test.js && node test/ring-south.test.js && node test/ring-west.test.js && node test/ring-north.test.js && node test/castle.test.js && node test/surfaces.test.js"
   }
 }

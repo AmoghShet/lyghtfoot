@@ -4,7 +4,7 @@ import { wall, slab, ramp, stairs, flights, slopePlanes, octagon, octagonPlanes,
   ASHLAR, SLAB, SLATE, PLANK, COBBLE, BRICK, SOOT, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT, FLAME_HALO } from './kit.js';
 import { table, bench, barrel, sacks, banner, runner, bookcase, OAK, BOARD, DARK_BOARD } from './props.js';
 import { GATES, AQUEDUCT } from './perimeter.js';
-import { RING, FACE, BED, PIERS, WALL_TOP } from './ring/plan.js';
+import { RING, FACE, BED, PIERS } from './ring/plan.js';
 
 // The castle, north of the ring on the line of the old wall's north gate.
 //
@@ -162,10 +162,6 @@ function ditch(L) {
     curtain(L, [xa, z0], [xb, z1], OUTER_TOP, -sx);
     splay(L, sx < 0 ? x0 : x1, z1, sx, 1, 6, BED - 1, OUTER_TOP - 3, { ...CURTAIN, show: ['side'] });
     splay(L, sx < 0 ? x0 : x1, z1, sx, 1, 6 + JETTY / k, OUTER_TOP - 3, OUTER_TOP + 2.4, { ...CURTAIN, hide: undefined, show: ['side', 'top', 'bottom'], faces: { top: { ...SLAB, tint: 0.6 }, bottom: SOOT } });
-    // Its back stands against the ring's gallery and the end wall's own; what shows of it
-    // over the ring's roof, between the two, is drawn as a skin.
-    const [b0, b1] = span(sx < 0 ? x0 + JETTY : x1 - JETTY, (sx < 0 ? x0 : x1) - sx * (6 + JETTY / k));
-    L.trimBox([b0, WALL_TOP + 0.7, z1 - 0.02], [b1, OUTER_TOP + 2.4, z1], { ...CURTAIN, hide: undefined, show: ['south'] });
   }
 }
 
