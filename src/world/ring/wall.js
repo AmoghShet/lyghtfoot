@@ -54,6 +54,18 @@ function shutGate(L, f, [a0, a1], c) {
   f.box(L, [c - GATE.w / 2, c + GATE.w / 2], [8 - GATE.deep, 8 - GATE.deep + 0.25], [0, GATE.h], { ...PLANK, tint: 0.42, faces: { top: SOOT } });
 }
 
+// Where open ground lies before the wall, with nothing built or standing against it,
+// the wall has buttresses every 12 m: the north half of the tenter ground, and the two
+// walls behind the windmill's mound. Each is as tall as the curtain and has no top to
+// stand on short of the course.
+const OPEN_GROUND = [['west', [-56, -14]], ['west', [34, 70]], ['south', [-164, -128]]];
+function buttresses(L, sides) {
+  for (const [name, [a0, a1]] of OPEN_GROUND) {
+    const f = sides[name];
+    for (let a = Math.ceil(a0 / 12) * 12; a <= a1; a += 12) f.box(L, [a - 0.8, a + 0.8], [8, 9.2], [0, CURTAIN - 0.5], { ...OUTER, tint: 0.62, hide: ['bottom'] });
+  }
+}
+
 export function buildOuterWall(L) {
   const { x, n, s } = RING.wall, inner = RING.rowB;
   const N = side('x', n, 1), S = side('x', s, -1), W = side('z', -x, 1), E = side('z', x, -1);
@@ -74,6 +86,7 @@ export function buildOuterWall(L) {
   stage(L, S, [-inner.x, inner.x]);
   stage(L, W, [inner.n, inner.s]);
   stage(L, E, [inner.n, inner.s]);
+  buttresses(L, { north: N, south: S, west: W, east: E });
   for (const sx of [-1, 1]) {
     for (const [z0, z1] of [[n, inner.n], [inner.s, s]]) {
       const x0 = sx > 0 ? inner.x : -x, x1 = sx > 0 ? x : -inner.x;

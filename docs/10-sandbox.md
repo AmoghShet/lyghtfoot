@@ -372,7 +372,9 @@ The old wall stands whole, with its walk, curtain, gallery, towers and stairs. O
 | Inner row | 18 m | Buildings |
 | Back street | 6 m | Clear |
 | Outer row | 16 m | Buildings, against the wall |
-| Outer wall | 8 m | A curtain 27 m high with a roofed gallery closed to the outside, corner towers, and a shut gate at the end of the east and west gate streets: the edge of the world |
+| Outer wall | 8 m | A curtain 27 m high with a closed stage of stone on it, loops toward the town, under a roof: sheer to eaves at 34 m. Corner towers, a turret where the aqueduct comes through, buttresses where open ground lies before it, and a shut gate at the end of the east and west gate streets: the edge of the world |
+
+**The old wall, seen from outside.** Its outer face is what the ring street looks at across the moat, all the way round. Under each of its towers and turrets a foot stands out into the moat on a plinth, from the bed to the gallery's wall, under its own slates (nine of them: a foot gives way to a gate's bridge, a culvert, or the walls round the timber street). The gallery's loops show on this face every 12 m, as they do inside, and so do the wall's two courses. The feet are square on purpose: a slanted one would make, with the wall, a corner that is climbed by kicks to the top.
 
 **Ways out of the old town.** A gate through the north wall at x -13, one through the east wall at z -130, one through the west wall at z -10, each arched, with a lantern in its passage and a bridge over the moat (the east bridge carries two houses); and a gate through the end of the walls round the timber street, onto the square. Two more, hidden: at the canal's head the boards across its arch break, and the way runs under the lane and the old wall to the moat; at its foot the iron grate hangs part-raised and is passed in a slide.
 
@@ -382,7 +384,7 @@ The old wall stands whole, with its walk, curtain, gallery, towers and stairs. O
 
 **East: the Basin** (`ring/east.js`). Five long brick warehouses on the inner row, one of them entered: a hall with a well open to its ceiling, two lofts round it, loading doors onto stages over the streets and the quay. Gable-on and flat-roofed warehouses by turns on the outer row. The basin is the moat widened into a dock: coping, mooring posts and rings, four barges aground, and a crane on its own pier (treadwheels inside, six flights to the jib floor at 16 m, the jib out over the basin and its tail to a warehouse roof).
 
-**South: Timber Town** (`ring/south.js`). The Horse Fair in front of the start: trodden ground, tether rails, troughs, a cross and a dry well. An inn round a yard with a gallery. Stables with a hay loft and cart sheds. The Shambles: seven rows with six jettied lanes. The tanners: pits, a bark barn, two drying sheds with open floors. Ten houses with two kick lanes. The ropewalk, 246 m under one roof against the town wall, its track clear from end to end. A windmill on a turf mound in the south-west corner. The mills in the south-east, one each side of the race.
+**South: Timber Town** (`ring/south.js`). The Horse Fair in front of the start: trodden ground with tether rails, and between each pair of rails a pen closed by wattle hurdles that break; troughs, a cross, a dry well, booths, wagons, and the fair's two standards where the gate's arch frames them. The road from the gate to the ropewalk's door and the back street across it are clear. An inn round a yard with a gallery. Stables with a hay loft and cart sheds. The Shambles: seven rows with six jettied lanes. The tanners: pits, a bark barn, two drying sheds with open floors. Ten houses with two kick lanes. The ropewalk, 246 m under one roof against the town wall, its track clear from end to end. A windmill on a turf mound in the south-west corner. The mills in the south-east, one each side of the race.
 
 **West: the Tenters** (`ring/west.js`). The dye house, entered: vats, a gallery, a taking-in door onto a stage. The dyers' yard with six stone vats. A drying loft of open timber, two galleries round a nave, a louvre at the top. Houses in two rows with three kick lanes. The tenter ground: 39 rails in four sets, cloth on every third, the gate street and a walk kept clear through them.
 
@@ -390,9 +392,18 @@ The old wall stands whole, with its walk, curtain, gallery, towers and stairs. O
 
 **Air.** Each side has the air of what is done there (the burial ground's cold blue in the north-west, the canal's green in the basin, the cloister's pale teal over the tenters, sour yellow-green over the tanners, lamplit amber over the fair), and each entered building has indoor air.
 
-**Checks.** One file per part (`test/ring-*.test.js`, `test/castle.test.js`): every route named above is taken by a scripted player, the streets are measured clear, everything that can be seen from where a player can stand is drawn, and random play runs from the places a body might be caught in. 412 checks in all.
+**Checks.** One file per part (`test/ring-*.test.js`, `test/castle.test.js`): every route named above is taken by a scripted player, the streets are measured clear, everything that can be seen from where a player can stand is drawn, and random play runs from the places a body might be caught in. 415 checks in all.
 
-**Not built.** Posterns at the old wall's corner stair towers and from the cloister's undercroft; the north side's saw pit and the tanners' pits are walled above the ground, not sunk; no way onto the outer wall's gallery is intended, and the scripted players found none (the highest reached beside it was 24 m of 30). By arithmetic, a ridge that faces the wall could carry a jump over it at upwards of 22 m/s; whoever leaves the world is put back at the start.
+**The audit (2 January 2027).** Before it was played, the new ground was gone over against the old city's standard, first by sweeps and then by eye:
+- *Whatever can be seen is drawn*, from every place a body can stand at every height on the whole map (two million looks). The street scan had stopped at the old south wall. Found and filled: a metre-high gap under the start street's houses where they cross the moat. Both scans are now checks.
+- *Nothing floats*: every group of solids that touches nothing else was listed (71) and is a cart on drawn wheels, a rail on drawn posts, or something hung.
+- *Random play* from every standable place on a 5 to 9 m grid, about 16,000 minutes in all, standing and broken. One stop of the game, on a castle roof: standing up from a crouch beside a sharp eave put the runner inside it. Fixed in the movement code, with a check. No one left the world from any place that can be reached; no one was held fast.
+- *Climbers at the edge of the world*: from every high place beside the outer wall and in the castle. They got into the outer wall's open gallery from the aqueduct and from the granary's ridge, and from its roof off the world: hence the closed stage and the eaves at 34 m. `test/ring-wall.test.js` keeps trying.
+- *Nothing living is modelled, nothing is placed by chance in the new files, no water, no rail that is drawn and not solid*: searched for, none found.
+- *By eye*, about 100 views: the old wall's outer face (above), the square (above), and every water mouth, which was a square hole under a lintel and is now arched.
+
+
+**Not built.** Posterns at the old wall's corner stair towers and from the cloister's undercroft; the north side's saw pit and the tanners' pits are walled above the ground, not sunk. The keep's faces are plain below its corbelled head. By arithmetic, a ridge that faces the outer wall could carry a jump over it at very high speed; whoever leaves the world is put back at the start.
 
 ## Not done
 
