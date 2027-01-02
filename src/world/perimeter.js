@@ -193,9 +193,8 @@ function gateOn(f) {
 function pierced(L, f, [a0, a1], d, [y0, y1], style) {
   const g = gateOn(f);
   if (g === undefined || g.at - g.half <= a0 || g.at + g.half >= a1 || y0 >= g.top) return f.box(L, [a0, a1], d, [y0, y1], style);
-  f.box(L, [a0, g.at - g.half], d, [y0, y1], style);
-  f.box(L, [g.at + g.half, a1], d, [y0, y1], style);
-  if (y1 > g.top) f.box(L, [g.at - g.half, g.at + g.half], d, [g.top, y1], style);
+  wall(L, { axis: f.axis, at: f.d((d[0] + d[1]) / 2), from: a0, to: a1, y0, y1, thick: d[1] - d[0], style,
+    openings: [{ at: g.at, w: 2 * g.half, y0, y1: g.top, arch: true }] });
 }
 
 // Merlons along the open edge of the lower walk, the size and spacing of the gatehouse's:
@@ -264,9 +263,8 @@ function barbican(L) {
   const face = (f, a, d0, seen = a, gate = false) => {
     if (gate) {
       const g = GATES.street;
-      f.box(L, [a[0], -g.half], [d0, 8], [0, SEAM], OLD_STONE);
-      f.box(L, [g.half, a[1]], [d0, 8], [0, SEAM], OLD_STONE);
-      f.box(L, [-g.half, g.half], [d0, 8], [g.top, SEAM], OLD_STONE);
+      wall(L, { axis: f.axis, at: f.d((d0 + 8) / 2), from: a[0], to: a[1], y0: 0, y1: SEAM, thick: 8 - d0, style: OLD_STONE,
+        openings: [{ at: 0, w: 2 * g.half, y0: 0, y1: g.top, arch: true }] });
       f.box(L, [-g.half, g.half], [d0, 8], [-1, 0], { ...SLAB, tint: 0.7, show: ['top'] });
       L.ways.push({ from: [0, end - 3], to: [0, z1 + 3] });
     } else {

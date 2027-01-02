@@ -220,7 +220,7 @@ section(() => {
       wrong.push(...looksFrom([x, 1.4 - 31.4 * probe.fraction + 0.7, z], 110, rng));
     }
   }
-  check('whatever can be seen from the street is drawn', eyes > 1500 && wrong.length === 0, `${eyes} places, ${eyes * 110} looks${wrong.length ? `; ${wrong.length} wrong, first: ${wrong[0]}` : ''}`);
+  check('whatever can be seen from the street is drawn', eyes > 1500 && wrong.length === 0, `${eyes} places, ${eyes * 110} looks${wrong.length ? `; ${wrong.length} wrong: ${wrong.slice(0, 6).join(" | ")}` : ''}`);
 });
 
 section(() => {
@@ -247,7 +247,7 @@ section(() => {
       }
     }
   }
-  check('under ground every floor is there, and whatever can be seen is drawn', eyes > 250 && wrong.length === 0, `${eyes} places${wrong.length ? `; ${wrong.length} wrong, first: ${wrong[0]}` : ''}`);
+  check('under ground every floor is there, and whatever can be seen is drawn', eyes > 250 && wrong.length === 0, `${eyes} places${wrong.length ? `; ${wrong.length} wrong: ${wrong.slice(0, 6).join(" | ")}` : ''}`);
 });
 
 section(() => {

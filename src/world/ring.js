@@ -1,8 +1,7 @@
 import { slab } from './kit.js';
-import { GATES } from './perimeter.js';
 import { RING, BASIN, BARBICAN, GROUND } from './ring/plan.js';
 import { buildOuterWall } from './ring/wall.js';
-import { moat, bridge } from './ring/moat.js';
+import { buildMoat } from './ring/moat.js';
 import { buildNorth } from './ring/north.js';
 import { buildEast } from './ring/east.js';
 import { buildSouth } from './ring/south.js';
@@ -16,13 +15,8 @@ function ground(L) {
 }
 
 export function buildRing(L, rng) {
-  L.roughly(() => {
-    moat(L);
-    ground(L);
-    bridge(L, 'north', GATES.north.at, 6);
-    bridge(L, 'east', GATES.east.at, 12);
-    bridge(L, 'west', GATES.west.at, 6);
-  });
+  buildMoat(L);
+  ground(L);
   buildOuterWall(L);
   buildNorth(L, rng);
   buildEast(L, rng);

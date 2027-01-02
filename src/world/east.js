@@ -43,8 +43,15 @@ function canal(L) {
   L.box([x0 - 0.5, -1, m0], [x0, 0, m1], { ...quay, show: ['east', 'bottom'] });
   L.box([x0 - 0.5, floor - 1, m0], [x0, floor, m1], { ...SLAB, tint: 0.5, show: ['top'] });
   L.box([x1, floor, z0], [x1 + 0.5, 0, z1], { ...quay, show: ['west'] });
-  L.box([x0, floor, z0 - 0.5], [x1, 0, z0], { ...quay, show: ['south'] });
-  L.box([x0, floor, z1], [x1, 0, z1 + 0.5], { ...quay, show: ['north'] });
+  // The two end walls, each with the arch of the way on to the moat (see ring/moat.js).
+  const mid = (x0 + x1) / 2, HEAD = { half: 1.6, top: floor + 2.5 }, FOOT = { half: 1.3, top: floor + 1.9 };
+  const arched = (za, zb, { half, top }) => {
+    L.box([x0, floor, za], [mid - half, 0, zb], { ...quay, hide: ['top', 'bottom'] });
+    L.box([mid + half, floor, za], [x1, 0, zb], { ...quay, hide: ['top', 'bottom'] });
+    L.box([mid - half, top, za], [mid + half, 0, zb], { ...quay, hide: ['top'] });
+  };
+  arched(z0 - 0.5, z0, HEAD);
+  arched(z1, z1 + 0.5, FOOT);
 
   // What is along the canal's edge, as plan z: two bridges, the old wall and four
   // flights of water stairs. The coping and the mooring posts give way to them.
@@ -131,15 +138,15 @@ function canal(L) {
   L.trimBox([x0 + 3.97, -0.4, cz - 0.03], [x0 + 4.03, 6.4, cz + 0.03], ROPE);
   L.trimBox([x0 + 3.8, -0.9, cz - 0.15], [x0 + 4.2, -0.4, cz + 0.15], IRONWORK);
 
-  // Why the canal is dry: the sluice at its head is shut. A board gate between two stone
-  // posts closes the arch the water came in by; at the foot an iron grate closes the
-  // arch it left by.
-  const mid = (x0 + x1) / 2;
+  // The sluice at the canal's head is shut: a board gate between two stone posts closes
+  // the arch the water came in by. Boards are boards, and a sword goes through them. At
+  // the foot an iron grate hangs in the arch the water left by, where it was last
+  // raised: there is room to slide under it.
   picture(L, 'archStone', { axis: 'x', at: z0 + 0.02, c: mid, y0: floor + 2.4, w: 3.2, h: 1.9, out: 1, tint: 0.7 });
-  L.box([mid - 1.6, floor, z0], [mid + 1.6, floor + 2.6, z0 + 0.12], { ...PLANK, tint: 0.45 });
+  L.breakable('wood', () => L.box([mid - 1.6, floor, z0], [mid + 1.6, floor + 2.6, z0 + 0.12], { ...PLANK, tint: 0.45 }));
   for (const sx of [-1, 1]) L.box([mid + sx * 1.6 - (sx < 0 ? 0.4 : 0), floor, z0], [mid + sx * 1.6 + (sx > 0 ? 0.4 : 0), floor + 3.1, z0 + 0.35], { ...ASHLAR, tint: 0.75 });
   picture(L, 'archStone', { axis: 'x', at: z1 - 0.02, c: mid, y0: floor + 1.9, w: 2.6, h: 1.56, out: -1, tint: 0.7 });
-  L.box([mid - 1.3, floor, z1 - 0.1], [mid + 1.3, floor + 1.9, z1], { tex: 'ironGate', fit: true, tint: 0.7 });
+  L.box([mid - 1.3, floor + 1.15, z1 - 0.1], [mid + 1.3, floor + 1.9, z1], { tex: 'ironGate', fit: true, tint: 0.7 });
 
   // Barges aground on the mud, and two banks of silt to launch from.
   const hull = { ...PLANK, tint: 0.5 };
