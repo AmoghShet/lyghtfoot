@@ -4,7 +4,7 @@ import { wall, slab, ramp, stairs, flights, slopePlanes, octagon, octagonPlanes,
   ASHLAR, SLAB, SLATE, PLANK, COBBLE, BRICK, SOOT, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT, FLAME_HALO } from './kit.js';
 import { table, bench, barrel, sacks, banner, runner, bookcase, OAK, BOARD, DARK_BOARD } from './props.js';
 import { GATES, AQUEDUCT } from './perimeter.js';
-import { RING, FACE, BED, PIERS } from './ring/plan.js';
+import { RING, FACE, BED, PIERS, WALL_TOP } from './ring/plan.js';
 
 // The castle, north of the ring on the line of the old wall's north gate.
 //
@@ -162,6 +162,10 @@ function ditch(L) {
     curtain(L, [xa, z0], [xb, z1], OUTER_TOP, -sx);
     splay(L, sx < 0 ? x0 : x1, z1, sx, 1, 6, BED - 1, OUTER_TOP - 3, { ...CURTAIN, show: ['side'] });
     splay(L, sx < 0 ? x0 : x1, z1, sx, 1, 6 + JETTY / k, OUTER_TOP - 3, OUTER_TOP + 2.4, { ...CURTAIN, hide: undefined, show: ['side', 'top', 'bottom'], faces: { top: { ...SLAB, tint: 0.6 }, bottom: SOOT } });
+    // Its back stands against the ring's gallery and the end wall's own; what shows of it
+    // over the ring's roof, between the two, is drawn as a skin.
+    const [b0, b1] = span(sx < 0 ? x0 + JETTY : x1 - JETTY, (sx < 0 ? x0 : x1) - sx * (6 + JETTY / k));
+    L.trimBox([b0, WALL_TOP + 0.7, z1 - 0.02], [b1, OUTER_TOP + 2.4, z1], { ...CURTAIN, hide: undefined, show: ['south'] });
   }
 }
 
@@ -807,7 +811,7 @@ export const CASTLE_ZONES = [
 // the roof the inner ward's revetment is a running jump away.
 function stables(L) {
   const { x0, x1, z0, z1, eave, back, stall } = STABLES, board = { ...PLANK, tint: 0.5 }, dark = { ...PLANK, tint: 0.38 };
-  L.box([x0, WARD, z0], [x1, back - 0.3, z0 + 0.3], { ...board, hide: ['bottom', 'top'] });
+  L.box([x0, WARD, z0], [x1, back - 0.3, z0 + 0.3], { ...board, hide: ['bottom'] });
   for (const x of [x0, x1 - 0.3]) L.solid(slopePlanes({ min: [x, z0 + 0.3], max: [x + 0.3, z1], low: eave - 0.3, high: back - 0.31, rises: '-z', base: WARD }), { ...board, hide: ['bottom'] });
   L.solid(slopePlanes({ min: [x0 - 0.1, z0], max: [x1 + 0.1, z1], low: eave, high: back, rises: '-z', thick: 0.25 }), { ...SLATE, faces: { slope: { ...SLATE, tint: 0.8 }, bottom: CEILING } });
   L.box([x0 + 0.3, eave - 0.85, z1 - 0.3], [x1 - 0.3, eave - 0.27, z1], dark);

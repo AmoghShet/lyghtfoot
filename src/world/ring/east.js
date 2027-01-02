@@ -113,7 +113,7 @@ function crowSteps(L, [x0, z0, x1, z1], eave, ridge, axis, gables = 2) {
     const w = Math.max(0.5, half * (1 - (i * RISE) / (ridge - eave)) + 0.02);
     for (const [e0, e1] of ends) {
       const lo = axis === 'x' ? [e0, y0, mid - w] : [mid - w, y0, e0], hi = axis === 'x' ? [e1, y1, mid + w] : [mid + w, y1, e1];
-      L.box(lo, hi, { ...BRICK, faces: { top: { ...ASHLAR, tint: 0.9 }, bottom: null } });
+      L.box(lo, hi, { ...BRICK, faces: { top: { ...ASHLAR, tint: 0.9 } } });
     }
   }
 }

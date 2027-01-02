@@ -314,6 +314,26 @@ function hop(lateBy) {
   check("a top within a skin of a vault's reach stops a runner, and a jump takes it", stopped && Math.abs(p.py - top) < 0.02 && p.pz < -5.3, `y ${f(p.py)} z ${f(p.pz)}`);
 }
 
+{
+  // Standing up beside a sharp eave. Under a slope that leans out over the crouched
+  // body, a sweep upward finds room where the whole standing hull does not; standing up
+  // there once put the runner inside the solid. They stay down until clear of it. (A
+  // spire on a diamond plan, its eave 1.56 m up; the runner half a metre outside it.)
+  const lean = Math.atan2(0.4794, 0.8776), eave = 1.56, R = 4, k = Math.SQRT1_2, c = Math.cos(lean), sl = Math.sin(lean);
+  const spire = createBrush([{ n: [0, -1, 0], d: -eave }, { n: [0, 1, 0], d: 8 },
+    ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => ({ n: [sx * k * c, sl, sz * k * c], d: c * R + sl * eave }))]);
+  const p = spawn(world(spire), 6, 0, 6);
+  let threw = '';
+  try {
+    run(p, 3, (t, pl) => ({ yaw: Math.PI / 4, forward: pl.px > 3.5 ? 1 : 0, crouchHeld: true }));
+    run(p, 0.5, () => ({}));
+  } catch (e) { threw = e.message; }
+  // (Their hull's near corner is past 3.13 m: outside the spire's foot.)
+  const down = !threw && p.crouched && p.px > 3.13 && p.px < 3.6;
+  if (!threw) run(p, 1, () => ({ yaw: -3 * Math.PI / 4, forward: 1 }));
+  check('beside a sharp eave a crouched runner stays down, and stands once clear of it', down && !p.crouched && p.px > 5, threw || `crouched ${p.crouched}, x ${f(p.px)}`);
+}
+
 const jumpHeight = (T.jumpSpeed ** 2) / (2 * T.gravity);
 const runUp = (speed) => Math.min(T.climbGainMax, T.climbGain + T.climbGainPerSpeed * speed);
 

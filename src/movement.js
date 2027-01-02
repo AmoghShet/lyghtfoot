@@ -151,9 +151,17 @@ export class PlayerController {
   updateCrouch(input) {
     if (input.crouchHeld) {
       this.crouched = true;
-    } else if (this.crouched && this.sweep(0, T.standHeight - T.crouchHeight, 0).fraction === 1) {
+    } else if (this.crouched && this.sweep(0, T.standHeight - T.crouchHeight, 0).fraction === 1 && this.fits(T.standHeight / 2)) {
       this.crouched = false;
     }
+  }
+
+  // Whether a hull of this half-height, feet where they are, is clear of everything. A
+  // sweep upward is not enough to stand by: beside a sharp eave the crouched hull can
+  // rise past each face in turn while the whole standing hull is inside both at once.
+  fits(halfY) {
+    const cy = this.py + halfY;
+    return !this.world.trace(this.px, cy, this.pz, this.px, cy, this.pz, T.hullHalf, halfY, T.hullHalf, this.probe).startSolid;
   }
 
   // ---- ground ----

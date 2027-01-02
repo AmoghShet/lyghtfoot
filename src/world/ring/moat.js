@@ -12,6 +12,7 @@ import { FACE, RING, BED, BARBICAN, BASIN, STONE, MUD, LEAT } from './plan.js';
 // loop: under the three bridges, and under the walls round the timber street, which
 // are carried over it on beams.
 const CHAMFER = 12;
+const STREET_FLOOR = 3.5;   // half the width of the timber street's own floor (core.js)
 const COPING = { ...ASHLAR, tint: 1.04 };
 const HULL = { ...PLANK, tint: 0.5 }, DARK_BOARD = { ...PLANK, tint: 0.38 };
 // The bridges from the old wall's gates: where along their side, and how wide.
@@ -86,6 +87,12 @@ function shell(L) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) wedge(L, sx * x, sz > 0 ? s : n, sx, sz, CHAMFER, BED - 1, 0, STONE);
   // The walls round the timber street are carried over the moat on beams.
   L.box([-BARBICAN, -1.3, FACE.s], [BARBICAN, -1, s], { ...STONE, hide: ['top'] });
+  // Between that and the houses and walls above, on either side of the street's own
+  // floor, the masonry is carried up: what shows is its face to the moat.
+  for (const sx of [-1, 1]) {
+    const [x0, x1] = [sx * STREET_FLOOR, sx * BARBICAN].sort((p, q) => p - q);
+    L.box([x0, -1, FACE.s], [x1, 0, s], { ...STONE, show: [sx < 0 ? 'west' : 'east'] });
+  }
   for (let bx = -10; bx <= 10; bx += 4) L.box([bx - 0.2, -1.55, FACE.s], [bx + 0.2, -1.3, s], { ...PLANK, tint: 0.4, hide: ['top'] });
   wallLantern(L, 8, -2.1, FACE.s, 0, 1, { radius: 7 });
   // The basin: the moat widened into a dock on the east side. What is in it is built

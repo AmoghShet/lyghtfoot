@@ -211,7 +211,7 @@ section(() => {
   const probe = newTrace(), rng = mulberry32(7), { min, max } = level.bounds, wrong = [];
   let eyes = 0;
   for (let x = min[0] + 11; x < max[0] - 10; x += 3) {
-    for (let z = min[2] + 11; z < 3; z += 3) {
+    for (let z = min[2] + 11; z < max[2] - 10; z += 3) {
       world.trace(x, 1.4, z, x, 1.4, z, 0.3, 0.9, 0.3, probe);
       if (probe.startSolid) continue;
       world.trace(x, 1.4, z, x, -30, z, 0.3, 0.9, 0.3, probe);
@@ -221,6 +221,33 @@ section(() => {
     }
   }
   check('whatever can be seen from the street is drawn', eyes > 1500 && wrong.length === 0, `${eyes} places, ${eyes * 110} looks${wrong.length ? `; ${wrong.length} wrong: ${wrong.slice(0, 6).join(" | ")}` : ''}`);
+});
+
+section(() => {
+  // And from everywhere else a body can stand: every roof, floor, stage, deck and bed,
+  // on a 3 m grid at every height. A place counts if the hull fits there with a floor
+  // under its middle.
+  const probe = newTrace(), rng = mulberry32(11), { min, max } = level.bounds, wrong = [];
+  let eyes = 0;
+  for (let x = min[0] + 2; x < max[0] - 2; x += 3) {
+    for (let z = min[2] + 2; z < max[2] - 2; z += 3) {
+      let last = Infinity;
+      for (let y = 58; y > -8; y -= 0.9) {
+        world.trace(x, y, z, x, y, z, 0.3, 0.9, 0.3, probe);
+        if (probe.startSolid) continue;
+        world.trace(x, y, z, x, y - 0.95, z, 0.3, 0.9, 0.3, probe);
+        if (probe.fraction === 1 || probe.ny < T.walkableY) continue;
+        const floor = y - 0.95 * probe.fraction - 0.9;
+        if (Math.abs(floor - last) < 0.3) continue;
+        last = floor;
+        world.trace(x, floor + 0.5, z, x, floor - 0.1, z, 0.01, 0.01, 0.01, probe);
+        if (probe.fraction === 1) continue;
+        eyes++;
+        wrong.push(...looksFrom([x, floor + 1.6, z], 30, rng));
+      }
+    }
+  }
+  check('whatever can be seen from any roof, floor, stage or bed is drawn', eyes > 12000 && wrong.length === 0, `${eyes} places, ${eyes * 30} looks${wrong.length ? `; ${wrong.length} wrong: ${wrong.slice(0, 6).join(" | ")}` : ''}`);
 });
 
 section(() => {
