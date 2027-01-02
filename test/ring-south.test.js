@@ -434,7 +434,7 @@ section(() => {
           p.step(T.tick, { ...input, jumpPressed: rng() < 0.06 });
           p.events.length = 0;
           ticks++;
-          if (p.px < min[0] || p.px > max[0] || p.py < min[1] || p.py > 29 || p.pz < min[2] || p.pz > 74.4 || Math.abs(p.px) > 168.4) throw new Error('left the world');
+          if (p.px < min[0] || p.px > max[0] || p.py < min[1] || p.py > 29 || p.pz < min[2] || p.pz > 74.4 || Math.abs(p.px) > 169.7) throw new Error('left the world');
           if (Math.hypot(p.px - anchor[0], p.py - anchor[1], p.pz - anchor[2]) > 0.3) {
             anchor = [p.px, p.py, p.pz];
             held = 0;

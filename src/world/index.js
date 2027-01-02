@@ -14,6 +14,10 @@ import { PORTER_ZONES } from './porter.js';
 import { ledges } from './relief.js';
 import { buildRing } from './ring.js';
 import { RING, LEAT, RACE } from './ring/plan.js';
+import { NORTH_ZONES } from './ring/north.js';
+import { RING_EAST_ZONES } from './ring/east.js';
+import { RING_SOUTH_ZONES } from './ring/south.js';
+import { RING_WEST_ZONES } from './ring/west.js';
 import { buildCastle, CASTLE } from './castle.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
@@ -53,6 +57,10 @@ export function buildWorld() {
     ...CATHEDRAL_ZONES,
     ...WEST_ZONES,
     ...EAST_ZONES,
+    ...NORTH_ZONES,
+    ...RING_EAST_ZONES,
+    ...RING_SOUTH_ZONES,
+    ...RING_WEST_ZONES,
     { min: [PLAZA_X + 0.4, -8, -28.5], max: [22, 11, -23.5], name: 'alley' },
     { min: [-15, 21, 7], max: [15, 60, 35], name: 'heights' },
     { min: [-14, -8, 6], max: [14, 60, 40], name: 'timber' },
@@ -78,6 +86,15 @@ export function buildWorld() {
     { min: [-RING.moat.x - 1, -8, RING.moat.n - 1], max: [RING.rowA.x, -0.5, RING.moat.s + 1], name: 'canal' },
     { min: [RING.moat.x, -8, LEAT.z0 - 1], max: [RING.rowB.x + 1, -0.5, RACE.z1 + 1], name: 'canal' },
     { min: [CASTLE.ditch.x0, -8, CASTLE.inner.z0], max: [CASTLE.ditch.x1, 60, CASTLE.ditch.z1], name: 'close' },
+    // The ring's four sides, each in the air of what is done there: the hospital's burial
+    // ground and the lodge to the north, the basin to the east, the tenters to the west,
+    // and to the south the tanners and the fair. The mills have the plain air.
+    { min: [-RING.wall.x, -0.5, RING.wall.n], max: [-66, 60, RING.moat.n], name: 'grave' },
+    { min: [-66, -0.5, RING.wall.n], max: [RING.wall.x, 60, RING.moat.n], name: 'close' },
+    { min: [RING.moat.x, -0.5, RING.moat.n], max: [RING.wall.x, 60, RING.street.s], name: 'canal' },
+    { min: [-RING.wall.x, -0.5, RING.moat.n], max: [-RING.moat.x, 60, RING.street.s], name: 'cloister' },
+    { min: [-RING.wall.x, -0.5, RING.moat.s], max: [-30, 60, RING.wall.s], name: 'lanes' },
+    { min: [-30, -0.5, RING.moat.s], max: [RING.moat.x, 60, RING.wall.s], name: 'market' },
   ];
   const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];
 

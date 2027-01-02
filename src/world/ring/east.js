@@ -289,6 +289,11 @@ function corners(L, rng) {
 // door to each floor off its landing. `side` is the wall; the first flight rises along
 // it from `a0` to `a1`; there are `floors` flights, the last to the roof.
 const STAIR = { w: 1.3, landing: 1.3, well: 0.2 };
+// Indoors: the entered warehouse and the crane's tower.
+export const RING_EAST_ZONES = [
+  { min: [HALL.x0, -1, HALL.z0], max: [HALL.x1, HALL.eave, HALL.z1], name: 'hall' },
+  { min: [CRANE.x0, -5, CRANE.z0], max: [CRANE.x1, CRANE.eave, CRANE.z1], name: 'hall' },
+];
 function backStair(L, side, a0, a1, floors) {
   const { w, landing, well } = STAIR, style = { ...PLANK, tint: 0.55 }, deck = { ...PLANK, tint: 0.62, faces: { bottom: SOOT } }, carry = { ...PLANK, tint: 0.4 };
   const dir = Math.sign(a1 - a0), name = (out) => (side.axis === 'z' ? (out > 0 ? 'east' : 'west') : (out > 0 ? 'south' : 'north'));

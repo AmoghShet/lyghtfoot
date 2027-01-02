@@ -35,6 +35,8 @@ const crust = (tint) => ({ tex: 'earth', tile: 2, tint: tint.map((v) => v * 1.25
 
 const DYE = { x0: BACK, x1: FRONT - 0.6, z0: -167, z1: -138, eave: 8, ridge: 12.8, t: 0.6, gallery: 3.6, bays: 6 };
 const YARD = { z0: -138, z1: -102 };
+// Indoors: the dye house.
+export const RING_WEST_ZONES = [{ min: [DYE.x0, -1, DYE.z0], max: [DYE.x1, DYE.ridge, DYE.z1], name: 'hall' }];
 const LOFT = { x0: BACK, x1: FRONT, z0: -102, z1: -80, floors: [3.2, 6.4], eave: 9.6, ridge: 13.6, t: 0.3 };
 const FIELD = { z0: -56, z1: 34, street: [-14, -6] };
 // Where the vats stand along their lines: two in the dye house, three in the yard.

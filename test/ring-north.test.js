@@ -82,7 +82,8 @@ section(() => {
   const inWay = level.brushes.filter((b) => within(b, WAY.x0, WAY.x1, AREA.z0, AREA.z1, 40) && !castles(b));
   const inDuct = level.brushes.filter((b) => within(b, DUCT.x0, DUCT.x1, AREA.z0, AREA.z1, 40) && !castles(b));
   const inBack = level.brushes.filter((b) => (within(b, -146, 168, BACK.n, BACK.s, 9) || within(b, -152, -146, BACK.n, AREA.z1, 9) || within(b, 146, 152, BACK.n, AREA.z1, 9)) && !castles(b));
-  const inRing = level.brushes.filter((b) => within(b, -128, 128, AREA.z1, AREA.z1 + 8, 40) && !castles(b));
+  // (The last metre of it is the moat's bank: its coping and mooring posts.)
+  const inRing = level.brushes.filter((b) => within(b, -128, 128, AREA.z1, AREA.z1 + 7, 40) && !castles(b));
   const list = (bs) => bs.slice(0, 3).map((b) => `${b.min.map(f)}..${b.max.map(f)}`).join(' | ');
   // (The same test finds what it should where something does stand.)
   const sane = level.brushes.filter((b) => within(b, HALL.x0, HALL.x1, HALL.z0, HALL.z1, 40)).length > 100;

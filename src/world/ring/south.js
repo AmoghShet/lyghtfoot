@@ -22,6 +22,8 @@ const STREET = 34;                       // the ring street's southern edge: not
 const BACK = { z0: 52, z1: 58 };         // the back street
 const LANE = { z0: 66, z1: 68 };         // the lane along the ropewalk
 const WALK = { x0: -124, x1: 122, z0: 68, z1: 74, t: 0.4, eave: 4.6, high: 6.4, thick: 0.25 };
+// Indoors: the ropewalk.
+export const RING_SOUTH_ZONES = [{ min: [WALK.x0, -1, WALK.z0], max: [WALK.x1, WALK.eave, WALK.z1], name: 'hall' }];
 const JETTY = 0.45;
 
 const TIMBER = { tex: 'timber', tile: 3.2, tint: 0.85 };
