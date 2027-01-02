@@ -1,4 +1,4 @@
-import { wall, slab, stairs, slopePlanes, ramp, windingStairs, scaffold, shed, octagon, octagonPlanes, post, brace, prop, paving, picture, lay, lampPost, wallLantern, candles, along,
+import { wall, slab, stairs, slopePlanes, ramp, windingStairs, scaffold, shed, octagon, octagonPlanes, post, brace, prop, paving, picture, lay, lampPost, wallLantern, candles, crate, along,
   ASHLAR, SLATE, PLANK, SLAB, SOOT, IRONWORK, CANDLE_LIGHT, EMBER_LIGHT, FLAME_HALO } from '../kit.js';
 import { houses, front, chimney, oriel } from '../houses.js';
 import { table, bench, barrel, sacks, cart, well, deadTree, bookcase, banner, clothesline, DARK_BOARD } from '../props.js';
@@ -162,6 +162,12 @@ function rows(L, rng) {
   for (const [x0, x1, at] of [[WAY.x1 + SET, SHELL.x0, A.s], [128, 146 - SET, A.s - 0.2], [152 + SET, 168, A.s]]) oriel(L, { axis: 'x', at, c: (x0 + x1) / 2, out: 1 });
   // Washing across them, tied to the walls that are there.
   for (const [x, z] of [[-68, -180.5], [-68, -207], [-40, -186], [112, -186], [112, -207]]) clothesline(L, [x, z], 'x', 6.4);
+  // What gets left in a lane: casks and a crate or two, against a wall, out of the middle.
+  barrel(L, -66.45, -187, 0);
+  barrel(L, -66.5, -187.8, 0);
+  crate(L, -41.3, -189.6, 1, 0.2);
+  crate(L, 110.75, -189.4, 1, 0.4);
+  barrel(L, 113.5, -205, 0);
   kennel(L, [-68.4, WALL + 2.4], [-67.6, RING]);
   kennel(L, [-40.4, BACK.s], [-39.6, RING]);
   kennel(L, [111.6, WALL + 2.4], [112.4, RING]);
