@@ -5,7 +5,7 @@ import { houses } from '../houses.js';
 import { mulberry32 } from '../../rng.js';
 import { GATES } from '../perimeter.js';
 import { CANAL, CANAL_BED } from '../east.js';
-import { FACE, RING, BED, BARBICAN, BASIN, STONE, MUD } from './plan.js';
+import { FACE, RING, BED, BARBICAN, BASIN, STONE, MUD, LEAT } from './plan.js';
 
 // The town's moat, dry like the canal that fed it. Its inner side is the old wall, which
 // stands in it; its outer side is a bank with the ring street along its top. It is one
@@ -74,7 +74,11 @@ function shell(L) {
   // The outer bank: a wall a metre thick with its top at the street.
   L.box([-x - 1, BED - 1, n - 1], [-x, 0, s + 1], STONE);
   L.box([x, BED - 1, n - 1], [x + 1, 0, BASIN.z0 - 1], STONE);
-  L.box([x, BED - 1, BASIN.z1 + 1], [x + 1, 0, s + 1], STONE);
+  // South of the basin the bank is pierced by the mouth of the channel to the mills.
+  L.box([x, BED - 1, BASIN.z1 + 1], [x + 1, 0, LEAT.mouth[0]], STONE);
+  L.box([x, BED - 1, LEAT.mouth[0]], [x + 1, BED, LEAT.mouth[1]], MUD);
+  L.box([x, LEAT.top, LEAT.mouth[0]], [x + 1, 0, LEAT.mouth[1]], STONE);
+  L.box([x, BED - 1, LEAT.mouth[1]], [x + 1, 0, s + 1], STONE);
   L.box([-x, BED - 1, n - 1], [x, 0, n], STONE);
   L.box([-x, BED - 1, s], [-BARBICAN, 0, s + 1], STONE);
   L.box([-BARBICAN, BED - 1, s], [BARBICAN, -1.3, s + 1], STONE);

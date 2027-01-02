@@ -26,6 +26,12 @@ export const BED = -4;
 export const WALL_TOP = 30;
 export const BARBICAN = 14;       // half the width of the walls round the timber street
 export const BASIN = { x0: 120, x1: 146, z0: -66, z1: -22 };
+// The moat's way out. A channel leaves its east arm by `mouth`, runs south under the
+// ring street, lies open between `open`, and turns east into the mills' race, which
+// runs from `head` between the mills to a sluice in the outer wall. Both are as deep as
+// the moat; where they are covered, `top` is the underside of the cover.
+export const LEAT = { x0: 122, x1: 125, z0: 8, mouth: [8, 11], open: [36, 52], top: -1.4 };
+export const RACE = { head: 129, x1: 168, z0: 53, z1: 57 };
 // Where the aqueduct's piers stand, as z; each is 4 m across the line and 2 m along it.
 export const PIERS = [-262, -250, -240, -228, -202, -190, -177, -166];
 

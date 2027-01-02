@@ -1,7 +1,7 @@
 // Checks on the south side of the ring, Timber Town: `node test/ring-south.test.js`.
 // Scripted players take the ways that were built there, and the owner's rules are held
 // over the whole of it. Coordinates are the world's own: north is -z.
-import { level, world, check, section, finish, run, stand, follow, topAt, T, f, near, where, yawTo, newTrace, NORTH, SOUTH, EAST, WEST } from './harness.js';
+import { level, world, check, section, finish, run, stand, follow, reach, topAt, T, f, near, where, yawTo, newTrace, NORTH, SOUTH, EAST, WEST } from './harness.js';
 import { Breakables } from '../src/breakables.js';
 import { mulberry32 } from '../src/rng.js';
 
@@ -133,7 +133,7 @@ section(() => {
 section(() => {
   // What was built is finished, and is within what was allowed for it.
   const mine = level.brushes.filter(within), rough = mine.filter((b) => b.rough);
-  const lamps = level.lamps.filter((l) => l.x > AREA.x0 && l.x < AREA.x1 && l.z > AREA.z0 && l.z < AREA.z1);
+  const lamps = level.lamps.filter((l) => l.y > 0 && l.x > AREA.x0 && l.x < AREA.x1 && l.z > AREA.z0 && l.z < AREA.z1);
   check('nothing on the south side is left blocked out', rough.length === 0, `${rough.length} rough solids`);
   check('the south side is built of no more than 1,400 solids and lit by no more than 14 lamps', mine.length > 500 && mine.length <= 1400 && lamps.length <= 14, `${mine.length} solids, ${lamps.length} lamps`);
   // Nothing of it stands in the ring street: no finished solid lies across the line
@@ -384,16 +384,13 @@ section(() => {
 });
 
 section(() => {
-  // The mills. The back street ends at the race: over its head wall at a run, along the
-  // bed past the first wheel, up onto the south bank, onto the lean-to and the south
-  // mill's roof; and from that roof across the race to the north mill's ledge.
-  const p = stand(118, 0, 55);
-  run(p, 4, () => ({ yaw: EAST, forward: 1 }), (pl) => pl.px < 133);
-  const inRace = p.px >= 133 && near(p.py, 0);
-  const bed = follow(p, [[143.5, 55]], 3);
-  const bank = pull(p, SOUTH, () => false, (pl) => near(pl.py, 1.2) && pl.pz > 57.3, 2);
-  check('the back street -> over the head wall -> along the race -> the south bank (1.2 m)', inRace && bed && bank, where(p));
-  follow(p, [[140, 60.5], [140, 66], [141.5, 66]], 4);
+  // The mills. The back street ends at the race's head wall: over it at a run and down
+  // into the race, 4 m below. (The race's own ways are in test/ring-race.test.js.) From
+  // the south mill's yard, its lean-to and its roof.
+  const r = stand(118, 0, 55);
+  check('the back street -> over the head wall -> down into the race (4 m)', reach(r, 5, () => ({ yaw: EAST, forward: 1 }), -4, (pl) => pl.px > 130), where(r));
+  const p = stand(140, 0, 60.5);
+  follow(p, [[140, 66], [141.5, 66]], 4);
   const lean = pull(p, EAST, (pl) => pl.px > 142.4, (pl) => near(pl.py, 3.2), 3);
   run(p, 0.3, () => ({ yaw: EAST }));
   const roof = pull(p, EAST, (pl) => pl.px > 145.2, (pl) => pl.py > 8 && pl.px > 146, 3);
@@ -408,11 +405,12 @@ section(() => {
   // that ends at the mill's eaves, 22 m short of the wall's top.
   const k = stand(165, 0, 66);
   check("the slot behind the south mill: floor -> the mill's roof (8 m) by kicks", kickUp(k, 164, 168, 8), where(k));
-  // Each wheel stands in the race with its rim a runner's height above the bed and its top to stand on.
+  // Each wheel stands in the race with its rim just clear of the bed; its top is a
+  // step above the banks.
   const tops = [topAt(139, 53.8), topAt(157, 56.2)];
   const probe = newTrace();
-  world.trace(139, 0.12, 55.5, 139, 0.12, 53.2, 0.1, 0.1, 0.1, probe);
-  check('both wheels stand in the race, clear of its bed, 5.3 m to their tops', tops.every((y) => near(y, 5.27)) && probe.fraction === 1, `tops ${tops.map(f).join(', ')}`);
+  world.trace(139, -3.88, 55.5, 139, -3.88, 53.2, 0.1, 0.1, 0.1, probe);
+  check('both wheels stand in the race, clear of its bed, 5.3 m from it to their tops', tops.every((y) => near(y, 1.27)) && probe.fraction === 1, `tops ${tops.map(f).join(', ')}`);
 });
 
 section(() => {
@@ -420,8 +418,8 @@ section(() => {
   // everything broken: nobody leaves the world, nobody is held fast. The starts are the
   // places a body might be caught in: a pit, the race, inside a wheel, the slot behind
   // the south mill, the lofts, the gallery, the stage, under the drying floors.
-  const starts = [[0, 0, 50], [-93.5, 0, 39], [-78, 0, 47.9], [140, 0, 55], [139.9, 1.3, 53.8], [166, 0, 66], [99, 3.22, 48], [87, 3.52, 48], [57, 4.02, 40.65], [60, 0, 44],
-    [-150.5, 8.62, 49.6], [-148, 5.02, 48], [-53, 3.82, 43], [-41, 0, 43], [0, 0, 71.2], [-90, 5.8, 71], [64, 10.9, 62.2], [-105, 0, 62], [101, 0, 40], [125, 0, 44], [-102.5, 0, 44]];
+  const starts = [[0, 0, 50], [-93.5, 0, 39], [-78, 0, 47.9], [140, -4, 55], [139.9, -2.7, 53.8], [166, 0, 66], [99, 3.22, 48], [87, 3.52, 48], [57, 4.02, 40.65], [60, 0, 44],
+    [-150.5, 8.62, 49.6], [-148, 5.02, 48], [-53, 3.82, 43], [-41, 0, 43], [0, 0, 71.2], [-90, 5.8, 71], [64, 10.9, 62.2], [-105, 0, 62], [101, 0, 40], [127, 0, 44], [123.5, -4, 44], [123.5, -4, 56], [-102.5, 0, 44]];
   const { min, max } = level.bounds, problems = [];
   let ticks = 0;
   for (const open of [false, true]) {

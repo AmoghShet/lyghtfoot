@@ -3,6 +3,7 @@ import { wall, slab, stairs, slopePlanes, shed, octagon, octagonPlanes, along, p
 import { houses, house, front, chimney, tradeSign } from '../houses.js';
 import { table, bench, barrel, sacks, cart, booth, well, deadTree, clothesline } from '../props.js';
 import { mulberry32 } from '../../rng.js';
+import { BED, RACE } from './plan.js';
 
 // The south side of the ring: Timber Town. The game begins just north of it, and the
 // gate at the end of the start street opens onto its square.
@@ -771,10 +772,10 @@ function windmill(L) {
 
 // ---------------------------------------------------------------------------------------
 // The mills, in the south-east corner: two stone mills on either side of their race, a
-// wheel on each. The race runs on from the end of the back street to the town wall; its
-// bed is the street's own level, between the mills' walls and two stone banks. Water
-// met the rack in its west wall and left by the sluice in the town wall, which is shut.
-const RACE = { x0: 129, x1: 168, z0: 53, z1: 57, bank: 1.2 };
+// wheel on each. The race (ring/race.js) is the moat's way out: as deep as the moat,
+// it comes in under the end of the back street and runs between the mills' walls and
+// two stone banks to the sluice in the town wall, which is shut.
+const BANK = 1.2;
 function wheel(L, cx, cy, z0, z1, R = 2.5, r = 1.95) {
   const timber = { ...PLANK, tint: 0.5 }, dark = { ...PLANK, tint: 0.38 }, zm = (z0 + z1) / 2, t = Math.PI / 8;
   for (let i = 0; i < 8; i++) {
@@ -796,14 +797,15 @@ function wheel(L, cx, cy, z0, z1, R = 2.5, r = 1.95) {
   L.solid([...hub, { n: [0, 0, 1], d: z1 + 0.16 }, { n: [0, 0, -1], d: -(z0 - 0.16) }], dark);
 }
 function mills(L, rng) {
-  const { x0, x1, z0, z1, bank } = RACE;
+  const { head: x0, x1, z0, z1 } = RACE, bank = BANK;
   house(L, rng, { min: [132, 35.8], max: [150, z0], storeys: 3, kind: 'stone', roof: 'x', edge: false, shops: false });
   house(L, rng, { min: [146, z1], max: [164, WALK.z1], storeys: 2, kind: 'stone', roof: 'z', bare: ['south'], edge: false, shops: false });
-  wheel(L, 139, 2.75, z0 + 0.1, z0 + 1.5);
-  wheel(L, 157, 2.75, z1 - 1.5, z1 - 0.1);
+  const axle = BED + 2.75;
+  wheel(L, 139, axle, z0 + 0.1, z0 + 1.5);
+  wheel(L, 157, axle, z1 - 1.5, z1 - 0.1);
   // Where each shaft goes into its mill: a boxed frame on the wall, within the wheel.
-  L.box([138.2, 1.9, z0], [139.8, 3.9, z0 + 0.45], { ...BEAM, faces: { north: null } });
-  L.box([156.2, 1.9, z1 - 0.45], [157.8, 3.9, z1], { ...BEAM, faces: { south: null } });
+  L.box([138.2, axle - 0.85, z0], [139.8, axle + 1.15, z0 + 0.45], { ...BEAM, faces: { north: null } });
+  L.box([156.2, axle - 0.85, z1 - 0.45], [157.8, axle + 1.15, z1], { ...BEAM, faces: { south: null } });
   // The banks: a stone walk along each side of the race where no mill stands, a wall
   // across its head with the rack in it, and a wall across the slot behind the south mill.
   const stone = { ...ASHLAR, tint: 0.8, faces: { top: { ...SLAB, tint: 0.78 }, bottom: null } };
@@ -812,14 +814,12 @@ function mills(L, rng) {
   L.box([x0, 0, z0 - 2.2], [132, bank, z0], stone);
   L.box([x0 - 0.6, 0, z0 - 2.2], [x0, bank, z1 + 2.2], stone);
   L.box([164, 0, z1], [x1, bank, z1 + 0.6], stone);
-  L.quad('ironGate', [x0 + 0.02, 0.04, z1 - 0.9], [x0 + 0.02, 0.04, z0 + 0.9], [x0 + 0.02, 1.05, z0 + 0.9], [x0 + 0.02, 1.05, z1 - 0.9], undefined, 0.8);
-  paving(L, 'earth', [x0, z0], [x1, z1], 2, [0.3, 0.29, 0.25]);
   // The sluice: boards between two stone posts, shutting the arch through the town wall.
-  picture(L, 'archStone', { axis: 'z', at: x1 - 0.02, c: (z0 + z1) / 2, y0: 2.4, w: 3.2, h: 1.9, out: -1, tint: 0.7 });
-  for (const [za, zb] of [[z0, z0 + 0.4], [z1 - 0.4, z1]]) L.box([x1 - 0.5, 0, za], [x1, 3.1, zb], { ...ASHLAR, tint: 0.75 });
-  L.box([x1 - 0.24, 0, z0 + 0.4], [x1 - 0.12, 2.6, z1 - 0.4], BEAM);
-  L.trimBox([x1 - 0.42, 3.1, z0 + 0.1], [x1 - 0.1, 3.34, z1 - 0.1], BEAM);
-  L.trimBox([x1 - 0.3, 2.6, (z0 + z1) / 2 - 0.04], [x1 - 0.22, 3.1, (z0 + z1) / 2 + 0.04], IRONWORK);
+  picture(L, 'archStone', { axis: 'z', at: x1 - 0.02, c: (z0 + z1) / 2, y0: BED + 2.4, w: 3.2, h: 1.9, out: -1, tint: 0.7 });
+  for (const [za, zb] of [[z0, z0 + 0.4], [z1 - 0.4, z1]]) L.box([x1 - 0.5, BED, za], [x1, BED + 3.1, zb], { ...ASHLAR, tint: 0.75 });
+  L.box([x1 - 0.24, BED, z0 + 0.4], [x1 - 0.12, BED + 2.6, z1 - 0.4], BEAM);
+  L.trimBox([x1 - 0.42, BED + 3.1, z0 + 0.1], [x1 - 0.1, BED + 3.34, z1 - 0.1], BEAM);
+  L.trimBox([x1 - 0.3, BED + 2.6, (z0 + z1) / 2 - 0.04], [x1 - 0.22, BED + 3.1, (z0 + z1) / 2 + 0.04], IRONWORK);
   // A lean-to against each mill, on its yard; stones, a wagon, sacks and casks.
   shed(L, [143.5, 64], [146, 68]);
   shed(L, [150, 39.4], [152.5, 43.4]);

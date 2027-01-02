@@ -677,13 +677,21 @@ section(() => {
   // into something: the seats of the choir stalls and the posts under a stair's foot.
   const breaks = new Set(level.breakables.flatMap((thing) => thing.brushes));
   const size = (b) => [0, 1, 2].map((i) => b.max[i] - b.min[i]);
+  // How far a solid's underside is above whatever is beneath its middle: below the
+  // street, in the moat and the race, what hangs well clear of the bed is not in the way.
+  const under = newTrace();
+  const lift = (b) => {
+    const x = (b.min[0] + b.max[0]) / 2, y = b.min[1] - 0.02, z = (b.min[2] + b.max[2]) / 2;
+    world.trace(x, y, z, x, y - 3, z, 0.01, 0.01, 0.01, under);
+    return under.startSolid ? 0 : 0.02 + under.fraction * 3;
+  };
   const builtIn = (d) => [[0.5, 0.5, 1.4], [0.6, 0.55, 0.6]].some((f) => f.every((v, i) => Math.abs(d[i] - v) < 0.01));
   const left = level.brushes.filter((b) => {
     if (breaks.has(b)) return false;
     const d = size(b);
     if (d[1] > 1.6 || Math.max(d[0], d[2]) > 4.5) return false;
     if (['basket', 'barrelSide', 'barrelTop', 'crate', 'sack'].includes(b.tex)) return true;
-    return b.tex === 'plank' && b.min[1] < 1 && d[1] > 0.36 && Math.min(d[0], d[2]) < 1.3 && !builtIn(d);
+    return b.tex === 'plank' && d[1] > 0.36 && Math.min(d[0], d[2]) < 1.3 && !builtIn(d) && b.min[1] < 1 && lift(b) < 1;
   });
   check('nothing small and loose of wood, wicker or cloth is left that cannot be broken', left.length === 0,
     left.length ? `${left.length} left, one a ${left[0].tex} at ${f(left[0].min[0])}, ${f(left[0].min[2])}` : `${level.breakables.length} things break`);

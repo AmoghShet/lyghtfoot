@@ -13,7 +13,7 @@ import { buildStack, STACK_ZONES } from './stack.js';
 import { PORTER_ZONES } from './porter.js';
 import { ledges } from './relief.js';
 import { buildRing } from './ring.js';
-import { RING } from './ring/plan.js';
+import { RING, LEAT, RACE } from './ring/plan.js';
 import { buildCastle, CASTLE } from './castle.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
@@ -76,6 +76,7 @@ export function buildWorld() {
     { min: [CITY.west, -8, CITY.north - 4], max: [-14, 40, CITY.south + 4], name: 'lanes' },
     // Outside the old wall: the moat and the basin, the castle and its ditch.
     { min: [-RING.moat.x - 1, -8, RING.moat.n - 1], max: [RING.rowA.x, -0.5, RING.moat.s + 1], name: 'canal' },
+    { min: [RING.moat.x, -8, LEAT.z0 - 1], max: [RING.rowB.x + 1, -0.5, RACE.z1 + 1], name: 'canal' },
     { min: [CASTLE.ditch.x0, -8, CASTLE.inner.z0], max: [CASTLE.ditch.x1, 60, CASTLE.ditch.z1], name: 'close' },
   ];
   const inside = (z, x, y, zz) => x >= z.min[0] && x <= z.max[0] && y >= z.min[1] && y <= z.max[1] && zz >= z.min[2] && zz <= z.max[2];
