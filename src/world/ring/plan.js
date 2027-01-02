@@ -32,8 +32,8 @@ export const PIERS = [-262, -250, -240, -228, -202, -190, -177, -166];
 export const STONE = { ...ASHLAR, tint: 0.8 };
 export const OUTER = { tex: 'ashlarHoles', tile: 4, tint: 0.7 };
 export const GROUND = { ...COBBLE, tint: 0.9, show: ['top'] };
-export const MUD = { tex: 'flat', tile: 1, tint: [0.25, 0.22, 0.17], show: ['top'] };
-export const GRASS = { tex: 'flat', tile: 1, tint: [0.2, 0.25, 0.16] };
+export const MUD = { tex: 'earth', tile: 2, tint: [0.62, 0.66, 0.58], show: ['top'] };   // the canal's own mud
+export const GRASS = { tex: 'grass', tile: 2, tint: 0.9 };
 export const KINDS = {
   stone: { ...ASHLAR, tint: 0.92, faces: { top: SLATE } },
   brick: { ...BRICK, tint: 0.9, faces: { top: SLATE } },
