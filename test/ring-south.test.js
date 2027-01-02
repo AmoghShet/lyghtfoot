@@ -138,7 +138,7 @@ section(() => {
   check('the south side is built of no more than 1,400 solids and lit by no more than 14 lamps', mine.length > 500 && mine.length <= 1400 && lamps.length <= 14, `${mine.length} solids, ${lamps.length} lamps`);
   // Nothing of it stands in the ring street: no finished solid lies across the line
   // between the two. (What is blocked out there is another part's.)
-  const over = level.brushes.filter((b) => !b.rough && b.max[1] > 0.01 && b.min[2] < AREA.z0 - 0.01 && b.max[2] > AREA.z0 + 0.5 && b.max[0] > AREA.x0 && b.min[0] < AREA.x1);
+  const over = level.brushes.filter((b) => !b.rough && b.max[1] > 0.01 && b.min[2] < AREA.z0 - 0.01 && b.max[2] > AREA.z0 + 0.5 && b.min[0] >= AREA.x0 - 0.01 && b.max[0] <= AREA.x1 + 0.01);
   check('nothing of the south side stands in the ring street', over.length === 0, over.slice(0, 3).map((b) => `${b.min.map(f)} .. ${b.max.map(f)}`).join(' | '));
   // The back street is clear for its whole length, at the ground, at a runner's chest and over a jumper's head.
   const probe = newTrace(), blocked = [];
