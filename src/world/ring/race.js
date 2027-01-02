@@ -1,4 +1,4 @@
-import { wallLantern, ASHLAR } from '../kit.js';
+import { wallLantern, archOver, ASHLAR } from '../kit.js';
 import { RING, BED, STONE, MUD, LEAT, RACE } from './plan.js';
 
 const COVERED = { ...STONE, hide: ['top'] };
@@ -33,6 +33,7 @@ export function buildRace(L) {
   L.box([x0, top, o0 - 1], [x1, 0, o0], STONE);
   L.box([x0, top, o1], [x1, 0, o1 + 1], STONE);
   L.box([r.head - 1, top, r.z0], [r.head, 0, r.z1], STONE);
+  archOver(L, 'z', [r.head - 1, r.head], [r.z0, r.z1], [BED, top], STONE);
   for (const x of [x0 - 0.4, x1]) L.box([x, 0, o0], [x + 0.4, 0.3, o1], COPING);
   // The rack at the race's head hangs where it was last raised, as the canal's grate does.
   L.box([r.head - 0.55, BED + 1.15, r.z0], [r.head - 0.45, top, r.z1], { tex: 'ironGate', fit: true, tint: 0.7 });

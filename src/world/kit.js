@@ -86,6 +86,12 @@ function archHead(L, axis, at, thick, cut, style) {
   }
 }
 
+// The same head for an opening that no wall() made: a culvert's mouth, a channel under a
+// street. `b` is the thickness it goes through, `a` its width, `y` its floor and head.
+export function archOver(L, axis, [b0, b1], [a0, a1], [y0, y1], style) {
+  archHead(L, axis, (b0 + b1) / 2, b1 - b0, { at: (a0 + a1) / 2, w: a1 - a0, a0, a1, y0, y1 }, style);
+}
+
 // A straight wall with openings cut through it.
 //   axis      'x' or 'z': the direction the wall runs
 //   at        where its centre line sits on the other axis

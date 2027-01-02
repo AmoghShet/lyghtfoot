@@ -59,7 +59,7 @@ export function buildOuterWall(L) {
   const N = side('x', n, 1), S = side('x', s, -1), W = side('z', -x, 1), E = side('z', x, -1);
   // The north curtain, with the gate to the castle and the way the aqueduct comes through.
   wall(L, { axis: 'x', at: (n + inner.n) / 2, from: -inner.x, to: inner.x, y0: -1, y1: CURTAIN, thick: 8, style: OUTER,
-    openings: [{ at: GATES.north.at, w: 8, y0: 4, y1: 10, arch: true }, { at: AQUEDUCT, w: 4, y0: 22, y1: 26 }] });
+    openings: [{ at: GATES.north.at, w: 8, y0: 4, y1: 10, arch: true }, { at: AQUEDUCT, w: 4, y0: 22, y1: 26, arch: true }] });
   S.box(L, [-inner.x, inner.x], [0, 8], [-1, CURTAIN], OUTER);
   shutGate(L, W, [inner.n, inner.s], GATES.west.at);
   shutGate(L, E, [inner.n, inner.s], GATES.east.at);

@@ -1,5 +1,5 @@
 import { boxPlanes } from '../../brush.js';
-import { slab, stairs, wallLantern, lampPost, crate, ASHLAR, SLAB, PLANK, SOOT } from '../kit.js';
+import { slab, stairs, wallLantern, lampPost, crate, archOver, ASHLAR, SLAB, PLANK, SOOT } from '../kit.js';
 import { bollard, barrel } from '../props.js';
 import { houses } from '../houses.js';
 import { mulberry32 } from '../../rng.js';
@@ -79,6 +79,7 @@ function shell(L) {
   L.box([x, BED - 1, BASIN.z1 + 1], [x + 1, 0, LEAT.mouth[0]], STONE);
   L.box([x, BED - 1, LEAT.mouth[0]], [x + 1, BED, LEAT.mouth[1]], MUD);
   L.box([x, LEAT.top, LEAT.mouth[0]], [x + 1, 0, LEAT.mouth[1]], STONE);
+  archOver(L, 'z', [x, x + 1], LEAT.mouth, [BED, LEAT.top], STONE);
   L.box([x, BED - 1, LEAT.mouth[1]], [x + 1, 0, s + 1], STONE);
   L.box([-x, BED - 1, n - 1], [x, 0, n], STONE);
   L.box([-x, BED - 1, s], [-BARBICAN, 0, s + 1], STONE);
@@ -200,6 +201,8 @@ function culvert(L, { half, top }, zEnd, zMoat, out) {
   L.box([x - half, top, z0], [x + half, top + 0.2, z1], { ...STONE, show: ['bottom'] });
   const [s0, s1] = [zMoat, zMoat + out * 0.6].sort((p, q) => p - q);
   L.box([x - half, BED, s0], [x + half, (BED + floor) / 2, s1], STONE);
+  // Its mouth in the old wall's foot is arched, as the canal's own end is.
+  archOver(L, 'x', [zMoat, zMoat - out].sort((p, q) => p - q), [x - half, x + half], [floor, top], STONE);
 }
 
 export function buildMoat(L) {
