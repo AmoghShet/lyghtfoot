@@ -60,7 +60,7 @@ function ropewalk(L) {
     const a = LENGTHS[i], b = LENGTHS[i + 1];
     const doors = DOORS.filter((d) => d > a && d < b);
     wall(L, { axis: 'x', at: z0 + t / 2, from: a, to: b, y0: 0, y1: under, thick: t, style: frame,
-      openings: doors.flatMap((d) => [{ at: d, w: 2.2, y0: 0, y1: 3, door: true }, { at: d + WINDOW, w: 1.8, y0: 1.1, y1: 2.7 }]) });
+      openings: doors.flatMap((d) => [{ at: d, w: 2.2, y0: 0, y1: 3, door: true }, { at: d + WINDOW, w: 1.8, y0: 1.1, y1: 3.3 }]) });
     L.solid(slopePlanes({ min: [a, z0], max: [b, z1], low: eave, high, rises: '+z', thick }), { ...SLATE, faces: { north: BEAM, east: BEAM, west: BEAM } });
     raftersUnder(L, [a, inner], [b, z1], under + t * rise, high - thick);
     paving(L, 'plank', [a, inner], [b, z1], 2, 0.5);
@@ -93,7 +93,7 @@ function ropewalk(L) {
   for (const d of DOORS) {
     for (const [za, zb] of [[z0 - 0.06, z0], [inner, inner + 0.06]]) {
       L.trimBox([d - 1.35, 3, za], [d + 1.35, 3.26, zb], BEAM);
-      L.trimBox([d + WINDOW - 1.1, 2.7, za], [d + WINDOW + 1.1, 2.9, zb], BEAM);
+      L.trimBox([d + WINDOW - 1.1, 3.3, za], [d + WINDOW + 1.1, 3.5, zb], BEAM);
       L.trimBox([d + WINDOW - 1.1, 0.96, za], [d + WINDOW + 1.1, 1.1, zb], BEAM);
     }
     for (const s of [-1, 1]) brace(L, [d + s * 1.1, 2.3, z0 - 0.03], [d + s * 0.4, 3, z0 - 0.03], BEAM);
@@ -365,8 +365,6 @@ function inn(L, rng) {
     L.trimBox([x - 0.1, deck - 0.44, g0], [x + 0.1, deck - 0.2, g1], BEAM);
   }
   for (const x of [l0 + 0.1, l1 - 0.1]) post(L, x, g1 - wide + 0.1, 0, deck - 0.2, 0.2);
-  barrel(L, wx + 0.45, nz + 0.45, deck);
-  barrel(L, ex - 0.45, sz - 0.45, deck);
 
   // The yard is flagged. What stands in it stands clear of the line between the two
   // ways: a table and its benches, casks under the gallery, a trough, a cart.
@@ -421,18 +419,26 @@ function wagon(L, x, z, alongX, load) {
 // The cart sheds are lean-tos with their low eaves on the lanes outside: a step up from
 // either lane, and from their roofs a door into the loft. Hay went up through the hatch
 // in the loft's front and down through the hole in its floor.
-const STABLES = { x0: 84, x1: 118, z0: 34.6, z1: 52, stalls: 45, shed: 6, loft: 3.2, eave: 5.8, low: 3.2, high: 4.35 };
+const STABLES = { x0: 84, x1: 118, z0: 34.6, z1: 52, stalls: 45, shed: 6, loft: 3.2, eave: 6.05, gutter: 0.5, low: 3.2, high: 4.35 };
 function stables(L) {
-  const { x0, x1, z0, z1, stalls, shed: sw, loft, eave, low, high } = STABLES;
-  const a0 = x0 + sw, a1 = x1 - sw, back = z1 - 0.3, ridge = eave + ((z1 - stalls) / 2) * 0.62;
+  const { x0, x1, z0, z1, stalls, shed: sw, loft, eave, gutter, low, high } = STABLES;
+  const a0 = x0 + sw, a1 = x1 - sw, back = z1 - 0.3, ridge = eave + ((z1 - stalls) / 2 - gutter) * 0.62;
   // The stall range: a closed room at each end, the stalls between, the loft over all.
-  for (const [a, b] of [[x0, a0], [a1, x1]]) L.box([a, 0, stalls], [b, loft, back], BOARD);
-  for (const [a, b] of [[x0, (x0 + x1) / 2], [(x0 + x1) / 2, x1]]) L.box([a, 0, back], [b, eave, z1], BOARD);
-  slab(L, [a0, stalls + 0.3], [a1, back], loft - 0.2, loft, { ...BOARD, faces: { bottom: CEILING } }, [[100.2, 49.4, 101.8, 50.9]]);
-  wall(L, { axis: 'x', at: stalls + 0.15, from: x0, to: x1, y0: loft - 0.2, y1: eave, thick: 0.3, style: BOARD,
-    openings: [{ at: x0 + 3, w: 1.6, y0: 3.9, y1: 5.6 }, { at: 101, w: 1.8, y0: loft, y1: 5.2 }, { at: x1 - 3, w: 1.6, y0: 3.9, y1: 5.6 }] });
-  for (const [a, b] of [[x0, x0 + 0.3], [x1 - 0.3, x1]]) L.box([a, loft, stalls + 0.3], [b, eave, back], BOARD);
-  L.gable({ x0, x1, z0: stalls, z1, y0: eave, ridge, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BOARD, west: BOARD } });
+  // (The end rooms stand a step higher than the loft floor, level with the cart sheds' roofs at their doors.)
+  for (const [a, b] of [[x0, a0], [a1, x1]]) L.box([a, 0, stalls], [b, loft + 0.3, back], BOARD);
+  for (const [a, b] of [[x0, (x0 + x1) / 2], [(x0 + x1) / 2, x1]]) L.box([a, 0, back], [b, eave - 0.2, z1], BOARD);
+  slab(L, [a0, stalls + 0.3], [a1, back], loft - 0.2, loft, { ...BOARD, faces: { bottom: CEILING } }, [[100, 49.2, 102, 50.9]]);
+  wall(L, { axis: 'x', at: stalls + 0.15, from: x0, to: x1, y0: loft - 0.2, y1: eave - 0.2, thick: 0.3, style: BOARD,
+    openings: [{ at: x0 + 3, w: 1.6, y0: 3.6, y1: 5.85 }, { at: 101, w: 1.8, y0: loft, y1: 5.2 }, { at: x1 - 3, w: 1.6, y0: 3.6, y1: 5.85 }] });
+  for (const [a, b] of [[x0, x0 + 0.3], [x1 - 0.3, x1]]) {
+    L.box([a, loft + 0.3, stalls + 0.3], [b, eave - 0.2, back], BOARD);
+    L.box([a, eave - 0.2, stalls + gutter], [b, eave, z1 - gutter], BOARD);
+  }
+  // The roof stands inside the walls, and the wall top is a boarded gutter along each
+  // eave: a flat edge half a metre wide, at the height a run-up reaches only out of a
+  // slide. The cart sheds are the slow way to the same place.
+  L.gable({ x0, x1, z0: stalls + gutter, z1: z1 - gutter, y0: eave, ridge, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BOARD, west: BOARD } });
+  for (const [za, zb] of [[stalls, stalls + gutter], [z1 - gutter, z1]]) L.box([x0, eave - 0.2, za], [x1, eave, zb], { ...BEAM, faces: { top: { tex: 'flat', tile: 1, tint: [0.3, 0.32, 0.32] } } });
   const bay = (a1 - a0) / 6;
   for (let i = 1; i < 6; i++) {
     const x = a0 + i * bay;
@@ -503,7 +509,7 @@ function stables(L) {
   paving(L, 'earth', [a0, z0 + 0.5], [a1, stalls], 2, TROD);
   paving(L, 'basket', [a0, stalls + 0.3], [a1, back - 0.6], 2, [0.78, 0.72, 0.5]);
   // Hay in the loft, what is left of it.
-  for (const [x, z, y] of [[x0 + 1.2, 50.6, loft], [x0 + 2.4, 50.7, loft], [x0 + 1.8, 50.65, loft + 0.55], [x1 - 1.3, 46.3, loft], [106.5, 50.8, loft], [107.7, 50.75, loft]]) {
+  for (const [x, z, y] of [[x0 + 1.2, 50.6, loft + 0.3], [x0 + 2.4, 50.7, loft + 0.3], [x0 + 1.8, 50.65, loft + 0.85], [x1 - 1.3, 46.3, loft + 0.3], [106.5, 50.8, loft], [107.7, 50.75, loft]]) {
     L.breakable('cloth', () => L.box([x - 0.55, y, z - 0.4], [x + 0.55, y + 0.55, z + 0.4], HEMP));
   }
 }
@@ -661,7 +667,7 @@ function tanners(L, rng) {
 // round the tower from which the sails were set. The sails stand crossed on the east
 // face, looking down the back street: their stocks are beams like any other, and a stock
 // leaning at 45 degrees is ground.
-const MILL = { x: -148, z: 54, base: 16, top: 7, height: 5, foot: 3.6, head: 2.7, tall: 16, stage: 9, hub: 15.2, arm: 6 };
+const MILL = { x: -148, z: 54, base: 16, top: 7, height: 5, foot: 3.6, head: 2.7, tall: 16, stage: 8.6, hub: 15.2, arm: 6 };
 function windmill(L) {
   const { x: cx, z: cz, base, top, height: h, foot, head, tall, stage, hub, arm } = MILL;
   paving(L, 'grass', [-168, STREET], [-128, WALK.z1], 2, 0.8);
@@ -762,7 +768,7 @@ function wheel(L, cx, cy, z0, z1, R = 2.5, r = 1.95) {
 function mills(L, rng) {
   const { x0, x1, z0, z1, bank } = RACE;
   house(L, rng, { min: [132, 35.8], max: [150, z0], storeys: 3, kind: 'stone', roof: 'z', edge: false, shops: false });
-  house(L, rng, { min: [146, z1], max: [164, WALK.z1], storeys: 2, kind: 'stone', roof: 'x', bare: ['south', 'east'], edge: false, shops: false });
+  house(L, rng, { min: [146, z1], max: [164, WALK.z1], storeys: 2, kind: 'stone', roof: 'z', bare: ['south'], edge: false, shops: false });
   wheel(L, 139, 2.75, z0 + 0.1, z0 + 1.5);
   wheel(L, 157, 2.75, z1 - 1.5, z1 - 0.1);
   // The banks: a stone walk along each side of the race where no mill stands, a wall
