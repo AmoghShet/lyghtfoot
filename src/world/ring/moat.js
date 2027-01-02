@@ -1,9 +1,9 @@
 import { boxPlanes } from '../../brush.js';
-import { slab, stairs, wallLantern, lampPost, crate, archOver, ASHLAR, SLAB, PLANK, SOOT } from '../kit.js';
+import { slab, stairs, slopePlanes, along, picture, wallLantern, lampPost, crate, archOver, ASHLAR, SLAB, SLATE, PLANK, SOOT } from '../kit.js';
 import { bollard, barrel } from '../props.js';
 import { houses } from '../houses.js';
 import { mulberry32 } from '../../rng.js';
-import { GATES } from '../perimeter.js';
+import { GATES, WALL_TOWERS, WALL_TURRETS, WALL_FACE } from '../perimeter.js';
 import { CANAL, CANAL_BED } from '../east.js';
 import { FACE, RING, BED, BARBICAN, BASIN, STONE, MUD, LEAT } from './plan.js';
 
@@ -177,10 +177,58 @@ function bridges(L) {
   }
 }
 
+// The old wall as the ring sees it. Under each of its towers and turrets a foot stands
+// out into the moat, from the bed to the gallery's wall, under a roof of its own. A foot
+// gives way to whatever goes through the wall at that place: a gate's bridge, a culvert,
+// the walls round the timber street. And the gallery's loops, which the wall walk sees
+// from inside every 12 m, show on this face wherever no foot stands.
+const FOOT = { deep: 3.6, tower: 3.4, turret: 3, top: 24.4, rise: 1.1, plinth: 0.4 };
+function oldWallFace(L) {
+  const { old, raised, seam, gallery } = WALL_FACE;
+  const sides = {
+    west: { axis: 'z', at: FACE.w, out: -1, run: [FACE.n, FACE.s], back: 'east', up: '+x', gaps: [[GATES.west.at, BRIDGES.west.w / 2]] },
+    east: { axis: 'z', at: FACE.e, out: 1, run: [FACE.n, FACE.s], back: 'west', up: '-x', gaps: [[GATES.east.at, BRIDGES.east.w / 2]] },
+    north: { axis: 'x', at: FACE.n, out: -1, run: [FACE.w, FACE.e], back: 'south', up: '+z', gaps: [[GATES.north.at, BRIDGES.north.w / 2], [CULVERTS.x, CULVERTS.head.half]] },
+    south: { axis: 'x', at: FACE.s, out: 1, run: [FACE.w, FACE.e], back: 'north', up: '-z', gaps: [[0, BARBICAN], [CULVERTS.x, CULVERTS.foot.half]] },
+  };
+  const feet = [...WALL_TOWERS.map(([name, a]) => [name, a, FOOT.tower]), ...WALL_TURRETS.map(([name, a]) => [name, a, FOOT.turret])]
+    .filter(([name, a, half]) => sides[name].gaps.every(([c, g]) => Math.abs(a - c) > half + g + 1.5));
+  for (const [name, a, half] of feet) {
+    const { axis, at, out, back, up } = sides[name], [b0, b1] = [at, at + out * FOOT.deep].sort((p, q) => p - q);
+    L.box(...along(axis, a - half, a + half, b0, b1, BED, seam), { ...old, hide: ['bottom', 'top', back] });
+    // It stands on a plinth a hand's breadth wider, as high as the street across the moat.
+    const [p0, p1] = [at, at + out * (FOOT.deep + FOOT.plinth)].sort((p, q) => p - q);
+    L.box(...along(axis, a - half - FOOT.plinth, a + half + FOOT.plinth, p0, p1, BED, 0), { ...old, tint: 0.58, hide: ['bottom', back], faces: { top: { ...SLAB, tint: 0.7 } } });
+    L.box(...along(axis, a - half, a + half, b0, b1, seam, FOOT.top - 0.6), { ...raised, hide: ['bottom', 'top', back] });
+    // Its head is weathered to a slope under slates, which stop clear of the gallery's eaves above them.
+    const [lo, hi] = along(axis, a - half, a + half, b0, b1, 0, 0);
+    const clear = 0.6, pitch = FOOT.rise / (FOOT.deep + 0.2 - clear), under = 0.25;
+    L.solid(slopePlanes({ min: [lo[0], lo[2]], max: [hi[0], hi[2]], low: FOOT.top + 0.2 * pitch - under, high: FOOT.top + FOOT.rise + clear * pitch - under, rises: up, base: FOOT.top - 0.6 }),
+      { ...raised, hide: ['bottom', back], faces: { slope: { ...SLAB, tint: 0.7 } } });
+    const [r0, r1] = [at + out * clear, at + out * (FOOT.deep + 0.2)].sort((p, q) => p - q);
+    const [slo, shi] = along(axis, a - half - 0.2, a + half + 0.2, r0, r1, 0, 0);
+    L.solid(slopePlanes({ min: [slo[0], slo[2]], max: [shi[0], shi[2]], low: FOOT.top, high: FOOT.top + FOOT.rise, rises: up, thick: under }), { ...SLATE, faces: { slope: SLATE, bottom: SOOT } });
+    for (const [y0, tint] of [[BED + 8, 0.7], [seam + 1.5, 0.8]]) picture(L, 'stoneSlit', { axis, at: at + out * (FOOT.deep + 0.03), c: a, y0, w: 3.4, h: 3.4, out, tint });
+  }
+  // Two courses stand a hand's width proud of the face, as they do on the face the city
+  // sees: where the old stone ends and the raised wall begins, and under the gallery.
+  for (const { axis, at, out, run } of Object.values(sides)) {
+    const [c0, c1] = [at, at + out * 0.1].sort((p, q) => p - q);
+    for (const [y0, y1] of [[seam - 0.12, seam + 0.12], [gallery - 0.9, gallery - 0.5]]) L.trimBox(...along(axis, run[0], run[1], c0, c1, y0, y1), { ...ASHLAR, tint: 0.95 });
+  }
+  for (const [name, { axis, at, out, run, gaps }] of Object.entries(sides)) {
+    const taken = [...feet.filter((f) => f[0] === name).map(([, a, half]) => [a, half]), ...(name === 'south' ? [gaps[0]] : [])];
+    for (let a = Math.ceil((run[0] + 4) / 12) * 12; a < run[1] - 4; a += 12) {
+      if (taken.some(([c, half]) => Math.abs(a - c) < half + 1.9)) continue;
+      picture(L, 'stoneSlit', { axis, at: at + out * 0.03, c: a, y0: gallery, w: 3.4, h: 3.4, out, tint: 0.74 });
+    }
+  }
+}
+
 // Barges aground on the moat's bed, by the old wall, out of the way of anyone running
 // the moat's length.
 function barges(L) {
-  [[109.5, -2], [-109.5, -112]].forEach(([x, z], i) => {
+  [[109.5, -2], [-109.5, -98]].forEach(([x, z], i) => {
     const deck = BED + 1.3;
     L.box([x - 1.5, BED, z - 4], [x + 1.5, deck, z + 4], { ...HULL, faces: { top: { ...PLANK, tint: 0.62 } } });
     L.box([x - 1.1, deck, z + 2.2], [x + 1.1, deck + 1.1, z + 3.7], DARK_BOARD);
@@ -217,6 +265,7 @@ export function buildMoat(L) {
   edge(L, flights.map((f) => ({ ...f, head: f.head - (f.down > 0 ? 0 : FLIGHT.w) })));
   for (const f of flights) waterStairs(L, f);
   bridges(L);
+  oldWallFace(L);
   barges(L);
   // The canal's ends are opened in east.js.
   culvert(L, CULVERTS.head, CANAL_BED.z0, FACE.n, -1);

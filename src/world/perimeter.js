@@ -43,12 +43,20 @@ export const GATES = {
   street: { half: 2, top: 6 },
 };
 export const AQUEDUCT = EAST.x(62);   // the north turret it comes in by
+// Where the wall's towers and turrets stand: which side, and how far along it. Outside,
+// each has a foot standing out from the wall into the moat (ring/moat.js).
+export const WALL_TOWERS = [['west', WEST.z(-26)], ['east', WEST.z(-62)], ['north', WEST.x(-34)], ['north', EAST.x(34)]];
+export const WALL_TURRETS = [['west', WEST.z(-86)], ['west', WEST.z(-8)], ['east', WEST.z(-90)], ['east', WEST.z(-44)], ['north', WEST.x(-62)], ['north', AQUEDUCT],
+  ['south', WEST.x(-48)], ['south', EAST.x(48)]];
 
 const WALK_STYLE = { ...ASHLAR, faces: { top: { ...SLAB, tint: 0.85 } } };
 const STONE = { tex: 'ashlarHoles', tile: 4, tint: 0.78 };
 const OLD_STONE = { tex: 'ashlarHoles', tile: 4, tint: 0.66 };
 const CURTAIN_STYLE = { ...STONE, faces: { top: { ...PLANK, tint: 0.62 } } };
 const SEAM = 15;           // the curtain was raised from here at some later date: newer, paler stone above
+// What the wall shows on its outer face: the old stone, the newer, where they meet, and
+// the gallery's floor and the top of its outer wall, for whatever is built against it.
+export const WALL_FACE = { old: OLD_STONE, raised: STONE, seam: SEAM, gallery: UPPER, parapet: PARAPET };
 const TIMBER = { ...PLANK, tint: 0.5 };
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.8 };
 
@@ -292,9 +300,9 @@ export function buildPerimeter(L) {
   const { west, east, north, south } = CITY;
   const W = side('z', west, -1), E = side('z', east, 1), N = side('x', north, -1), S = side('x', south, 1);
   // Towers, turrets and stairs stand where the plan puts the streets they answer to.
-  const wz = WEST.z, wx = WEST.x, ex = EAST.x;
-  const towers = [[W, wz(-26)], [E, wz(-62)], [N, wx(-34)], [N, ex(34)]];
-  const turrets = [[W, wz(-86)], [W, wz(-8)], [E, wz(-90)], [E, wz(-44)], [N, wx(-62)], [N, ex(62)], [S, wx(-48)], [S, ex(48)]];
+  const wz = WEST.z, wx = WEST.x, ex = EAST.x, on = { west: W, east: E, north: N, south: S };
+  const towers = WALL_TOWERS.map(([name, a]) => [on[name], a]);
+  const turrets = WALL_TURRETS.map(([name, a]) => [on[name], a]);
   // Arches under the lower walk, 6 m apart, from beside the middle out toward each corner tower.
   const bays = (first, limit) => {
     const centres = [];

@@ -182,6 +182,17 @@ const shown = (() => {
   };
   return (p, n) => drawn(p, n) || neverDrawn(p, n);
 })();
+// A look that lands on the edge between two of a solid's faces lands on either of them:
+// the face the trace names may be one with no height there (the eaves of a small roof).
+function onEdge(hit) {
+  return level.brushes.some((b) => {
+    if (hit.some((v, i) => v < b.min[i] - 5e-3 || v > b.max[i] + 5e-3)) return false;
+    const at = b.planes.map((pl) => pl.nx * hit[0] + pl.ny * hit[1] + pl.nz * hit[2] - pl.d);
+    if (at.some((d) => d > 5e-3)) return false;
+    return b.planes.filter((pl, i) => at[i] > -5e-3).some((pl) => shown(hit, [pl.nx, pl.ny, pl.nz]));
+  });
+}
+
 // Looks out from an eye in `count` directions; returns what is wrong with what they land
 // on: a solid face with nothing drawn on it, or, where `closed` says the eye is in a
 // closed place, nothing at all below it.
@@ -197,7 +208,7 @@ function looksFrom(eye, count, rng, closed = false) {
       if (look.startSolid) { landed = true; break; }
       if (look.fraction === 1) continue;
       const hit = p.map((v, i) => v + (q[i] - v) * look.fraction);
-      if (!shown(hit, [look.nx, look.ny, look.nz])) wrong.push(`nothing drawn at ${hit.map(f)}, seen from ${eye.map(f)}`);
+      if (!shown(hit, [look.nx, look.ny, look.nz]) && !onEdge(hit)) wrong.push(`nothing drawn at ${hit.map(f)}, seen from ${eye.map(f)}`);
       landed = true;
     }
     if (!landed && closed && dy < -0.3) wrong.push(`a look down from ${eye.map(f)} lands on nothing`);
