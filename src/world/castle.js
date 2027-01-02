@@ -793,6 +793,13 @@ const STABLES = { x0: -57, x1: -27, z0: -278, z1: -270, eave: WARD + 3.2, back: 
 const BARRACKS = { x0: -57, x1: -30, z0: -259, z1: -250, t: 0.8, eave: 12, loft: 8 };
 const SMITHY = { x0: 8, x1: 30, z0: -259, z1: -250, t: 0.8, eave: 9 };
 const STORES = { x0: 36, x1: 58, z0: -278, z1: -270, eave: 11.5 };
+// Indoors: the keep below its roof, the great hall, the chapel and the barracks.
+export const CASTLE_ZONES = [
+  { min: [KEEP.x0, HIGH - 1, KEEP.z0], max: [KEEP.x1, KEEP.roof - 0.5, KEEP.z1], name: 'hall' },
+  { min: [HALL.x0, HIGH - 1, HALL.z0], max: [HALL.x1, HALL.purlin + 4, HALL.z1], name: 'hall' },
+  { min: [CHAPEL.x0, HIGH - 1, CHAPEL.z0], max: [CHAPEL.x1, CHAPEL.eave, CHAPEL.z1], name: 'hall' },
+  { min: [BARRACKS.x0, WARD - 1, BARRACKS.z0], max: [BARRACKS.x1, BARRACKS.eave, BARRACKS.z1], name: 'hall' },
+];
 
 // The stables: a long shed of boards, open to the ward along its front, its roof rising
 // to the back. Six stalls, empty; the boards between them are loose enough to go through.

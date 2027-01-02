@@ -362,7 +362,7 @@ section(() => {
   // What this side adds to the city.
   const inArea = (x, z) => x >= AREA.x0 && x <= AREA.x1 && z >= AREA.z0 && z <= AREA.z1;
   const lamps = level.lamps.filter((lamp) => inArea(lamp.x, lamp.z));
-  check('no more than fourteen lamps', lamps.length > 0 && lamps.length <= 14, `${lamps.length} lamps`);
+  check('no more than sixteen lamps, the two by the shut gate among them', lamps.length > 0 && lamps.length <= 16, `${lamps.length} lamps`);
   const solids = level.brushes.filter((b) => !b.rough && inArea((b.min[0] + b.max[0]) / 2, (b.min[2] + b.max[2]) / 2) && b.min[0] >= AREA.x0 - 0.01);
   check('no more than fourteen hundred solids, and none of them blocked out', solids.length > 300 && solids.length <= 1400, `${solids.length} solids`);
 });

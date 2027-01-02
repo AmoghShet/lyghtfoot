@@ -18,7 +18,7 @@ import { NORTH_ZONES } from './ring/north.js';
 import { RING_EAST_ZONES } from './ring/east.js';
 import { RING_SOUTH_ZONES } from './ring/south.js';
 import { RING_WEST_ZONES } from './ring/west.js';
-import { buildCastle, CASTLE } from './castle.js';
+import { buildCastle, CASTLE, CASTLE_ZONES } from './castle.js';
 
 // The whole city: the first slice in the middle, the cathedral north of the plaza, and
 // quarters either side, all inside the old wall; outside it the moat, the ring of newer
@@ -61,6 +61,7 @@ export function buildWorld() {
     ...RING_EAST_ZONES,
     ...RING_SOUTH_ZONES,
     ...RING_WEST_ZONES,
+    ...CASTLE_ZONES,
     { min: [PLAZA_X + 0.4, -8, -28.5], max: [22, 11, -23.5], name: 'alley' },
     { min: [-15, 21, 7], max: [15, 60, 35], name: 'heights' },
     { min: [-14, -8, 6], max: [14, 60, 40], name: 'timber' },

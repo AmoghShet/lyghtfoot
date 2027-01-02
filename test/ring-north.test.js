@@ -578,7 +578,7 @@ section(() => {
   const mine = level.brushes.filter((b) => b.min[0] >= AREA.x0 - 0.01 && b.max[0] <= AREA.x1 + 0.01 && b.min[2] >= AREA.z0 - 0.01 && b.max[2] <= AREA.z1 + 0.01
     && !(b.min[0] >= -19.01 && b.max[0] <= -6.99) && !(b.min[0] >= 76.79 && b.max[0] <= 80.81));
   const lamps = level.lamps.filter((l) => l.x > AREA.x0 && l.x < AREA.x1 && l.z > AREA.z0 && l.z < AREA.z1);
-  check('the north side is built within its budget: about 1,400 solids and 14 lamps', mine.length > 600 && mine.length <= 1400 && lamps.length <= 14, `${mine.length} solids, ${lamps.length} lamps`);
+  check('the north side is built within its budget: about 1,400 solids and 16 lamps, the two by the castle way among them', mine.length > 600 && mine.length <= 1400 && lamps.length <= 16, `${mine.length} solids, ${lamps.length} lamps`);
   check('none of it is still blocked out', mine.every((b) => !b.rough), `${mine.filter((b) => b.rough).length} rough`);
   // A thing whose top is a millimetre over the height that is vaulted (1.4 m above the
   // feet) is lifted onto with no clearance, and the step after that stops the game. The
