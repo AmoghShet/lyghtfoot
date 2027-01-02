@@ -846,6 +846,21 @@ function mills(L, rng) {
 // that; both are left clear. On either side of the road is the ground the horses stood
 // on, trodden to earth, with the rails they were tied to: three a side, a stride apart.
 // A cross stands at one side of the square and a dry well at the other.
+// A wattle hurdle between two stakes, as pens at a fair were made of. It breaks.
+function hurdle(L, x0, x1, z) {
+  L.breakable('wood', () => {
+    L.box([x0, 0.12, z - 0.04], [x1, 1.1, z + 0.04], { tex: 'basket', tile: 1, tint: 0.78 });
+    for (const x of [x0, x1]) L.box([x - 0.05, 0, z - 0.05], [x + 0.05, 1.25, z + 0.05], BEAM);
+  });
+}
+// A fair's standard: a pole in a stone socket with a yard at its head and a banner hung
+// from the yard, on the side away from the road.
+function standard(L, x, z, side) {
+  octagon(L, [x, z], 0.22, 0, 0.35, { ...ASHLAR, tint: 0.8 });
+  octagon(L, [x, z], 0.09, 0.35, 7.4, BEAM);
+  L.trimBox([Math.min(x, x + side * 1.5) - 0.05, 7, z - 0.05], [Math.max(x, x + side * 1.5) + 0.05, 7.12, z + 0.05], BEAM);
+  for (const out of [-1, 1]) picture(L, 'banner', { axis: 'x', at: z + out * 0.03, c: x + side * 0.85, y0: 3.4, w: 1.2, h: 3.6, out });
+}
 const FAIR = { x0: -30, x1: 30, z0: STREET, z1: LANE.z0, road: 4, rails: [10, 17, 24] };
 function fair(L) {
   for (const s of [-1, 1]) {
@@ -858,6 +873,21 @@ function fair(L) {
     trough(L, s * 14, 35.65);
   }
   mountingBlock(L, -21.2, 35.1);
+  // Between each pair of rails the ground is a pen, closed at either end by wattle
+  // hurdles with a gap between them: a way straight through for whoever runs at it, and
+  // the hurdles break. A wagon stands beyond the last rail on each side.
+  for (const s of [-1, 1]) {
+    for (let k = 0; k + 1 < FAIR.rails.length; k++) {
+      const [a, b] = [s * FAIR.rails[k], s * FAIR.rails[k + 1]].sort((p, q) => p - q), gap = 0.9;
+      for (const z of [39, 49]) {
+        for (const [x0, x1] of [[a + 0.25, (a + b) / 2 - gap], [(a + b) / 2 + gap, b - 0.25]]) hurdle(L, x0, x1, z);
+      }
+    }
+    wagon(L, s * 26.4, 44, false, s < 0);
+  }
+  // The fair's two standards, either side of the road where the back street crosses it:
+  // they are what the gate's arch frames.
+  for (const s of [-1, 1]) standard(L, s * 4.6, 51, s);
   // The cross: three steps, a shaft, a head.
   const [cx, cz] = [-20, 62];
   [[1.4, 0, 0.25, 0.92], [1.1, 0.25, 0.5, 1], [0.8, 0.5, 0.75, 1.06]].forEach(([r, y0, y1, tint]) => octagon(L, [cx, cz], r, y0, y1, { ...ASHLAR, tint }));
@@ -870,6 +900,8 @@ function fair(L) {
   // What the fair left: a booth at each side of the square, a cart by the cross, casks by the well.
   booth(L, [-29, 59.6], [-27.2, 62.4], 'east', 'goodsWares');
   booth(L, [27.2, 59.6], [29, 62.4], 'west', 'goodsWares');
+  booth(L, [-6.6, 59.6], [-4.8, 62.4], 'east', 'goodsWares');
+  booth(L, [4.8, 59.6], [6.6, 62.4], 'west', 'goodsWares');
   cart(L, -24.6, 64, 1.9, 'sacks');
   barrel(L, 18.2, 63.6, 0);
   barrel(L, 18.9, 64.1, 0);
