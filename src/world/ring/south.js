@@ -1,9 +1,8 @@
-import { wall, slab, stairs, slopePlanes, ramp, shed, octagon, octagonPlanes, along, post as pole, brace, paving, picture, lay, crate, lampPost, wallLantern,
+import { wall, slab, stairs, slopePlanes, shed, octagon, octagonPlanes, along, post as pole, brace, paving, picture, lay, lampPost, wallLantern,
   ASHLAR, BRICK, SLATE, PLANK, SLAB, SOOT, IRONWORK, LAMP_LIGHT, LAMP_HALO } from '../kit.js';
 import { houses, house, front, chimney, tradeSign } from '../houses.js';
 import { table, bench, barrel, sacks, cart, booth, well, deadTree, clothesline } from '../props.js';
 import { mulberry32 } from '../../rng.js';
-
 
 // The south side of the ring: Timber Town. The game begins just north of it, and the
 // gate at the end of the start street opens onto its square.
@@ -29,10 +28,20 @@ const FRAMED = { tex: 'timber', tile: 3.2 };   // as the houses' upper walls are
 const BOARD = { ...PLANK, tint: 0.7 };
 const BEAM = { ...PLANK, tint: 0.45 };
 const ROPE = { tex: 'flat', tile: 1, tint: [0.36, 0.33, 0.24] };
-const HEMP = { ...{ tex: 'basket', tile: 1 }, tint: [0.9, 0.84, 0.62] };
+const HEMP = { tex: 'basket', tile: 1, tint: [0.9, 0.84, 0.62] };
 const TROD = [0.5, 0.47, 0.4];           // earth that has been stood on
 const CEILING = { tex: 'rafters', tile: 2, tint: 0.7 };
 const STAIR = { ...PLANK, tint: 0.55 };
+
+// A stone trough, dry: 3 m long, along x. And a mounting block of three steps beside a wall.
+const trough = (L, x, z) => L.box([x - 1.5, 0, z - 0.45], [x + 1.5, 0.6, z + 0.45], { ...ASHLAR, tint: 0.95, faces: { top: SOOT, bottom: null } });
+const mountingBlock = (L, x, z) => [[1.2, 0.3], [0.8, 0.6], [0.4, 0.9]].forEach(([w, h], i) => L.box([x, i * 0.3, z], [x + w, h, z + 1.2], { ...ASHLAR, tint: 0.9 + i * 0.04, faces: { bottom: null } }));
+// A louvre on a ridge running along x: a boarded box with its own little roof, to let the air out.
+function louvre(L, x, z, ridge) {
+  L.box([x - 0.7, ridge - 0.6, z - 0.45], [x + 0.7, ridge + 0.5, z + 0.45], BOARD);
+  L.gable({ x0: x - 0.85, x1: x + 0.85, z0: z - 0.6, z1: z + 0.6, y0: ridge + 0.5, ridge: ridge + 0.95, axis: 'x' }, { ...SLATE, faces: { bottom: SOOT, east: BEAM, west: BEAM } });
+  for (const s of [-1, 1]) for (const y of [ridge + 0.05, ridge + 0.22, ridge + 0.39]) L.trimBox([x - 0.6, y, z + s * 0.45 - (s < 0 ? 0.03 : 0)], [x + 0.6, y + 0.07, z + s * 0.45 + (s > 0 ? 0.03 : 0)], BEAM);
+}
 
 // A timber post that is part of a building: something to run into, like a pillar.
 const post = (L, x, z, y0, y1, w = 0.24, style = BEAM) => L.box([x - w / 2, y0, z - w / 2], [x + w / 2, y1, z + w / 2], style);
@@ -94,7 +103,7 @@ function ropewalk(L) {
   const solid = [x0, ...DOORS.flatMap((d) => [d - 1.1, d + WINDOW + 0.9]), x1];
   for (let i = 0; i < solid.length; i += 2) {
     const a = solid[i], b = solid[i + 1], count = Math.max(1, Math.round((b - a) / 4)), bw = (b - a) / count;
-    for (let k = 0; k < count; k++) picture(L, k % 2 ? 'timberPlain' : 'timberBrace', { axis: 'x', at: z0 - 0.02, c: a + (k + 0.5) * bw, y0: 0, w: bw, h: under, out: -1, tint: 0.92 });
+    for (let k = 0; k < count; k++) picture(L, k % 2 ? 'timberPlain' : 'timberBrace', { axis: 'x', at: z0 - 0.02, c: a + (k + 0.5) * bw, y0: 0, w: bw, h: under, out: -1, tint: 0.86 });
   }
   // Over every door a lintel on two knees, over every window a lintel: the timber's
   // answer to an arch. Drawn only, and above the head of whoever jumps through.
@@ -120,7 +129,7 @@ function ropewalk(L) {
 // the benches where hemp was combed, and two hearths where the tar was kept hot.
 // (The sledge is weighted with a sack of sand: it goes with the sledge when that is cut down.)
 function ropeworks(L) {
-  const { x0, x1, z0, z1, t, high, thick } = WALK, inner = z0 + t;
+  const { x0, x1, z0, z1, t, high } = WALK, inner = z0 + t;
   // The wheel and the sledge break; the strands and rests are too fine to touch.
   L.breakable('wood', () => {
     L.box([x0 + 2.4, 0, 72.95], [x0 + 3.6, 0.6, 73.75], BOARD);
@@ -148,8 +157,8 @@ function ropeworks(L) {
     coil(x + 1.2, 73.35);
   }
   [-112, -63, 26, 88].forEach((x, i) => {
-    sacks(L, x, 73.3, 0.1 + i * 0.4);
-    sacks(L, x + 1.4, 73.35, 1.2 - i * 0.3);
+    sacks(L, x, 73.4, 0.1 + i * 0.1);
+    sacks(L, x + 1.4, 73.45, 0.4 - i * 0.1);
   });
   for (const x of [-20, 76]) {
     barrel(L, x, 73.4, 0);
@@ -172,7 +181,6 @@ function ropeworks(L) {
   }
   wallLantern(L, -36, 3.5, z1, 0, -1, { radius: 9 });
   wallLantern(L, 60, 3.5, z1, 0, -1, { radius: 9 });
-  void thick;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -387,7 +395,7 @@ function inn(L, rng) {
   bench(L, [46.2, 42.4], [49.4, 42.75]);
   bench(L, [46.2, 44.35], [49.4, 44.7]);
   for (const [x, z] of [[wx + 0.5, 42.6], [wx + 0.5, 43.4], [wx + 0.55, 46.1], [ex - 0.5, 41.9]]) barrel(L, x, z, 0);
-  L.box([63, 0, g0 + 0.3], [66, 0.6, g0 + 1.1], { ...ASHLAR, tint: 0.95, faces: { top: SOOT } });
+  trough(L, 64.5, g0 + 0.75);
   cart(L, 52.6, 43.5, 1.45, 'barrels');
   sacks(L, w0 - 0.9, sz - 0.5, 0.3);
   clothesline(L, [51, 44], 'z', 6.8);
@@ -452,6 +460,7 @@ function stables(L) {
   // slide. The cart sheds are the slow way to the same place.
   L.gable({ x0, x1, z0: stalls + gutter, z1: z1 - gutter, y0: eave, ridge, axis: 'x' }, { ...SLATE, faces: { bottom: CEILING, east: BOARD, west: BOARD } });
   for (const [za, zb] of [[stalls, stalls + gutter], [z1 - gutter, z1]]) L.box([x0, eave - 0.2, za], [x1, eave, zb], { ...BEAM, faces: { top: { tex: 'flat', tile: 1, tint: [0.3, 0.32, 0.32] } } });
+  for (const x of [x0 + 8.5, x1 - 8.5]) louvre(L, x, (stalls + z1) / 2, ridge);
   const bay = (a1 - a0) / 6;
   for (let i = 1; i < 6; i++) {
     const x = a0 + i * bay;
@@ -514,8 +523,8 @@ function stables(L) {
     L.trimBox([x - 0.4, 2.45, z0 - 0.15], [x + 0.4, 2.6, z0 + 0.65], { ...ASHLAR, tint: 1.05 });
     L.pyramid([x, z0 + 0.25], 0.4, 2.6, 0.4, ASHLAR);
   }
-  L.box([92, 0, 36.2], [95, 0.6, 37.1], { ...ASHLAR, tint: 0.95, faces: { top: SOOT } });
-  [[1.2, 0.3], [0.8, 0.6], [0.4, 0.9]].forEach(([w, h], i) => L.box([106.2, i * 0.3, z0 + 0.5], [106.2 + w, h, z0 + 1.7], { ...ASHLAR, tint: 0.9 + i * 0.04, faces: { bottom: null } }));
+  trough(L, 93.5, 36.65);
+  mountingBlock(L, 106.2, z0 + 0.5);
   for (const x of [a0 + bay - 0.5, a0 + 3 * bay + 0.5, a0 + 5 * bay - 0.5]) {
     L.place(x, stalls - 0.5, () => L.breakable('wood', () => octagon(L, [x, stalls - 0.5], 0.22, 0, 0.32, { tex: 'barrelSide', fit: true, faces: { top: SOOT } })));
   }
@@ -571,7 +580,9 @@ function tanners(L, rng) {
   L.box([barn.x0, 0, barn.z0], [barn.x1, barn.eave - 0.2, barn.z1], { ...BOARD, faces: { north: null, top: null, bottom: null } });
   L.box([barn.x0, barn.eave - 0.2, barn.z0], [barn.x1, barn.eave, barn.z1 - barn.gutter], { ...BOARD, faces: { north: null, top: null, bottom: null } });
   L.box([barn.x0, barn.eave - 0.2, barn.z1 - barn.gutter], [barn.x1, barn.eave, barn.z1], { ...BEAM, faces: { top: { tex: 'flat', tile: 1, tint: [0.3, 0.32, 0.32] } } });
-  L.gable({ x0: barn.x0, x1: barn.x1, z0: barn.z0, z1: barn.z1 - barn.gutter, y0: barn.eave, ridge: barn.eave + ((barn.z1 - barn.gutter - barn.z0) / 2) * 0.62, axis: 'x' }, { ...SLATE, faces: { bottom: null, east: BOARD, west: BOARD } });
+  const barnRidge = barn.eave + ((barn.z1 - barn.gutter - barn.z0) / 2) * 0.62;
+  L.gable({ x0: barn.x0, x1: barn.x1, z0: barn.z0, z1: barn.z1 - barn.gutter, y0: barn.eave, ridge: barnRidge, axis: 'x' }, { ...SLATE, faces: { bottom: null, east: BOARD, west: BOARD } });
+  louvre(L, (barn.x0 + barn.x1) / 2, (barn.z0 + barn.z1 - barn.gutter) / 2, barnRidge);
   for (let x = barn.x0; x <= barn.x1 + 0.01; x += (barn.x1 - barn.x0) / 5) L.trimBox([x - 0.12, 0, barn.z1], [x + 0.12, barn.eave, barn.z1 + 0.07], BEAM);
   for (const y of [0.14, 2.9, barn.eave - 0.14]) L.trimBox([barn.x0, y - 0.14, barn.z1], [barn.x1, y + 0.14, barn.z1 + 0.05], BEAM);
   for (const z of [barn.z0 + 0.12, (barn.z0 + barn.z1) / 2, barn.z1 - 0.12]) L.trimBox([barn.x0 - 0.07, 0, z - 0.12], [barn.x0, barn.eave, z + 0.12], BEAM);
@@ -809,8 +820,8 @@ function mills(L, rng) {
   L.trimBox([x1 - 0.42, 3.1, z0 + 0.1], [x1 - 0.1, 3.34, z1 - 0.1], BEAM);
   L.trimBox([x1 - 0.3, 2.6, (z0 + z1) / 2 - 0.04], [x1 - 0.22, 3.1, (z0 + z1) / 2 + 0.04], IRONWORK);
   // A lean-to against each mill, on its yard; stones, a wagon, sacks and casks.
-  shed(L, [143.2, 63], [146, 69]);
-  shed(L, [150, 38.4], [152.8, 44.4]);
+  shed(L, [143.5, 64], [146, 68]);
+  shed(L, [150, 39.4], [152.5, 43.4]);
   for (const [x, z, n] of [[154.6, 47.6, 2], [156.3, 48.2, 1], [131.6, 61.8, 2]]) {
     for (let i = 0; i < n; i++) octagon(L, [x + i * 0.08, z - i * 0.05], 0.75 - i * 0.04, i * 0.3, (i + 1) * 0.3, { ...ASHLAR, tint: 0.8 + i * 0.08 });
   }
@@ -834,7 +845,6 @@ function mills(L, rng) {
 // A cross stands at one side of the square and a dry well at the other.
 const FAIR = { x0: -30, x1: 30, z0: STREET, z1: LANE.z0, road: 4, rails: [10, 17, 24] };
 function fair(L) {
-  const stone = { ...ASHLAR, tint: 0.95 };
   for (const s of [-1, 1]) {
     paving(L, 'earth', [Math.min(s * 6, s * 28), 37], [Math.max(s * 6, s * 28), 50.5], 2, TROD);
     for (const x of FAIR.rails) {
@@ -842,9 +852,9 @@ function fair(L) {
       for (let z = 39.1; z < 49; z += 2.45) L.trimBox([s * x - 0.07, 0, z - 0.07], [s * x + 0.07, 1.06, z + 0.07], BEAM);
     }
     // A trough at the head of each ground, by the ring street, and a mounting block.
-    L.box([s * 14 - 1.6, 0, 35.2], [s * 14 + 1.6, 0.6, 36.1], { ...stone, faces: { top: SOOT } });
+    trough(L, s * 14, 35.65);
   }
-  [[1.2, 0.3], [0.8, 0.6], [0.4, 0.9]].forEach(([w, h], i) => L.box([-21.2, i * 0.3, 35.1], [-21.2 + w, h, 36.3], { ...ASHLAR, tint: 0.9 + i * 0.04, faces: { bottom: null } }));
+  mountingBlock(L, -21.2, 35.1);
   // The cross: three steps, a shaft, a head.
   const [cx, cz] = [-20, 62];
   [[1.4, 0, 0.25, 0.92], [1.1, 0.25, 0.5, 1], [0.8, 0.5, 0.75, 1.06]].forEach(([r, y0, y1, tint]) => octagon(L, [cx, cz], r, y0, y1, { ...ASHLAR, tint }));
@@ -853,7 +863,7 @@ function fair(L) {
   L.pyramid([cx, cz], 0.34, 4.5, 0.9, ASHLAR);
   // The well, with a trough beside it.
   well(L, 20, 62);
-  L.box([22.4, 0, 61.5], [25.4, 0.6, 62.4], { ...stone, faces: { top: SOOT } });
+  trough(L, 23.9, 61.95);
   // What the fair left: a booth at each side of the square, a cart by the cross, casks by the well.
   booth(L, [-29, 59.6], [-27.2, 62.4], 'east', 'goodsWares');
   booth(L, [27.2, 59.6], [29, 62.4], 'west', 'goodsWares');
@@ -878,15 +888,18 @@ function timberYard(L) {
   stack(118.3, 36.5, 120.7, 41.5, 3);
   stack(118.3, 43, 120.7, 48, 2);
   stack(129.3, 38, 131.7, 43, 1);
-  stack(129.3, 44.5, 131.7, 49.5, 3);
+  stack(129.3, 44, 131.7, 49, 3);
 }
 
 // The back street: a line of flags down its middle for the water, from the mound to the
-// mills, and a lantern on the stables' back wall.
+// mills; a lantern on the stables' back wall; washing hung across it from the inn to
+// the Shambles and from the barn to the houses, well over the head of anyone jumping.
 function backStreet(L) {
   const mid = (BACK.z0 + BACK.z1) / 2;
   for (let i = 0; i < LENGTHS.length - 1; i++) paving(L, 'slab', [LENGTHS[i], mid - 0.4], [LENGTHS[i + 1], mid + 0.4], 3, 0.6, 0.024);
   wallLantern(L, 101, 3.3, STABLES.z1, 0, 1);
+  for (const x of [41, 76.5]) clothesline(L, [x, mid], 'z', 6.6);
+  clothesline(L, [-112, mid], 'z', 5.6);
 }
 
 export function buildSouth(L) {

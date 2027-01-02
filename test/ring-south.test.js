@@ -1,7 +1,7 @@
 // Checks on the south side of the ring, Timber Town: `node test/ring-south.test.js`.
 // Scripted players take the ways that were built there, and the owner's rules are held
 // over the whole of it. Coordinates are the world's own: north is -z.
-import { level, world, check, section, finish, run, stand, reach, follow, topAt, T, f, near, where, yawTo, newTrace, NORTH, SOUTH, EAST, WEST } from './harness.js';
+import { level, world, check, section, finish, run, stand, follow, topAt, T, f, near, where, yawTo, newTrace, NORTH, SOUTH, EAST, WEST } from './harness.js';
 import { Breakables } from '../src/breakables.js';
 import { mulberry32 } from '../src/rng.js';
 
@@ -136,11 +136,12 @@ section(() => {
   const lamps = level.lamps.filter((l) => l.x > AREA.x0 && l.x < AREA.x1 && l.z > AREA.z0 && l.z < AREA.z1);
   check('nothing on the south side is left blocked out', rough.length === 0, `${rough.length} rough solids`);
   check('the south side is built of no more than 1,400 solids and lit by no more than 14 lamps', mine.length > 500 && mine.length <= 1400 && lamps.length <= 14, `${mine.length} solids, ${lamps.length} lamps`);
-  // Nothing of it stands in the ring street, and the back street is clear for its whole length.
-  const probe = newTrace();
-  world.trace(-166, 1.2, 30, 166, 1.2, 30, 0.3, 1, 3.6, probe);
-  const ring = probe.fraction;
-  const blocked = [];
+  // Nothing of it stands in the ring street: no finished solid lies across the line
+  // between the two. (What is blocked out there is another part's.)
+  const over = level.brushes.filter((b) => !b.rough && b.max[1] > 0.01 && b.min[2] < AREA.z0 - 0.01 && b.max[2] > AREA.z0 + 0.5 && b.max[0] > AREA.x0 && b.min[0] < AREA.x1);
+  check('nothing of the south side stands in the ring street', over.length === 0, over.slice(0, 3).map((b) => `${b.min.map(f)} .. ${b.max.map(f)}`).join(' | '));
+  // The back street is clear for its whole length, at the ground, at a runner's chest and over a jumper's head.
+  const probe = newTrace(), blocked = [];
   for (const y of [0.5, 1.5, 2.8]) {
     world.trace(-127, y, 55, 128, y, 55, 0.02, 0.45, 2.95, probe);
     if (probe.fraction < 1) blocked.push(`${f(-127 + 255 * probe.fraction)} at ${y} m`);
@@ -148,7 +149,9 @@ section(() => {
   check('the back street is 6 m clear from the mound to the mills', blocked.length === 0, blocked.join(', '));
   world.trace(0, 1.5, 34.3, 0, 1.5, 67.9, 3.95, 1.4, 0.02, probe);
   check('the way from the gate across the square to the ropewalk is clear, 8 m wide', probe.fraction === 1, `stopped at z ${f(34.3 + 33.6 * probe.fraction)}`);
-  void ring;
+  // The track down the ropewalk is clear from end to end, 3 m wide, to above a jumper's head.
+  world.trace(-123.9, 1.95, 71.2, 121.9, 1.95, 71.2, 0.02, 1.9, 1.5, probe);
+  check("the ropewalk's track is clear from end to end, 3 m wide and 3.8 m high", probe.fraction === 1, `stopped at x ${f(-123.9 + 245.8 * probe.fraction)}`);
 });
 
 section(() => {
