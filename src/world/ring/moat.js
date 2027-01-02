@@ -1,5 +1,5 @@
 import { boxPlanes } from '../../brush.js';
-import { slab, stairs, wallLantern, crate, ASHLAR, SLAB, PLANK, SOOT } from '../kit.js';
+import { slab, stairs, wallLantern, lampPost, crate, ASHLAR, SLAB, PLANK, SOOT } from '../kit.js';
 import { bollard, barrel } from '../props.js';
 import { houses } from '../houses.js';
 import { mulberry32 } from '../../rng.js';
@@ -97,7 +97,8 @@ function shell(L) {
 }
 
 // A stone coping along the bank's edge, low enough to step over at a run, and mooring
-// posts behind it every 12 m. Both give way to the bridges, the stairs and the basin.
+// posts behind it every 12 m; every third post is a lamp post, which is what lights the
+// ring street. All give way to the bridges, the stairs and the basin.
 function edge(L, flights) {
   const { x, n, s } = RING.moat, b = BRIDGES, by = (side) => flights.filter((f) => f.side === side).map((f) => [f.head - 0.1, f.head + FLIGHT.w + 0.1]);
   const sides = [
@@ -112,16 +113,18 @@ function edge(L, flights) {
       if (axis === 'x') L.box([a0, 0, c0], [a1, 0.3, c1], COPING);
       else L.box([c0, 0, a0], [c1, 0.3, a1], COPING);
       for (let a = Math.ceil((a0 + 2) / 12) * 12; a <= a1 - 2; a += 12) {
-        if (axis === 'x') bollard(L, a, at + out * 0.75);
-        else bollard(L, at + out * 0.75, a);
+        const post = a % 36 === 0 ? lampPost : bollard;
+        if (axis === 'x') post(L, a, at + out * 0.75);
+        else post(L, at + out * 0.75, a);
       }
     }
   }
-  // Along each cut corner.
+  // Along each cut corner, with a lamp post at its middle.
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const zc = sz > 0 ? s : n, k = Math.SQRT1_2;
       L.turnedBox([sx * (x - CHAMFER / 2) + sx * 0.2 * k, zc - sz * (CHAMFER / 2) + sz * 0.2 * k], [CHAMFER * k, 0.2], 0, 0.3, sx * sz * Math.PI / 4, COPING);
+      lampPost(L, sx * (x - CHAMFER / 2) + sx * 0.75 * k, zc - sz * (CHAMFER / 2) + sz * 0.75 * k);
     }
   }
 }
@@ -157,6 +160,12 @@ function bridges(L) {
   for (const pz of [z0, z1 - 0.4]) {
     L.box([FACE.e, 0, pz], [h0, 0.9, pz + 0.4], parapet);
     L.box([h1, 0, pz], [x, 0.9, pz + 0.4], parapet);
+  }
+  // A lamp post on the bank at the end of each parapet.
+  for (const s of [-1, 1]) {
+    lampPost(L, b.north.at + s * 2.8, n - 0.2);
+    lampPost(L, -x - 0.2, b.west.at + s * 2.8);
+    lampPost(L, x + 0.2, b.east.at + s * 5.8);
   }
 }
 
