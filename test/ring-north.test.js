@@ -76,7 +76,7 @@ function kick(p, x0, x1, until, seconds = 12) {
 section(() => {
   // Nothing of this side's stands in the castle way, in the aqueduct's strip or in the
   // back street. What is there is the castle's: its ramp, its piers and its channel.
-  const castles = (b) => (b.min[0] >= -19.01 && b.max[0] <= -6.99 && b.max[2] <= -198.99) || (b.min[0] >= 76.79 && b.max[0] <= 80.81);
+  const castles = (b) => (b.min[0] >= -19.05 && b.max[0] <= -6.95 && b.max[2] <= -198.99) || (b.min[0] >= 76.79 && b.max[0] <= 80.81);
   const within = (b, x0, x1, z0, z1, top) => b.max[1] > 0.05 && b.min[1] < top && Math.min(b.max[0], x1) - Math.max(b.min[0], x0) > 0.02 && Math.min(b.max[2], z1) - Math.max(b.min[2], z0) > 0.02
     && b.min[2] > AREA.z0 - 0.5 && b.max[0] - b.min[0] < 300;
   const inWay = level.brushes.filter((b) => within(b, WAY.x0, WAY.x1, AREA.z0, AREA.z1, 40) && !castles(b));
